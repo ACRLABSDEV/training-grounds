@@ -428,7 +428,7 @@
    "bar": "The game's camera in your captures and recordings; your zoom bind and mouse control.",
    "status": "waiting",
    "round": 3,
-   "now": "Verdict: the game wins. A level sideways drag changes the pitch by itself (21 to 58 degrees around a full circle) because the camera climbs over scenery instead of pulling in. Shift plus wheel may do nothing on a real mouse, and right drag does not turn the warrior. Default lens, framing, steadiness and Z reset match or beat the game. The next brief is written and not started (hand-off).",
+   "now": "No round 4 build. The last verdict stands: the game wins (pitch changes as you turn, Shift plus wheel is ignored on some mice, right drag does not turn the warrior). A brief is written and was not started. New at the hand-off: one camera test now fails on the final tree, a framing check that expects the warrior's box at a fixed place on screen; this round's armor moved it 0.0104 against a tolerance of 0.01.",
    "evidence": [
     {
      "label": "Verdict",
@@ -787,6 +787,10 @@
   {
    "time": "16:49",
    "text": "Armor round 4 stopped cleanly for the hand-off with a closing report. All eight builders of this round have now stopped; no Codex process is running."
+  },
+  {
+   "time": "16:51",
+   "text": "Hand-off point reached. All eight builders of round 4 have stopped, five of them early with closing reports. Final tree: 54 engine tests pass, the app typechecks, 228 of 229 app tests pass (one camera framing check fails by a hair after the armor change), and a scripted session runs from the pull to the results. Frozen as snap16. The capture service, both local servers and two leftover capture browsers are stopped. Nothing of this lead is running."
   }
  ]
 }

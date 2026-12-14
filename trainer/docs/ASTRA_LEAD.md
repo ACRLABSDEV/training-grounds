@@ -40,7 +40,7 @@ Read these instead of having me retype them:
 - trainer/gauntlet/state.json and index.html: the progress page. Update it with trainer/gauntlet/tools/update.py (JSON on stdin) whenever a piece changes state.
 - trainer/gauntlet/rounds/: builder reports (`<line>.md`), the briefs that produced them (`<line>.prompt`), and critics' verdicts under `verdicts/<piece>/`. The critic instructions in rounds/r3/verdicts/DRIVE.md show how the product is driven and measured.
 - trainer/gauntlet/lines/VISUAL.md and rounds/r2/SHARED.md: the standing rules for builders.
-- trainer/gauntlet/tools/: `drive.mjs` drives the product in Chrome by steps, including exact frames; `snap.sh` freezes a build for critics; `eyes.mjs` is a capture service; `replay.mjs` replays my real presses through the engine; `critic.sh` runs a Claude critic.
+- trainer/gauntlet/tools/: `drive.mjs` drives a frozen build in Chrome by steps, including exact frames (the build gauntlet/current_dist points at, now snap16, unless GAUNTLET_DIST names another; it never drives the live source); `snap.sh` freezes a build for critics; `eyes.mjs` is a capture service; `replay.mjs` replays my real presses through the engine; `critic.sh` runs a Claude critic.
 - trainer/docs/DESIGN.md: the system design.
 - Four briefs the last lead wrote and did not start: rounds/r4/camera.prompt, rounds/r4/hud.prompt, rounds/r4/stage.prompt (the charge and the walk in) and lines/locomotion.prompt (movement clips). Use them, rewrite them or throw them away.
 - rounds/r4/movement.prompt: the movement problem as the last lead wrote it up after I found it. It is a problem for you to split into lines, not a builder brief, and nothing of it is built.
@@ -87,7 +87,7 @@ Tell me the moment either model hits a usage limit: yours, or Claude's (critic.s
 
 ## Start
 
-The last lead has stopped and nothing of theirs is running. Read rules.md, state.json and the newest verdict for every piece; pieces marked built have no verdict on their current build yet. Then prove your tools before trusting them: spawn a subagent, drive the product to one screenshot, and run both kinds of critic on one small piece. Post on the progress page how you are organising the work and what you changed from the last lead's structure. Then go find the 10x.
+The last lead has stopped and nothing of theirs is running. Read rules.md, state.json and the newest verdict for every piece; pieces marked built have no verdict on their current build yet. Five of those (clips, lighting, armor, sound, effects) were stopped early for this hand-over. Each left a closing report under trainer/gauntlet/rounds/r4/ that separates what is finished from what is built but unchecked and what is half done, and each says its own acceptance is still open. The tree as it was left: 54 engine tests pass, the app typechecks, 228 of 229 app tests pass (the one failure is a camera framing check in app/src/scene/camera.test.ts that the new armor moved by a hair), and a scripted session runs from the pull to the results. That build is frozen at trainer/gauntlet/rounds/r3/snap16. Then prove your tools before trusting them: spawn a subagent, drive the product to one screenshot, and run both kinds of critic on one small piece. Post on the progress page how you are organising the work and what you changed from the last lead's structure. Then go find the 10x.
 
 ## Done
 
