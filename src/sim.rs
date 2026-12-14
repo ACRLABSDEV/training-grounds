@@ -1,9 +1,16 @@
+#[path = "live.rs"]
+pub mod live;
 use crate::player::*;
 use crate::rng::Rng;
 use crate::stats::{Add, StatBlock};
+use live::{CombatEvent, Command, Trace};
+use serde::Serialize;
+use std::ops::Deref;
 
 const INF: f64 = f64::INFINITY;
 const GCD: f64 = 1.5;
+const BLEED_PERIOD: f64 = 3.0;
+const BLOODRAGE_PERIOD: f64 = 1.0;
 const BASE_RAGE_HIT_FACTOR: f64 = 3.46;
 const TWO_HAND_RAGE_HIT_FACTOR: f64 = 4.5;
 const MAX_RAGE: f64 = 100.0;
@@ -55,8 +62,10 @@ pub const SRC_NAMES: [&str; N_SRC] = [
     "Explosives",
 ];
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Outcome {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Outcome {
+    Tick,
     Miss,
     Dodge,
     Parry,
@@ -77,9 +86,11 @@ enum Hand {
     Off,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Stance {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Stance {
     Battle,
+    Defensive,
     Berserker,
 }
 
@@ -159,17 +170,15 @@ pub fn swing_rage(
     crit: bool,
     off_hand_mult: f64,
 ) -> f64 {
-    let mut rage = BASE_RAGE_HIT_FACTOR * speed;
+    let mut base = BASE_RAGE_HIT_FACTOR * speed;
     if off_hand {
-        rage = rage / 2.0 * off_hand_mult;
+        base /= 2.0;
     }
     if two_hand {
-        rage *= TWO_HAND_RAGE_HIT_FACTOR / BASE_RAGE_HIT_FACTOR;
+        base *= TWO_HAND_RAGE_HIT_FACTOR / BASE_RAGE_HIT_FACTOR;
     }
-    if crit {
-        rage *= 2.0;
-    }
-    rage
+    let hit = if off_hand { base * off_hand_mult } else { base };
+    if crit { hit + base } else { hit }
 }
 
 #[derive(Clone, Copy, Default)]
@@ -210,7 +219,7 @@ pub struct Tally {
     pub flurry_uptime: f64,
     pub enrage_uptime: f64,
     pub battle_stance_time: f64,
-    pub utility_casts: [f64; 6],
+    pub utility_casts: [f64; 9],
     pub seconds: f64,
 }
 
@@ -244,15 +253,33 @@ impl Tally {
         self.flurry_uptime += o.flurry_uptime;
         self.enrage_uptime += o.enrage_uptime;
         self.battle_stance_time += o.battle_stance_time;
-        for i in 0..6 {
+        for i in 0..self.utility_casts.len() {
             self.utility_casts[i] += o.utility_casts[i];
         }
         self.seconds += o.seconds;
     }
 }
 
-pub struct Sim<'a> {
-    p: &'a Player,
+pub type Sim<'a> = Engine<&'a Player, ()>;
+
+trait Recorder {
+    fn trace(&mut self) -> Option<&mut Trace> {
+        None
+    }
+    fn manual(&self) -> bool {
+        false
+    }
+    fn auto_attacking(&self) -> bool {
+        true
+    }
+}
+
+impl Recorder for () {}
+
+#[derive(Clone)]
+pub struct Engine<P, R> {
+    p: P,
+    recorder: R,
     rng: Rng,
     pub tally: Tally,
     t: f64,
@@ -305,6 +332,7 @@ pub struct Sim<'a> {
     rend_tick: f64,
     rend_ticks: u32,
     dw_tick: f64,
+    dw_exp: f64,
     dw_ticks: u32,
     dw_per_tick: f64,
     item_dot_tick: Vec<f64>,
@@ -322,12 +350,36 @@ pub struct Sim<'a> {
     battle_since: f64,
 }
 
-impl<'a> Sim<'a> {
+impl<'a> Engine<&'a Player, ()> {
     pub fn new(p: &'a Player, seed: u64) -> Sim<'a> {
-        Sim {
-            p,
+        Self::create(p, seed, ())
+    }
+
+    pub fn run(&mut self, enc: &Encounter) -> f64 {
+        self.reset(enc);
+        self.prepull();
+        self.t = 0.0;
+        loop {
+            let next = self.next_event();
+            if next >= self.end {
+                break;
+            }
+            self.t = next;
+            self.step();
+        }
+        self.close_uptimes(self.end);
+        self.tally.seconds += self.end;
+        self.dmg / self.end
+    }
+}
+
+#[allow(private_bounds)]
+impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
+    fn create(p: P, seed: u64, recorder: R) -> Self {
+        Self {
+            recorder,
             rng: Rng::new(seed),
-            tally: Tally::new(p),
+            tally: Tally::new(&p),
             t: 0.0,
             end: 0.0,
             exec_at: 0.0,
@@ -378,6 +430,7 @@ impl<'a> Sim<'a> {
             rend_tick: INF,
             rend_ticks: 0,
             dw_tick: INF,
+            dw_exp: INF,
             dw_ticks: 0,
             dw_per_tick: 0.0,
             item_dot_tick: vec![INF; p.procs.len() + p.on_use.len()],
@@ -393,28 +446,12 @@ impl<'a> Sim<'a> {
             flurry_since: 0.0,
             enrage_since: 0.0,
             battle_since: 0.0,
+            p,
         }
-    }
-
-    pub fn run(&mut self, enc: &Encounter) -> f64 {
-        self.reset(enc);
-        self.prepull();
-        self.t = 0.0;
-        loop {
-            let next = self.next_event();
-            if next >= self.end {
-                break;
-            }
-            self.t = next;
-            self.step();
-        }
-        self.close_uptimes();
-        self.tally.seconds += self.end;
-        self.dmg / self.end
     }
 
     fn reset(&mut self, enc: &Encounter) {
-        let p = self.p;
+        let p = self.p.clone();
         self.end = if enc.variation > 0.0 {
             enc.duration + self.rng.range(-enc.variation, enc.variation)
         } else {
@@ -463,14 +500,19 @@ impl<'a> Sim<'a> {
         self.op_gained = 0.0;
         self.bloodrage_tick = INF;
         self.bloodrage_ticks = 0;
-        self.anger_tick = if p.talents.anger_management > 0 {
-            if p.opts.prepull { 0.5 } else { 5.0 }
-        } else {
+        self.anger_tick = if p.talents.anger_management == 0 {
             INF
+        } else if self.recorder.manual() {
+            1.0 / 3.0
+        } else if p.opts.prepull {
+            0.5
+        } else {
+            5.0
         };
         self.rend_tick = INF;
         self.rend_ticks = 0;
         self.dw_tick = INF;
+        self.dw_exp = INF;
         self.dw_ticks = 0;
         self.dw_per_tick = 0.0;
         self.item_dot_tick.iter_mut().for_each(|x| *x = INF);
@@ -510,7 +552,7 @@ impl<'a> Sim<'a> {
     }
 
     fn prepull(&mut self) {
-        let p = self.p;
+        let p = self.p.clone();
         if !p.opts.prepull {
             if p.opts.own_battle_shout {
                 self.battle_shout_exp = 180.0;
@@ -521,24 +563,24 @@ impl<'a> Sim<'a> {
         if p.talents.improved_berserker_rage > 0 {
             self.add_rage_quiet(p.talents.berserker_rage_gain());
         }
-        self.berserker_rage_ready = self.t + 30.0;
+        self.berserker_rage_ready = self.t + Command::BerserkerRage.cooldown(&self.p);
         self.t = -3.0;
         self.add_rage_quiet(10.0 * p.talents.bloodrage_mult());
-        self.bloodrage_ready = self.t + 60.0;
-        self.bloodrage_tick = self.t + 1.0;
+        self.bloodrage_ready = self.t + Command::Bloodrage.cooldown(&self.p);
+        self.bloodrage_tick = self.t + BLOODRAGE_PERIOD;
         self.bloodrage_ticks = 10;
-        if p.opts.own_battle_shout && self.rage >= 10.0 {
-            self.rage -= 10.0;
+        if p.opts.own_battle_shout && self.rage >= Command::BattleShout.cost(&p) {
+            self.rage -= Command::BattleShout.cost(&p);
             self.battle_shout_exp = self.t + 180.0;
         }
         while self.bloodrage_tick <= 0.0 && self.bloodrage_ticks > 0 {
             self.add_rage_quiet(p.talents.bloodrage_mult());
-            self.bloodrage_tick += 1.0;
+            self.bloodrage_tick += BLOODRAGE_PERIOD;
             self.bloodrage_ticks -= 1;
         }
         if p.talents.reckless_swings > 0 {
             self.t = -1.5;
-            self.reckless_swings_ready = self.t + 15.0;
+            self.reckless_swings_ready = self.t + Command::RecklessSwings.cooldown(&self.p);
             self.activate(p.builtin.reckless_swings);
         }
         self.t = 0.0;
@@ -549,11 +591,18 @@ impl<'a> Sim<'a> {
     }
 
     fn next_event(&self) -> f64 {
-        let mut n = self.mh_at.min(self.oh_at).min(self.rot_at);
+        let mut n = if self.recorder.auto_attacking() {
+            self.mh_at.min(self.oh_at)
+        } else {
+            INF
+        };
+        if !self.recorder.manual() {
+            n = n.min(self.rot_at);
+        }
         n = n.min(self.next_aura_expiry);
         n = n.min(self.hs_pending).min(self.stance_aura_at);
         n = n.min(self.bloodrage_tick).min(self.anger_tick);
-        n = n.min(self.rend_tick).min(self.dw_tick);
+        n = n.min(self.rend_tick).min(self.next_deep_wounds_event());
         n = n.min(self.raid_sunder_tick).min(self.sunder_exp);
         for &x in &self.item_dot_tick {
             n = n.min(x);
@@ -584,25 +633,39 @@ impl<'a> Sim<'a> {
             self.sunder_seen = self.sunder_stacks;
             self.sunder_changed = t;
             self.sunder_stacks = 0;
+            if let Some(r) = self.recorder.trace() {
+                r.effect(t, "sunder_armor", "Sunder Armor", "target", "fade");
+            }
             self.refresh();
         }
         if self.bloodrage_tick <= t {
             self.bloodrage_ticks -= 1;
+            if self.bloodrage_ticks == 0
+                && let Some(r) = self.recorder.trace()
+            {
+                r.effect(t, "bloodrage", "Bloodrage", "self", "fade");
+            }
             self.bloodrage_tick = if self.bloodrage_ticks > 0 {
-                t + 1.0
+                t + BLOODRAGE_PERIOD
             } else {
                 INF
             };
             self.add_rage(self.p.talents.bloodrage_mult());
         }
         if self.anger_tick <= t {
-            self.anger_tick = t + 5.0;
-            self.add_rage(1.5);
+            if self.recorder.manual() {
+                self.anger_tick = ((t * 3.0).round() + 1.0) / 3.0;
+                let next = (self.rage * 10.0 + 1.0) / 10.0;
+                self.add_rage(next - self.rage);
+            } else {
+                self.anger_tick = t + 5.0;
+                self.add_rage(1.5);
+            }
         }
         if self.rend_tick <= t {
             self.tick_rend();
         }
-        if self.dw_tick <= t {
+        if self.next_deep_wounds_event() <= t {
             self.tick_deep_wounds();
         }
         for i in 0..self.item_dot_tick.len() {
@@ -614,19 +677,19 @@ impl<'a> Sim<'a> {
             self.hs_pending = INF;
             self.hs_queued = true;
         }
-        if self.mh_at <= t {
+        if self.mh_at <= t && self.recorder.auto_attacking() {
             self.swing(Hand::Main);
         }
-        if self.oh_at <= t {
+        if self.oh_at <= t && self.recorder.auto_attacking() {
             self.swing(Hand::Off);
         }
-        if self.rot_at <= t {
+        if !self.recorder.manual() && self.rot_at <= t {
             self.rotate();
         }
     }
 
     fn refresh(&mut self) {
-        let p = self.p;
+        let p = self.p.clone();
         let c = &self.cur;
         self.ap = c.attack_power();
         let haste = c.haste();
@@ -698,6 +761,9 @@ impl<'a> Sim<'a> {
         let def = &self.p.buffs[idx];
         let a = &mut self.auras[idx];
         let was = a.stacks;
+        if let Some(r) = self.recorder.trace() {
+            r.aura(self.t, idx, def, if was == 0 { "gain" } else { "refresh" });
+        }
         if was < def.max_stacks.max(1) {
             a.stacks += 1;
             self.cur.accumulate(&def.stats);
@@ -731,6 +797,9 @@ impl<'a> Sim<'a> {
         if a.stacks == 0 {
             return;
         }
+        if let Some(r) = self.recorder.trace() {
+            r.aura(self.t, idx, def, "fade");
+        }
         for _ in 0..a.stacks {
             self.cur.remove(&def.stats);
             if !def.minor_armor {
@@ -763,16 +832,16 @@ impl<'a> Sim<'a> {
         }
     }
 
-    fn close_uptimes(&mut self) {
+    fn close_uptimes(&mut self, end: f64) {
         let b = &self.p.builtin;
         if self.auras[b.flurry].stacks > 0 {
-            self.tally.flurry_uptime += self.end - self.flurry_since.max(0.0);
+            self.tally.flurry_uptime += end - self.flurry_since.max(0.0);
         }
         if self.auras[b.enrage].stacks > 0 {
-            self.tally.enrage_uptime += self.end - self.enrage_since.max(0.0);
+            self.tally.enrage_uptime += end - self.enrage_since.max(0.0);
         }
         if self.stance == Stance::Battle {
-            self.tally.battle_stance_time += self.end - self.battle_since;
+            self.tally.battle_stance_time += end - self.battle_since;
         }
     }
 
@@ -802,11 +871,31 @@ impl<'a> Sim<'a> {
                     self.activate(idx);
                 }
             }
-            Stance::Battle => self.deactivate(idx),
+            Stance::Battle | Stance::Defensive => self.deactivate(idx),
+        }
+        if let Some(idx) = self.recorder.trace().and_then(|r| r.defensive) {
+            if self.stance == Stance::Defensive {
+                self.activate(idx);
+            } else {
+                self.deactivate(idx);
+            }
         }
     }
 
     fn add_sunder_stack(&mut self) {
+        if let Some(r) = self.recorder.trace() {
+            r.effect(
+                self.t,
+                "sunder_armor",
+                "Sunder Armor",
+                "target",
+                if self.sunder_stacks == 0 {
+                    "gain"
+                } else {
+                    "refresh"
+                },
+            );
+        }
         self.sunder_seen = self.sunder_stacks;
         self.sunder_changed = self.t;
         if self.sunder_stacks < 5 {
@@ -829,7 +918,9 @@ impl<'a> Sim<'a> {
     }
 
     fn cast_sunder(&mut self) {
-        self.rage -= 15.0;
+        self.cast_event(Command::Sunder);
+        let cost = Command::Sunder.cost(&self.p);
+        self.rage -= cost;
         self.tally.utility_casts[3] += 1.0;
         self.start_gcd(GCD);
         let tb = self.mh;
@@ -846,7 +937,7 @@ impl<'a> Sim<'a> {
         if outcome.landed() {
             self.add_sunder_stack();
         } else {
-            self.add_rage(15.0 * MISS_REFUND);
+            self.add_rage(cost * MISS_REFUND);
         }
         self.special_followup(Hand::Main, MH_SPECIAL, outcome);
     }
@@ -860,6 +951,9 @@ impl<'a> Sim<'a> {
     }
 
     fn react(&mut self, add_reaction: bool) {
+        if self.recorder.manual() {
+            return;
+        }
         self.rotate();
         let at = if add_reaction {
             self.t + self.p.opts.reaction
@@ -871,7 +965,7 @@ impl<'a> Sim<'a> {
         }
     }
 
-    fn weapon(&self, hand: Hand) -> &'a Weapon {
+    fn weapon(&self, hand: Hand) -> &Weapon {
         match hand {
             Hand::Main => &self.p.mh,
             Hand::Off => self
@@ -892,7 +986,8 @@ impl<'a> Sim<'a> {
     fn weapon_damage(&mut self, hand: Hand, normalized: bool, bonus_ap: f64) -> f64 {
         let w = self.weapon(hand);
         let speed = if normalized { w.norm_speed } else { w.speed };
-        let base = self.rng.range(w.min, w.max) + speed * (self.ap + bonus_ap) / AP_PER_DPS;
+        let (lo, hi) = (w.min, w.max);
+        let base = self.rng.range(lo, hi) + speed * (self.ap + bonus_ap) / AP_PER_DPS;
         match hand {
             Hand::Main => base,
             Hand::Off => base * 0.5,
@@ -922,7 +1017,16 @@ impl<'a> Sim<'a> {
             * (1.0 + self.target_taken_pct / 100.0)
     }
 
-    fn record(&mut self, src: Src, dmg: f64, crit: bool) {
+    #[inline]
+    fn damage_event(&mut self, src: Src, amount: f64, outcome: Outcome) {
+        if let Some(r) = self.recorder.trace() {
+            r.damage(self.t, src, amount, outcome);
+        }
+    }
+
+    fn record(&mut self, src: Src, dmg: f64, outcome: Outcome) {
+        self.damage_event(src, dmg, outcome);
+        let crit = outcome == Outcome::Crit;
         self.dmg += dmg;
         self.tally.damage[src as usize] += dmg;
         self.tally.count[src as usize] += 1.0;
@@ -1003,9 +1107,12 @@ impl<'a> Sim<'a> {
         )
     }
 
+    fn swing_duration(&self, hand: Hand) -> f64 {
+        self.weapon(hand).speed / self.haste
+    }
+
     fn swing(&mut self, hand: Hand) {
-        let w = self.weapon(hand);
-        let dur = w.speed / self.haste;
+        let dur = self.swing_duration(hand);
         match hand {
             Hand::Main => {
                 self.react(false);
@@ -1022,11 +1129,22 @@ impl<'a> Sim<'a> {
     }
 
     fn main_hand_attack(&mut self, extra: bool, source: usize) {
+        if self
+            .recorder
+            .trace()
+            .is_some_and(|r| std::mem::take(&mut r.cleave_queued))
+        {
+            let cost = Command::Cleave.cost(&self.p);
+            if self.rage >= cost {
+                self.next_swing(Command::Cleave, cost, source);
+                return;
+            }
+        }
         if self.hs_queued {
             self.hs_queued = false;
             let cost = self.heroic_strike_cost();
             if self.rage >= cost {
-                self.heroic_strike(cost, source);
+                self.next_swing(Command::HeroicStrike, cost, source);
                 return;
             }
         }
@@ -1044,9 +1162,10 @@ impl<'a> Sim<'a> {
         let landed = outcome.landed();
         if landed {
             let dmg = self.mitigate(base, self.hand_mult(hand)) * mult;
-            self.record(src, dmg, outcome == Outcome::Crit);
+            self.record(src, dmg, outcome);
         } else {
             self.tally.count[src as usize] += 1.0;
+            self.damage_event(src, 0.0, outcome);
         }
         let kind = match hand {
             Hand::Main => MH_AUTO,
@@ -1068,10 +1187,15 @@ impl<'a> Sim<'a> {
         spends_flurry: bool,
         source: usize,
     ) {
-        let p = self.p;
+        let p = self.p.clone();
         let landed = outcome.landed();
         let crit = outcome == Outcome::Crit;
         if outcome == Outcome::Dodge {
+            if let Some(r) = self.recorder.trace()
+                && self.op_exp <= self.t
+            {
+                r.windows += 1;
+            }
             self.op_exp = self.t + 5.0;
             self.op_gained = self.t;
         }
@@ -1122,7 +1246,7 @@ impl<'a> Sim<'a> {
     }
 
     fn roll_procs(&mut self, hand: Hand, kind: u8, outcome: Outcome, source: usize) {
-        let p = self.p;
+        let p = self.p.clone();
         if p.procs.is_empty() {
             return;
         }
@@ -1168,20 +1292,30 @@ impl<'a> Sim<'a> {
                 let amount = self.rng.range(*min, *max);
                 if let Some(b) = buff {
                     self.activate(*b);
+                    self.add_rage(amount);
+                } else {
+                    self.add_rage((amount * 10.0).round() / 10.0);
                 }
-                self.add_rage(amount);
             }
             Action::Explosive {
                 min, max, self_max, ..
             } => {
                 if !self.rng.chance(self.spell_miss) {
                     let mut dmg = self.rng.range(*min, *max);
-                    if self.rng.chance(self.spell_crit) {
+                    let crit = self.rng.chance(self.spell_crit);
+                    if crit {
                         dmg *= SPELL_CRIT_MULT;
                     }
                     self.dmg += dmg;
                     self.tally.damage[Src::Explosive as usize] += dmg;
                     self.tally.count[Src::Explosive as usize] += 1.0;
+                    self.damage_event(
+                        Src::Explosive,
+                        dmg,
+                        if crit { Outcome::Crit } else { Outcome::Hit },
+                    );
+                } else {
+                    self.damage_event(Src::Explosive, 0.0, Outcome::Miss);
                 }
                 if *self_max > 0.0 && self.p.talents.enrage > 0 && self.rng.chance(0.25) {
                     self.activate(self.p.builtin.enrage);
@@ -1192,12 +1326,16 @@ impl<'a> Sim<'a> {
 
     fn item_damage(&mut self, slot: usize, d: &DamageDef) {
         let mut dmg = self.rng.range(d.min, d.max) + d.ap_coef * self.ap;
-        let mut landed = true;
+        let mut outcome = Outcome::Hit;
         if d.physical {
             match d.table {
                 Table::Melee => {
                     let (o, m) = self.yellow_outcome(Hand::Main, 0.0, 2.0, true);
-                    landed = o.landed();
+                    outcome = if !d.can_crit && o == Outcome::Crit {
+                        Outcome::Hit
+                    } else {
+                        o
+                    };
                     dmg = self.mitigate(dmg, 1.0) * if d.can_crit { m } else { m.min(1.0) };
                 }
                 _ => dmg = self.mitigate(dmg, 1.0),
@@ -1206,20 +1344,30 @@ impl<'a> Sim<'a> {
             match d.table {
                 Table::Spell => {
                     if self.rng.chance(self.spell_miss) {
-                        landed = false;
+                        outcome = Outcome::Miss;
                     } else if d.can_crit && self.rng.chance(self.spell_crit) {
+                        outcome = Outcome::Crit;
                         dmg *= SPELL_CRIT_MULT;
                     }
                 }
                 Table::Melee => {
                     let (o, m) = self.yellow_outcome(Hand::Main, 0.0, 2.0, true);
-                    landed = o.landed();
+                    outcome = if !d.can_crit && o == Outcome::Crit {
+                        Outcome::Hit
+                    } else {
+                        o
+                    };
                     dmg *= if d.can_crit { m } else { m.min(1.0) };
                 }
                 Table::None => {}
             }
         }
-        if !landed {
+        self.damage_event(
+            Src::ItemProc,
+            if outcome.landed() { dmg } else { 0.0 },
+            outcome,
+        );
+        if !outcome.landed() {
             return;
         }
         self.dmg += dmg;
@@ -1227,18 +1375,38 @@ impl<'a> Sim<'a> {
         self.tally.count[Src::ItemProc as usize] += 1.0;
         self.tally.proc_damage[slot] += dmg;
         if d.dot_ticks > 0 {
+            if let Some(r) = self.recorder.trace() {
+                let (name, _) = Self::item_effect(&self.p, slot);
+                r.effect(
+                    self.t,
+                    &format!("dot_{slot}"),
+                    name,
+                    "target",
+                    if self.item_dot_ticks[slot] == 0 {
+                        "gain"
+                    } else {
+                        "refresh"
+                    },
+                );
+            }
             self.item_dot_ticks[slot] = d.dot_ticks;
             self.item_dot_tick[slot] = self.t + d.dot_period;
         }
     }
 
-    fn tick_item_dot(&mut self, slot: usize) {
-        let p = self.p;
-        let def = if slot < p.procs.len() {
-            &p.procs[slot].action
+    fn item_effect(p: &Player, slot: usize) -> (&str, &Action) {
+        if slot < p.procs.len() {
+            let pr = &p.procs[slot];
+            (&pr.name, &pr.action)
         } else {
-            &p.on_use[slot - p.procs.len()].action
-        };
+            let u = &p.on_use[slot - p.procs.len()];
+            (&u.name, &u.action)
+        }
+    }
+
+    fn tick_item_dot(&mut self, slot: usize) {
+        let p = self.p.clone();
+        let (name, def) = Self::item_effect(&p, slot);
         if let Action::Damage(d) = def {
             let dmg = if d.physical {
                 self.periodic(d.dot_tick, self.cur.dmg_mult)
@@ -1248,7 +1416,13 @@ impl<'a> Sim<'a> {
             self.dmg += dmg;
             self.tally.damage[Src::ItemProc as usize] += dmg;
             self.tally.proc_damage[slot] += dmg;
+            self.damage_event(Src::ItemProc, dmg, Outcome::Tick);
             self.item_dot_ticks[slot] -= 1;
+            if let Some(r) = self.recorder.trace()
+                && self.item_dot_ticks[slot] == 0
+            {
+                r.effect(self.t, &format!("dot_{slot}"), name, "target", "fade");
+            }
             self.item_dot_tick[slot] = if self.item_dot_ticks[slot] > 0 {
                 self.t + d.dot_period
             } else {
@@ -1282,9 +1456,10 @@ impl<'a> Sim<'a> {
         let (outcome, mult) = self.yellow_outcome(Hand::Main, 0.0, 2.0, true);
         if outcome.landed() {
             let dmg = self.mitigate(base, 1.0) * mult;
-            self.record(Src::Windfury, dmg, outcome == Outcome::Crit);
+            self.record(Src::Windfury, dmg, outcome);
         } else {
             self.tally.count[Src::Windfury as usize] += 1.0;
+            self.damage_event(Src::Windfury, 0.0, outcome);
         }
         if outcome.landed() {
             let rage = self.swing_rage(Hand::Main, outcome == Outcome::Crit);
@@ -1293,53 +1468,119 @@ impl<'a> Sim<'a> {
         self.after_attack(Hand::Main, MH_AUTO, outcome, true, false, usize::MAX - 1);
     }
 
+    fn next_deep_wounds_event(&self) -> f64 {
+        if self.dw_ticks > 0 {
+            self.dw_tick
+        } else {
+            self.dw_exp
+        }
+    }
+
     fn apply_deep_wounds(&mut self, hand: Hand) {
         let application = self.weapon(hand).average() * self.p.talents.deep_wounds_share();
         let outstanding = self.dw_per_tick * self.dw_ticks as f64;
-        if self.dw_ticks == 0 {
-            self.dw_tick = self.t + 3.0;
+        let refresh = self.dw_exp.is_finite();
+        if !refresh {
+            self.dw_tick = self.t + BLEED_PERIOD;
+        }
+        self.dw_exp = if self.recorder.manual() {
+            self.t + 4.0 * BLEED_PERIOD
+        } else {
+            self.dw_tick + 3.0 * BLEED_PERIOD
+        };
+        if let Some(r) = self.recorder.trace() {
+            r.effect(
+                self.t,
+                "deep_wounds",
+                "Deep Wounds",
+                "target",
+                if refresh { "refresh" } else { "gain" },
+            );
         }
         self.dw_ticks = 4;
         self.dw_per_tick = (outstanding + application) / 4.0;
     }
 
     fn tick_deep_wounds(&mut self) {
-        let dmg = self.periodic(self.dw_per_tick, 1.0);
-        self.record(Src::DeepWounds, dmg, false);
-        self.dw_ticks -= 1;
-        if self.dw_ticks > 0 {
-            self.dw_tick = self.t + 3.0;
-        } else {
-            self.dw_tick = INF;
-            self.dw_per_tick = 0.0;
+        let terminal = self.dw_ticks == 0;
+        if !terminal {
+            let dmg = self.periodic(self.dw_per_tick, 1.0);
+            self.record(Src::DeepWounds, dmg, Outcome::Tick);
+            self.dw_ticks -= 1;
+            if self.dw_ticks > 0 || (self.recorder.manual() && self.dw_exp > self.t + 1e-9) {
+                self.dw_tick = self.t + BLEED_PERIOD;
+                return;
+            }
         }
+        if let Some(r) = self.recorder.trace() {
+            r.effect(self.t, "deep_wounds", "Deep Wounds", "target", "fade");
+        }
+        if terminal {
+            self.record(Src::DeepWounds, 1.0, Outcome::Tick);
+        }
+        self.dw_tick = INF;
+        self.dw_exp = INF;
+        self.dw_per_tick = 0.0;
     }
 
     fn tick_rend(&mut self) {
         let base = (21.0 + 0.02 * self.ap) * self.p.talents.improved_rend_mult();
         let dmg = self.periodic(base, self.cur.dmg_mult);
-        self.record(Src::Rend, dmg, false);
+        self.record(Src::Rend, dmg, Outcome::Tick);
         self.rend_ticks -= 1;
+        if self.rend_ticks == 0
+            && let Some(r) = self.recorder.trace()
+        {
+            r.effect(self.t, "rend", "Rend", "target", "fade");
+        }
         self.rend_tick = if self.rend_ticks > 0 {
-            self.t + 3.0
+            self.t + BLEED_PERIOD
         } else {
             INF
         };
     }
 
     fn heroic_strike_cost(&self) -> f64 {
-        15.0 - self.p.talents.improved_heroic_strike_rage()
+        Command::HeroicStrike.cost(&self.p)
     }
 
-    fn heroic_strike(&mut self, cost: f64, source: usize) {
+    fn next_swing(&mut self, command: Command, cost: f64, source: usize) {
+        self.cast_event(command);
         self.rage -= cost;
-        let base = self.weapon_damage(Hand::Main, false, 0.0) + self.p.opts.heroic_strike_bonus;
+        let bonus = if command == Command::Cleave {
+            50.0
+        } else {
+            self.p.opts.heroic_strike_bonus
+        };
+        let base = self.weapon_damage(Hand::Main, false, 0.0) + bonus;
         let (outcome, mult) = self.yellow_outcome(Hand::Main, 0.0, self.ability_crit_mult(), true);
-        if outcome.landed() {
-            let dmg = self.mitigate(base, 1.0) * mult;
-            self.record(Src::HeroicStrike, dmg, outcome == Outcome::Crit);
+        let dmg = if outcome.landed() {
+            self.mitigate(base, 1.0) * mult
+        } else {
+            0.0
+        };
+        if command == Command::Cleave {
+            self.dmg += dmg;
+            if let Some(r) = self.recorder.trace() {
+                r.cleave[0] += dmg;
+                r.cleave[1] += 1.0;
+                if outcome == Outcome::Crit {
+                    r.cleave[2] += 1.0;
+                }
+                r.events.push(CombatEvent::Damage {
+                    t: self.t,
+                    source: "cleave",
+                    label: "Cleave",
+                    amount: dmg,
+                    outcome,
+                    hand: Some("main"),
+                });
+            }
+        } else if outcome.landed() {
+            self.record(Src::HeroicStrike, dmg, outcome);
         } else {
             self.tally.count[Src::HeroicStrike as usize] += 1.0;
+            self.damage_event(Src::HeroicStrike, 0.0, outcome);
         }
         if !outcome.landed() {
             self.add_rage(cost * MISS_REFUND);
@@ -1349,11 +1590,65 @@ impl<'a> Sim<'a> {
 
     fn start_gcd(&mut self, dur: f64) {
         self.gcd = self.t + dur;
+        if let Some(r) = self.recorder.trace() {
+            r.gcd_total = dur;
+        }
         self.rot_at = self.gcd;
     }
 
     fn in_execute(&self) -> bool {
         self.t >= self.exec_at
+    }
+
+    fn next_decision_boundary(&self) -> f64 {
+        let mut next = INF;
+        let mut consider = |at: f64| {
+            if at > self.t {
+                next = next.min(at)
+            }
+        };
+        for at in [
+            self.gcd,
+            self.cast_until,
+            self.bt_ready,
+            self.ww_ready,
+            self.op_ready,
+            self.stance_ready,
+            self.op_exp,
+            self.op_gained + self.p.opts.reaction,
+            self.sunder_changed + self.p.opts.reaction,
+            self.bt_ready - GCD,
+            self.ww_ready - GCD,
+            self.hs_icd,
+            self.bloodrage_ready,
+            self.berserker_rage_ready,
+            self.reckless_swings_ready,
+            self.recklessness_ready,
+            self.death_wish_ready,
+            self.battle_shout_exp - 10.0,
+            self.battle_shout_exp,
+            self.end - 60.0,
+            self.end - 2.0,
+            self.mh_at.min(self.oh_at) - 0.5,
+        ] {
+            consider(at);
+        }
+        for (cd, duration) in [
+            (Command::DeathWish.cooldown(&self.p), 30.0),
+            (Command::Recklessness.cooldown(&self.p), 15.0),
+        ] {
+            consider(self.end - duration);
+            consider(self.end - (cd + duration / 2.0));
+        }
+        for (i, u) in self.p.on_use.iter().enumerate() {
+            consider(self.use_ready[i]);
+            consider(self.group_lock[u.lock_group]);
+            if u.policy == UsePolicy::AlignEnd {
+                consider(self.end - u.duration);
+                consider(self.end - (u.cooldown + u.duration / 2.0));
+            }
+        }
+        next
     }
 
     fn remaining(&self) -> f64 {
@@ -1380,15 +1675,20 @@ impl<'a> Sim<'a> {
     fn overpower_can_cast(&self) -> bool {
         self.p.opts.use_overpower
             && self.overpower_window()
-            && self.rage >= 5.0
+            && self.rage >= Command::Overpower.cost(&self.p)
             && self.op_ready <= self.t
     }
 
     fn rend_can_cast(&self) -> bool {
-        self.p.opts.use_rend && !self.in_execute() && self.rend_ticks == 0 && self.rage >= 10.0
+        self.p.opts.use_rend
+            && !self.in_execute()
+            && self.rend_ticks == 0
+            && self.rage >= Command::Rend.cost(&self.p)
     }
 
     fn swap_stance(&mut self, to: Stance) {
+        self.cast_event(Command::Stance(to));
+        let before = self.rage;
         let keep = self.p.talents.retained_rage();
         self.tally.utility_casts[4] += 1.0;
         if self.rage > keep {
@@ -1400,8 +1700,15 @@ impl<'a> Sim<'a> {
         } else if self.stance == Stance::Battle {
             self.tally.battle_stance_time += self.t - self.battle_since;
         }
+        if let Some(r) = self.recorder.trace() {
+            r.events.push(CombatEvent::Stance {
+                t: self.t,
+                to,
+                rage_lost: before - self.rage,
+            });
+        }
         self.stance = to;
-        self.stance_ready = self.t + 1.0;
+        self.stance_ready = self.t + Command::Stance(to).cooldown(&self.p);
         if self.p.opts.stance_snapshot {
             self.stance_aura_at = self.t + 0.01;
         } else {
@@ -1435,8 +1742,15 @@ impl<'a> Sim<'a> {
         remaining <= duration || remaining > cooldown + duration / 2.0
     }
 
+    #[inline]
+    fn cast_event(&mut self, command: Command) {
+        if let Some(r) = self.recorder.trace() {
+            r.cast(self.t, command);
+        }
+    }
+
     fn next_action(&mut self) -> bool {
-        let p = self.p;
+        let p = self.p.clone();
         let t = self.t;
         let tal = &p.talents;
         let free = self.gcd_free();
@@ -1461,28 +1775,15 @@ impl<'a> Sim<'a> {
             if !go {
                 continue;
             }
-            self.use_ready[i] = t + u.cooldown;
-            if u.lock_group != LOCK_NONE && u.shared_lockout > 0.0 {
-                self.group_lock[u.lock_group] = t + u.shared_lockout;
-            }
-            if !u.off_gcd {
-                self.start_gcd(GCD);
-            }
-            if u.cast_time > 0.0 {
-                self.cast_until = t + u.cast_time;
-                self.hs_queued = false;
-                self.hs_pending = INF;
-                if self.rot_at < self.cast_until {
-                    self.rot_at = self.cast_until;
-                }
-            }
-            self.tally.use_count[i] += 1.0;
-            let slot = p.procs.len() + i;
-            self.perform(slot, &u.action, usize::MAX);
+            self.use_item(i);
             return true;
         }
 
-        if p.opts.sunder_help && free && self.rage >= 15.0 && self.visible_sunder_stacks() < 5 {
+        if p.opts.sunder_help
+            && free
+            && self.rage >= Command::Sunder.cost(&p)
+            && self.visible_sunder_stacks() < 5
+        {
             self.cast_sunder();
             return true;
         }
@@ -1490,13 +1791,10 @@ impl<'a> Sim<'a> {
         if tal.death_wish > 0
             && free
             && self.death_wish_ready <= t
-            && self.rage >= 10.0
-            && self.align_end(180.0, 30.0)
+            && self.rage >= Command::DeathWish.cost(&p)
+            && self.align_end(Command::DeathWish.cooldown(&p), 30.0)
         {
-            self.rage -= 10.0;
-            self.death_wish_ready = t + 180.0;
-            self.start_gcd(GCD);
-            self.activate(p.builtin.death_wish);
+            self.cast_death_wish();
             return true;
         }
 
@@ -1504,11 +1802,9 @@ impl<'a> Sim<'a> {
             && free
             && berserker
             && self.recklessness_ready <= t
-            && self.align_end(1800.0, 15.0)
+            && self.align_end(Command::Recklessness.cooldown(&p), 15.0)
         {
-            self.recklessness_ready = t + 1800.0;
-            self.start_gcd(GCD);
-            self.activate(p.builtin.recklessness);
+            self.cast_recklessness();
             return true;
         }
 
@@ -1528,19 +1824,24 @@ impl<'a> Sim<'a> {
         }
 
         if self.in_execute() && free {
-            let cost = 15.0 - tal.execute_cost_reduction();
+            let cost = Command::Execute.cost(&p);
             if self.rage >= cost {
                 self.cast_execute(cost);
                 return true;
             }
         }
 
-        if berserker && free && self.ww_ready <= t && self.rage >= 25.0 {
+        if berserker && free && self.ww_ready <= t && self.rage >= Command::Whirlwind.cost(&self.p)
+        {
             self.cast_whirlwind();
             return true;
         }
 
-        if tal.bloodthirst > 0 && free && self.bt_ready <= t && self.rage >= 30.0 {
+        if tal.bloodthirst > 0
+            && free
+            && self.bt_ready <= t
+            && self.rage >= Command::Bloodthirst.cost(&self.p)
+        {
             self.cast_bloodthirst();
             return true;
         }
@@ -1553,15 +1854,7 @@ impl<'a> Sim<'a> {
             let primary = !self.in_execute() && self.rage >= p.opts.heroic_strike_threshold;
             let overflow = self.delay_check() && self.rage > p.opts.heroic_strike_delay_threshold;
             if primary || overflow {
-                if p.opts.queue_delay > 0.0 {
-                    self.hs_icd = t + p.opts.queue_delay;
-                    self.hs_pending = t + p.opts.queue_delay;
-                    if self.rot_at > self.hs_pending {
-                        self.rot_at = self.rot_at.min(self.hs_pending);
-                    }
-                } else {
-                    self.hs_queued = true;
-                }
+                self.queue_heroic_strike(p.opts.queue_delay);
                 return true;
             }
         }
@@ -1591,34 +1884,27 @@ impl<'a> Sim<'a> {
             && free
             && (self.delay_check() || !p.opts.hamstring_needs_delay_check)
             && !self.in_execute()
-            && self.rage >= 10.0
+            && self.rage >= Command::Hamstring.cost(&p)
         {
             self.cast_hamstring();
             return true;
         }
 
         if tal.reckless_swings > 0 && free && self.reckless_swings_ready <= t {
-            self.reckless_swings_ready = t + 15.0;
-            self.tally.utility_casts[0] += 1.0;
-            self.start_gcd(1.0);
-            self.activate(p.builtin.reckless_swings);
+            self.cast_reckless_swings();
             return true;
         }
 
         if self.bloodrage_ready <= t {
             let remaining = self.remaining();
-            let execute_cost = 15.0 - tal.execute_cost_reduction();
+            let execute_cost = Command::Execute.cost(&p);
             let execute_push = self.in_execute()
                 && self.rage + 10.0 >= execute_cost
                 && self.rage < execute_cost
                 && self.mh_at.min(self.oh_at) - t > 0.5
                 && berserker;
             if (remaining > 60.0 && self.rage < 90.0) || remaining < 2.0 || execute_push {
-                self.bloodrage_ready = t + 60.0;
-                self.tally.utility_casts[1] += 1.0;
-                self.bloodrage_tick = t + 1.0;
-                self.bloodrage_ticks = 10;
-                self.add_rage(10.0 * tal.bloodrage_mult());
+                self.cast_bloodrage();
                 return true;
             }
         }
@@ -1629,10 +1915,7 @@ impl<'a> Sim<'a> {
             && self.berserker_rage_ready <= t
             && self.delay_check()
         {
-            self.berserker_rage_ready = t + 30.0;
-            self.tally.utility_casts[2] += 1.0;
-            self.start_gcd(GCD);
-            self.add_rage(tal.berserker_rage_gain());
+            self.cast_berserker_rage();
             return true;
         }
 
@@ -1640,15 +1923,163 @@ impl<'a> Sim<'a> {
             && free
             && self.delay_check()
             && self.battle_shout_exp - t <= 10.0
-            && self.rage >= 10.0
+            && self.rage >= Command::BattleShout.cost(&p)
         {
-            self.rage -= 10.0;
-            self.battle_shout_exp = t + 180.0;
-            self.start_gcd(GCD);
+            self.cast_battle_shout();
             return true;
         }
 
         false
+    }
+
+    #[inline]
+    fn use_item(&mut self, i: usize) {
+        self.cast_event(Command::Use(i));
+        let t = self.t;
+        let p = self.p.clone();
+        let u = &p.on_use[i];
+        self.use_ready[i] = t + u.cooldown;
+        if u.lock_group != LOCK_NONE && u.shared_lockout > 0.0 {
+            self.group_lock[u.lock_group] = t + u.shared_lockout;
+        }
+        let potion = matches!(u.action, Action::RagePotion { .. });
+        if u.name == "Diamond Flask" || potion {
+            for (j, other) in p.on_use.iter().enumerate() {
+                let other_potion = matches!(other.action, Action::RagePotion { .. });
+                if potion && other_potion && i != j {
+                    self.use_ready[j] = self.use_ready[j].max(t + u.cooldown);
+                } else if (u.name == "Diamond Flask" && other_potion)
+                    || (other.name == "Diamond Flask" && potion)
+                {
+                    self.use_ready[j] = self.use_ready[j].max(t + 60.0);
+                }
+            }
+        }
+        if !u.off_gcd {
+            self.start_gcd(GCD);
+        }
+        if u.cast_time > 0.0 {
+            self.cast_until = t + u.cast_time;
+            if u.name == "Diamond Flask" {
+                self.mh_at = self.mh_at.max(self.cast_until);
+                self.oh_at = self.oh_at.max(self.cast_until);
+            }
+            self.hs_queued = false;
+            self.hs_pending = INF;
+            if let Some(r) = self.recorder.trace() {
+                r.cleave_queued = false;
+            }
+            if self.rot_at < self.cast_until {
+                self.rot_at = self.cast_until;
+            }
+        }
+        self.tally.use_count[i] += 1.0;
+        let slot = p.procs.len() + i;
+        self.perform(slot, &u.action, usize::MAX);
+    }
+
+    #[inline]
+    fn cast_death_wish(&mut self) {
+        self.cast_event(Command::DeathWish);
+        let t = self.t;
+
+        let cost = Command::DeathWish.cost(&self.p);
+        self.rage -= cost;
+        self.death_wish_ready = t + Command::DeathWish.cooldown(&self.p);
+        self.start_gcd(GCD);
+        self.activate(self.p.builtin.death_wish);
+    }
+
+    #[inline]
+    fn cast_recklessness(&mut self) {
+        self.cast_event(Command::Recklessness);
+        let t = self.t;
+
+        self.recklessness_ready = t + Command::Recklessness.cooldown(&self.p);
+        self.start_gcd(GCD);
+        self.activate(self.p.builtin.recklessness);
+    }
+
+    #[inline]
+    fn queue_heroic_strike(&mut self, delay: f64) {
+        if let Some(r) = self.recorder.trace() {
+            r.decision(Command::HeroicStrike);
+        }
+        self.tally.utility_casts[7] += 1.0;
+        let t = self.t;
+
+        if delay > 0.0 {
+            self.hs_icd = t + delay;
+            self.hs_pending = t + delay;
+            self.rot_at = self.rot_at.min(self.hs_pending);
+        } else {
+            self.hs_queued = true;
+        }
+    }
+
+    #[inline]
+    fn cast_reckless_swings(&mut self) {
+        self.cast_event(Command::RecklessSwings);
+        let t = self.t;
+
+        self.reckless_swings_ready = t + Command::RecklessSwings.cooldown(&self.p);
+        self.tally.utility_casts[0] += 1.0;
+        self.start_gcd(1.0);
+        self.activate(self.p.builtin.reckless_swings);
+    }
+
+    #[inline]
+    fn cast_bloodrage(&mut self) {
+        self.cast_event(Command::Bloodrage);
+        if let Some(r) = self.recorder.trace() {
+            r.effect(self.t, "bloodrage", "Bloodrage", "self", "gain");
+        }
+        let t = self.t;
+
+        self.bloodrage_ready = t + Command::Bloodrage.cooldown(&self.p);
+        self.tally.utility_casts[1] += 1.0;
+        self.bloodrage_tick = t + BLOODRAGE_PERIOD;
+        self.bloodrage_ticks = 10;
+        self.add_rage(10.0 * self.p.talents.bloodrage_mult());
+    }
+
+    #[inline]
+    fn cast_berserker_rage(&mut self) {
+        self.cast_event(Command::BerserkerRage);
+        if let Some(buff) = self.recorder.trace().and_then(|r| r.berserker_rage) {
+            self.activate(buff);
+        }
+        let t = self.t;
+
+        self.berserker_rage_ready = t + Command::BerserkerRage.cooldown(&self.p);
+        self.tally.utility_casts[2] += 1.0;
+        self.start_gcd(GCD);
+        self.add_rage(self.p.talents.berserker_rage_gain());
+    }
+
+    #[inline]
+    fn cast_battle_shout(&mut self) {
+        self.cast_event(Command::BattleShout);
+        self.tally.utility_casts[8] += 1.0;
+        if let Some(r) = self.recorder.trace() {
+            r.effect(
+                self.t,
+                "battle_shout",
+                "Battle Shout",
+                "self",
+                if self.battle_shout_exp.is_finite() && self.battle_shout_exp > self.t {
+                    "refresh"
+                } else {
+                    "gain"
+                },
+            );
+        }
+        let t = self.t;
+
+        let cost = Command::BattleShout.cost(&self.p);
+        self.rage -= cost;
+        self.battle_shout_exp = t + 180.0;
+        self.start_gcd(GCD);
     }
 
     fn special_followup(&mut self, hand: Hand, kind: u8, outcome: Outcome) {
@@ -1656,26 +2087,31 @@ impl<'a> Sim<'a> {
     }
 
     fn cast_bloodthirst(&mut self) {
-        self.rage -= 30.0;
-        self.bt_ready = self.t + 6.0;
+        self.cast_event(Command::Bloodthirst);
+        let cost = Command::Bloodthirst.cost(&self.p);
+        self.rage -= cost;
+        self.bt_ready = self.t + Command::Bloodthirst.cooldown(&self.p);
         self.start_gcd(GCD);
         let base = 48.0 + 0.45 * self.ap;
         let (outcome, mult) = self.yellow_outcome(Hand::Main, 0.0, self.ability_crit_mult(), true);
         if outcome.landed() {
             let dmg = self.mitigate(base, 1.0) * mult;
-            self.record(Src::Bloodthirst, dmg, outcome == Outcome::Crit);
+            self.record(Src::Bloodthirst, dmg, outcome);
         } else {
             self.tally.count[Src::Bloodthirst as usize] += 1.0;
+            self.damage_event(Src::Bloodthirst, 0.0, outcome);
         }
         self.special_followup(Hand::Main, MH_SPECIAL, outcome);
         if !outcome.landed() {
-            self.add_rage(30.0 * MISS_REFUND);
+            self.add_rage(cost * MISS_REFUND);
         }
     }
 
     fn cast_whirlwind(&mut self) {
-        self.rage -= 25.0;
-        self.ww_ready = self.t + self.p.talents.whirlwind_cooldown();
+        self.cast_event(Command::Whirlwind);
+        let cost = Command::Whirlwind.cost(&self.p);
+        self.rage -= cost;
+        self.ww_ready = self.t + Command::Whirlwind.cooldown(&self.p);
         self.start_gcd(GCD);
         let closest = self.p.talents.whirlwind_closest_mult();
         let crit_mult = self.ability_crit_mult();
@@ -1683,9 +2119,10 @@ impl<'a> Sim<'a> {
         let (outcome, mult) = self.yellow_outcome(Hand::Main, 0.0, crit_mult, true);
         if outcome.landed() {
             let dmg = self.mitigate(base, 1.0) * mult * closest;
-            self.record(Src::WhirlwindMh, dmg, outcome == Outcome::Crit);
+            self.record(Src::WhirlwindMh, dmg, outcome);
         } else {
             self.tally.count[Src::WhirlwindMh as usize] += 1.0;
+            self.damage_event(Src::WhirlwindMh, 0.0, outcome);
         }
         self.special_followup(Hand::Main, MH_SPECIAL, outcome);
         if self.p.oh.is_some() {
@@ -1693,15 +2130,17 @@ impl<'a> Sim<'a> {
             let (outcome, mult) = self.yellow_outcome(Hand::Off, 0.0, crit_mult, true);
             if outcome.landed() {
                 let dmg = self.mitigate(base, self.hand_mult(Hand::Off)) * mult * closest;
-                self.record(Src::WhirlwindOh, dmg, outcome == Outcome::Crit);
+                self.record(Src::WhirlwindOh, dmg, outcome);
             } else {
                 self.tally.count[Src::WhirlwindOh as usize] += 1.0;
+                self.damage_event(Src::WhirlwindOh, 0.0, outcome);
             }
             self.special_followup(Hand::Off, OH_SPECIAL, outcome);
         }
     }
 
     fn cast_execute(&mut self, cost: f64) {
+        self.cast_event(Command::Execute);
         self.rage -= cost;
         self.start_gcd(GCD);
         if self.p.has_windfury {
@@ -1717,16 +2156,19 @@ impl<'a> Sim<'a> {
         if outcome.landed() {
             self.rage -= extra;
             let dmg = self.mitigate(base, 1.0) * mult;
-            self.record(Src::Execute, dmg, outcome == Outcome::Crit);
+            self.record(Src::Execute, dmg, outcome);
         } else {
             self.tally.count[Src::Execute as usize] += 1.0;
+            self.damage_event(Src::Execute, 0.0, outcome);
         }
         self.special_followup(Hand::Main, MH_SPECIAL, outcome);
     }
 
     fn cast_overpower(&mut self) {
-        self.rage -= 5.0;
-        self.op_ready = self.t + 5.0;
+        self.cast_event(Command::Overpower);
+        let cost = Command::Overpower.cost(&self.p);
+        self.rage -= cost;
+        self.op_ready = self.t + Command::Overpower.cooldown(&self.p);
         self.op_exp = -INF;
         self.start_gcd(GCD);
         let base = self.weapon_damage(Hand::Main, true, 0.0) + 35.0;
@@ -1735,34 +2177,41 @@ impl<'a> Sim<'a> {
             self.yellow_outcome(Hand::Main, bonus, self.ability_crit_mult(), false);
         if outcome.landed() {
             let dmg = self.mitigate(base, 1.0) * mult;
-            self.record(Src::Overpower, dmg, outcome == Outcome::Crit);
+            self.record(Src::Overpower, dmg, outcome);
         } else {
             self.tally.count[Src::Overpower as usize] += 1.0;
+            self.damage_event(Src::Overpower, 0.0, outcome);
         }
         self.special_followup(Hand::Main, MH_SPECIAL, outcome);
         if !outcome.landed() {
-            self.add_rage(5.0 * MISS_REFUND);
+            self.add_rage(cost * MISS_REFUND);
         }
     }
 
     fn cast_hamstring(&mut self) {
-        self.rage -= 10.0;
+        self.cast_event(Command::Hamstring);
+        let cost = Command::Hamstring.cost(&self.p);
+        self.rage -= cost;
         self.start_gcd(GCD);
         let (outcome, mult) = self.yellow_outcome(Hand::Main, 0.0, self.ability_crit_mult(), true);
         if outcome.landed() {
             let dmg = self.mitigate(45.0, 1.0) * mult;
-            self.record(Src::Hamstring, dmg, outcome == Outcome::Crit);
+            self.record(Src::Hamstring, dmg, outcome);
         } else {
             self.tally.count[Src::Hamstring as usize] += 1.0;
+            self.damage_event(Src::Hamstring, 0.0, outcome);
         }
         self.special_followup(Hand::Main, MH_SPECIAL, outcome);
         if !outcome.landed() {
-            self.add_rage(10.0 * MISS_REFUND);
+            self.add_rage(cost * MISS_REFUND);
         }
     }
 
     fn cast_rend(&mut self) {
-        self.rage -= 10.0;
+        self.cast_event(Command::Rend);
+        self.tally.utility_casts[6] += 1.0;
+        let cost = Command::Rend.cost(&self.p);
+        self.rage -= cost;
         self.start_gcd(GCD);
         let tb = self.mh;
         let roll = self.rng.f64();
@@ -1776,12 +2225,81 @@ impl<'a> Sim<'a> {
             Outcome::Hit
         };
         if outcome.landed() {
+            if let Some(r) = self.recorder.trace() {
+                r.effect(
+                    self.t,
+                    "rend",
+                    "Rend",
+                    "target",
+                    if self.rend_ticks > 0 {
+                        "refresh"
+                    } else {
+                        "gain"
+                    },
+                );
+            }
             self.rend_ticks = 7;
-            self.rend_tick = self.t + 3.0;
+            self.rend_tick = self.t + BLEED_PERIOD;
         }
         self.special_followup(Hand::Main, MH_SPECIAL, outcome);
         if !outcome.landed() {
-            self.add_rage(10.0 * MISS_REFUND);
+            self.add_rage(cost * MISS_REFUND);
+        }
+    }
+}
+
+impl Command {
+    #[inline]
+    fn cost(self, p: &Player) -> f64 {
+        match self {
+            Self::Intercept => 10.0,
+            Self::Cleave => 20.0,
+            Self::Bloodthirst => 30.0,
+            Self::Whirlwind => 25.0,
+            Self::Execute => 15.0 - p.talents.execute_cost_reduction(),
+            Self::HeroicStrike => 15.0 - p.talents.improved_heroic_strike_rage(),
+            Self::Overpower => 5.0,
+            Self::Hamstring | Self::Rend | Self::DeathWish | Self::BattleShout => 10.0,
+            Self::Sunder => 15.0,
+            _ => 0.0,
+        }
+    }
+
+    #[inline]
+    fn cooldown(self, p: &Player) -> f64 {
+        match self {
+            Self::Charge => 15.0,
+            Self::Intercept => 30.0 - 5.0 * p.talents.improved_intercept as f64,
+            Self::Bloodthirst => 6.0,
+            Self::Whirlwind => p.talents.whirlwind_cooldown(),
+            Self::Overpower => 5.0,
+            Self::Stance(_) => 1.0,
+            Self::Bloodrage => 60.0,
+            Self::BerserkerRage => 30.0,
+            Self::DeathWish => 180.0,
+            Self::RecklessSwings => 15.0,
+            Self::Recklessness => 1800.0,
+            Self::Use(i) => p.on_use[i].cooldown,
+            _ => 0.0,
+        }
+    }
+
+    fn on_gcd(self, p: &Player) -> bool {
+        match self {
+            Self::Charge | Self::Intercept | Self::Walk => false,
+            Self::StartAttack | Self::StopAttack | Self::StopCasting => false,
+            Self::Stance(_) | Self::Bloodrage | Self::HeroicStrike | Self::Cleave => false,
+            Self::Use(i) => !p.on_use[i].off_gcd,
+            _ => true,
+        }
+    }
+
+    fn required_stance(self) -> Option<Stance> {
+        match self {
+            Self::Intercept => Some(Stance::Berserker),
+            Self::Whirlwind | Self::Recklessness | Self::BerserkerRage => Some(Stance::Berserker),
+            Self::Overpower => Some(Stance::Battle),
+            _ => None,
         }
     }
 }

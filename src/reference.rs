@@ -61,7 +61,7 @@ pub fn test_settings() -> Settings {
             ],
             main_hand_stone: false,
             off_hand_stone: true,
-            mighty_rage_potion: true,
+            rage_potion: crate::setup::RagePotion::Mighty,
             dynamite: true,
             dynamite_name: "Ez-Thro Dynamite II".into(),
             dynamite_damage: (213.0, 287.0),

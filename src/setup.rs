@@ -255,12 +255,50 @@ pub const CONSUMABLES: &[ConsumableDef] = &[
     },
 ];
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RagePotion {
+    None,
+    Great,
+    Mighty,
+}
+
+impl RagePotion {
+    pub fn add_to(self, player: &mut Player) {
+        let (name, min, max, duration, buff) = match self {
+            Self::None => return,
+            Self::Great => ("Great Rage Potion", 30.0, 60.0, 0.0, None),
+            Self::Mighty => {
+                let idx = player.add_buff(BuffDef {
+                    name: "Mighty Rage".into(),
+                    duration: 20.0,
+                    stats: StatBlock::default().with(Add::Str, 60.0),
+                    max_stacks: 1,
+                    ..BuffDef::default()
+                });
+                ("Mighty Rage Potion", 45.0, 75.0, 20.0, Some(idx))
+            }
+        };
+        player.on_use.push(OnUse {
+            name: name.into(),
+            cooldown: 120.0,
+            shared_lockout: 0.0,
+            lock_group: LOCK_NONE,
+            cast_time: 0.0,
+            off_gcd: true,
+            duration,
+            policy: UsePolicy::RageBelow(30.0),
+            action: Action::RagePotion { min, max, buff },
+        });
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Consumables {
     pub stat_items: Vec<String>,
     pub main_hand_stone: bool,
     pub off_hand_stone: bool,
-    pub mighty_rage_potion: bool,
+    pub rage_potion: RagePotion,
     pub dynamite: bool,
     pub dynamite_name: String,
     pub dynamite_damage: (f64, f64),
@@ -278,7 +316,7 @@ impl Consumables {
             ],
             main_hand_stone: true,
             off_hand_stone: true,
-            mighty_rage_potion: true,
+            rage_potion: RagePotion::Mighty,
             dynamite: true,
             dynamite_name: "SAF-T Clever Dynamite".into(),
             dynamite_damage: (340.0, 460.0),
@@ -291,7 +329,7 @@ impl Consumables {
             stat_items: Vec::new(),
             main_hand_stone: false,
             off_hand_stone: false,
-            mighty_rage_potion: false,
+            rage_potion: RagePotion::None,
             dynamite: false,
             dynamite_name: "SAF-T Clever Dynamite".into(),
             dynamite_damage: (340.0, 460.0),
@@ -1173,30 +1211,7 @@ pub fn build_player(settings: &Settings, gear: &Gear) -> Result<Player, String> 
         }
     }
 
-    if c.mighty_rage_potion {
-        let idx = player.add_buff(BuffDef {
-            name: "Mighty Rage".into(),
-            duration: 20.0,
-            stats: StatBlock::default().with(Add::Str, 60.0),
-            max_stacks: 1,
-            ..BuffDef::default()
-        });
-        player.on_use.push(OnUse {
-            name: "Mighty Rage Potion".into(),
-            cooldown: 120.0,
-            shared_lockout: 0.0,
-            lock_group: LOCK_NONE,
-            cast_time: 0.0,
-            off_gcd: true,
-            duration: 20.0,
-            policy: UsePolicy::RageBelow(30.0),
-            action: Action::RagePotion {
-                min: 45.0,
-                max: 75.0,
-                buff: Some(idx),
-            },
-        });
-    }
+    c.rage_potion.add_to(&mut player);
     if c.sapper {
         player.on_use.push(OnUse {
             name: "Goblin Sapper Charge".into(),

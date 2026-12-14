@@ -8,3 +8,4 @@ pub mod setup;
 pub mod sim;
 pub mod stats;
 pub mod talents;
+pub use sim::live;

@@ -75,6 +75,20 @@ fn swing_rage_depends_on_weapon_speed_not_damage() {
 }
 
 #[test]
+fn off_hand_crits_add_the_dual_wield_specialization_bonus_once() {
+    let talents = Talents::parse(FURY_DUAL_WIELD).unwrap();
+    assert_eq!(talents.dual_wield_specialization, 5);
+    let mult = talents.off_hand_rage_mult();
+    assert!(close(swing_rage(2.7, true, false, false, mult), 7.0065));
+    assert!(
+        close(swing_rage(2.7, true, false, true, mult), 11.6775),
+        "combat_evidence.py found one bonus on all 22 readable off-hand crits in five pulls"
+    );
+    assert!(close(swing_rage(2.7, true, false, true, 1.0), 9.342));
+    assert!(close(swing_rage(2.8, false, false, true, mult), 19.376));
+}
+
+#[test]
 fn default_talent_string_decodes_to_the_dual_wield_build() {
     let t = Talents::parse(FURY_DUAL_WIELD).unwrap();
     assert_eq!(

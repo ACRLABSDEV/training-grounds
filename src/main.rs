@@ -3,7 +3,7 @@ use forever::optimize::{Optimizer, Policy, Weights};
 use forever::reference;
 use forever::run::simulate;
 use forever::setup::{
-    Buffs, Consumables, Debuffs, Gear, Piece, Race, Settings, build_player, empty_gear,
+    Buffs, Consumables, Debuffs, Gear, Piece, Race, RagePotion, Settings, build_player, empty_gear,
 };
 use forever::sim::{Encounter, N_SRC, SRC_NAMES};
 use forever::talents::FURY_TWO_HAND;
@@ -153,6 +153,14 @@ fn user_settings(args: &Args) -> Result<Settings, String> {
     }
     if args.flag("sapper") {
         s.consumables.sapper = true;
+    }
+    if let Some(potion) = args.flags.get("rage-potion") {
+        s.consumables.rage_potion = match potion.to_ascii_lowercase().as_str() {
+            "none" => RagePotion::None,
+            "great" => RagePotion::Great,
+            "mighty" => RagePotion::Mighty,
+            _ => return Err("--rage-potion must be none, great or mighty".into()),
+        };
     }
     if let Some(v) = args
         .flags
@@ -489,7 +497,7 @@ fn apply_toggles(args: &Args, s: &mut Settings) {
         s.consumables.sapper = false;
     }
     if args.flag("no-potion") {
-        s.consumables.mighty_rage_potion = false;
+        s.consumables.rage_potion = RagePotion::None;
     }
     if args.flag("no-sunder") {
         s.opts.sunder_help = false;
@@ -757,7 +765,7 @@ fn main() {
         "optimize" => run_optimize(&args, &enc, seed),
         _ => {
             println!(
-                "commands:\n  sim [--gear FILE | --preset reference-prebis] [--race R] [--iterations N]\n  optimize [--race R] [--two-hand] [--rep] [--bg-rep] [--no-alterac] [--pvp-rank] [--unknown] [--no-unlisted] [--allow IDS] [--deny IDS] [--keep N] [--out FILE] [--gear FILE --rank-only [--set ...]]\n  validate, validate-matrix\ncommon: --duration S --variation S --execute F --seed N --mob-type T --area A"
+                "commands:\n  sim [--gear FILE | --preset reference-prebis] [--race R] [--iterations N] [--rage-potion none|great|mighty]\n  optimize [--race R] [--two-hand] [--rep] [--bg-rep] [--no-alterac] [--pvp-rank] [--unknown] [--no-unlisted] [--allow IDS] [--deny IDS] [--keep N] [--out FILE] [--gear FILE --rank-only [--set ...]]\n  validate, validate-matrix\ncommon: --duration S --variation S --execute F --seed N --mob-type T --area A"
             );
             Ok(())
         }
