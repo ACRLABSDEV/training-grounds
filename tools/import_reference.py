@@ -95,6 +95,13 @@ AREA_NAMES = {
     8: "cavern",
     9: "volcanic",
     10: "stronghold",
+    11: "day",
+    12: "night",
+    13: "water",
+    14: "spring",
+    15: "summer",
+    16: "autumn",
+    17: "winter",
 }
 WEAPON_SKILL_NAMES = {
     1: "axe1h",
@@ -355,12 +362,12 @@ def convert_item(item, zones, npcs):
         ]
     if so.get("mobTypeStats"):
         out["mobStats"] = [
-            {"mobTypes": [MOB_NAMES[m] for m in ms["mobTypes"]], "stats": named_stats(ms["stats"])}
+            {"mobTypes": [MOB_NAMES[m] for m in ms["mobTypes"]], "stats": named_stats(ms.get("stats", []))}
             for ms in so["mobTypeStats"]
         ]
     if so.get("areaStats"):
         out["areaStats"] = [
-            {"areaType": AREA_NAMES[a["areaType"]], "stats": named_stats(a["stats"])} for a in so["areaStats"]
+            {"areaType": AREA_NAMES[a["areaType"]], "stats": named_stats(a.get("stats", []))} for a in so["areaStats"]
         ]
     if item.get("setId"):
         out["set"] = {"id": item["setId"], "name": item.get("setName")}
