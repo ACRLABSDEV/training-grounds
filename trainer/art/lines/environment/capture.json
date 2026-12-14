@@ -1,0 +1,147 @@
+{
+  "video": false,
+  "steps": [
+    {
+      "do": "open",
+      "query": "?duration=120"
+    },
+    {
+      "do": "viewport",
+      "w": 1728,
+      "h": 1117
+    },
+    {
+      "do": "start",
+      "mode": "autopilot",
+      "seed": 5
+    },
+    {
+      "do": "eval",
+      "js": "document.getElementById('root').style.visibility='hidden'; 1"
+    },
+    {
+      "do": "ff",
+      "s": 8
+    },
+    {
+      "do": "wait",
+      "ms": 300
+    },
+    {
+      "do": "shot",
+      "path": "numbers.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.hud(false);__trainer.freeze(true);__trainer.view(\"play\");__trainer.stats()"
+    },
+    {
+      "do": "shot",
+      "path": "play.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view(\"ground\");1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "ground.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view(\"yard_wide\");1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "wide.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view({\"distance\":8.2,\"yaw\":0.18,\"pitch\":0.17,\"height\":1.32,\"fov\":57});1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "yard.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view({\"distance\":9,\"yaw\":1.08,\"pitch\":0.18,\"height\":3.99,\"fov\":61,\"lookAt\":[-10.8,0,-3.82]});1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "tower.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view({\"distance\":6.5,\"yaw\":-0.75,\"pitch\":0.22,\"height\":1.9,\"fov\":53,\"lookAt\":[8.43,0,-7.33]});1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "shed.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view({\"distance\":11,\"yaw\":3.35,\"pitch\":0.31,\"height\":1.06,\"fov\":75});1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "rear.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view({\"distance\":10.5,\"yaw\":0.862,\"pitch\":-0.15,\"height\":3.98,\"fov\":94});1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "sun.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view({\"distance\":7.5,\"yaw\":0.28,\"pitch\":0.36,\"height\":1.3,\"fov\":56});1"
+    },
+    {
+      "do": "wait",
+      "ms": 200
+    },
+    {
+      "do": "shot",
+      "path": "close.png"
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.view(\"play\"); __trainer.hud(true);document.getElementById(\"root\").style.visibility=\"visible\"; 1"
+    },
+    {
+      "do": "shot",
+      "path": "hud.png"
+    }
+  ]
+}

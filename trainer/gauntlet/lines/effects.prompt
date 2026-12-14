@@ -1,0 +1,16 @@
+You are the builder for one narrow line of a Gauntlet Loop. Your line: `effects`, combat effects: what the eye sees when a weapon moves, a blow lands, an ability fires and a buff runs. Read /Users/quanta/forever/trainer/gauntlet/lines/VISUAL.md and follow it; it tells you what else to read, how to see your work, and where files go. The scene was split into modules by the stage line: read /Users/quanta/forever/trainer/contracts/scene.ts and /Users/quanta/forever/trainer/gauntlet/rounds/r3/stage.md first. Your module is yours alone; do not edit another line's module, and use the capture hooks (`view`, `hud`, `freeze`, `pose`, `fire`, `stats`) through the capture service to look at your work.
+
+Your module: `app/src/scene/effects.ts` (and files beside it that only you use). The first build has none of this.
+
+The bar is the real game's effects as recorded in `gauntlet/bar/motion/` (study them frame by frame: what appears on a hit, for how long, how bright, where). Yours must make a fight read more clearly and hit harder than the game does, without covering the target, the numbers or the HUD.
+
+Deliver, as original designs driven by the engine's combat events and snapshot (read `contracts/engine.ts` for what is available):
+1. Weapon trails on swings and specials, between each weapon's `trail_base` and `trail_tip`, shown from a clip's `trail_start` to `trail_end` marker (see the clips and armor fragments in `art/out/manifest.d/`); main hand and off hand distinguishable.
+2. Impacts at the target's `impact_l`, `impact_r` and `impact_c` anchors on the strike frame: a normal hit, a glancing blow, a crit (unmistakably bigger), and distinct looks for a miss, a dodge and a parry that explain themselves without text.
+3. One signature effect per ability, each recognisable in a single frame: Bloodthirst, Whirlwind (a ring that follows the spin and reaches the target), Execute, Heroic Strike, Overpower, Hamstring, Rend (with a visible bleed while it ticks), Sunder Armor (stacks visible on the target), the shouts, Bloodrage, Berserker Rage, Death Wish, Reckless Swings, Recklessness, the stance changes, the potion, the dynamite (a throw and a blast) and Windfury's extra attack.
+4. Buff states on the warrior that a player can read with peripheral vision: Enrage, Flurry, Death Wish, the racial, Battle Shout running out, and the execute phase beginning on the target.
+5. A selection circle under the target and a nameplate anchor that follows the target's `nameplate` empty.
+6. Discipline: every effect ends within its ability's window, nothing persists on screen without a reason, effects never hide a damage number, and the total cost stays inside the frame budget the render line reports (measure with `stats()` during an autopilot fight with everything firing).
+7. Proof: for each effect, a frame strip made with `fire`, `pose` and `freeze`, beside the bar's nearest frames, and a ten-second recording of an autopilot fight (`"video": true`).
+
+Report file: `gauntlet/rounds/r3/effects.md`.

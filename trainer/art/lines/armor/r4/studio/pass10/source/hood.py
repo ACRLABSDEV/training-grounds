@@ -1,0 +1,66 @@
+from forge import *
+
+def ease(t):
+    t=clamp(t)
+    return t*t*(3-2*t)
+
+def at(y,points):
+    if y<=points[0][0]:return points[0][1:]
+    for a,b in zip(points,points[1:]):
+        if y<=b[0]:
+            t=clamp((y-a[0])/(b[0]-a[0]))
+            return tuple(lerp(j,k,t) for j,k in zip(a[1:],b[1:]))
+    return points[-1][1:]
+
+def hood(spec):
+    bones={b["name"]:b for b in spec["bones"]}
+    def bone(b,key="head"):return V(bones[b][key])
+    hip=bone("hips").y
+    belt=bone("spine_01").y
+    rib=bone("spine_02").y
+    shoulder=bone("upper_arm_l")
+    high=bone("spine_04","tail").y
+    half=shoulder.x
+    root=bone("braid_01")
+    links=[bone("braid_0"+str(i)) for i in range(1,5)]
+    tip=bone("braid_04","tail")
+    d=abs(spec["sockets"]["back"]["position"][2])
+    sy=(root.y-hip)/1.091
+    height=root.y+.03*sy
+    profile=[
+        (hip,1.07,1.82,1.49,.0),
+        (belt,1.052,1.72,1.36,.02),
+        (rib,1.076,2.02,1.51,.115),
+        (tip.y,1.105,2.39,1.937,.18),
+        (bone("spine_04").y,1.068,2.302,1.941,.26),
+        (links[3].y,1.015,2.231,1.865,.33),
+        (high,.966,2.072,1.769,.39),
+        (links[2].y,.586,1.735,1.54,.36),
+        (links[1].y,.532,.956,.246,.84),
+        (height,.421,.412,-.219,1.)]
+    levels=[(hip,"hips"),(belt,"spine_01"),(rib,"spine_02"),(tip.y,"spine_03"),(bone("spine_04").y,"spine_04"),(high,"spine_04"),(links[2].y,"neck"),(links[1].y,"head"),(height,"head")]
+    knots=[(hip,"braid_04")]
+    for i in [3,2,1,0]:
+        b=links[i]
+        nxt=links[i-1] if i else b
+        prev=links[i+1] if i<3 else tip
+        key="braid_0"+str(i+1)
+        knots.append((b.y*.64+prev.y*.36,key))
+        if i:knots.append((b.y*.64+nxt.y*.36,"braid_0"+str(i)))
+        else:knots.append((height,"head"))
+    def shell(a,y):
+        w,z,lip,t=at(y,profile)
+        nape=ease((y-high+.045*sy)/(.29*sy))
+        edge=abs(a)
+        angle=a*1.39
+        x=w*half*lerp(a,sin(angle)/sin(1.39),nape)
+        bow=lerp(edge**2.39,(1-cos(angle))/(1-cos(1.39)),nape)
+        wing=ease((y-rib)/(.151*sy))*ease((links[1].y-y)/(.186*sy))
+        z=-d*(lerp(z,lip,bow)+wing*(.07+.387*max(0,a)))
+        n=V((.94*a,.36*nape,-1+.41*nape*edge))
+        mix=t*(1-.47*edge**2*(1-nape))
+        wt=blend(ramp(y,levels),ramp(y,knots),mix)
+        wt=blend(wt,"spine_04",ease((a-.28)/.52)*ease((y-hip)/(.19*sy))*ease((shoulder.y-y)/(.189*sy)))
+        return P((x,y,z),n,wt)
+    return shell,height
+

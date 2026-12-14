@@ -1,0 +1,14 @@
+You are the builder for one narrow line of a Gauntlet Loop. Your line: `environment`, the practice yard, its props, vegetation, sky and horizon. Read /Users/quanta/forever/trainer/gauntlet/lines/VISUAL.md and follow it; it tells you what else to read, how to see your work, and where files go.
+
+Where it stands: `art/out/yard.glb` and `art/out/horizon.glb` from the first build (scripts in `art/scripts/yard.py`, `props.py`, `horizon.py`, `surfaces.py`), judged in round 1 at `gauntlet/rounds/r1/art/verdict.md`: flat toy-like surfaces, repeated props, one orange band of colour from ground to sky. Ask the capture service for the current product view before you start, with the HUD hidden (`{"do":"eval","js":"document.getElementById('root').style.visibility='hidden'; 1"}`), and put it beside `gauntlet/bar/screens/live_combat_a.jpg` and `live_out_of_combat.jpg`.
+
+The bar is the game's outdoor world as the owner sees it from the play camera: ground with believable material and relief, landforms with depth layers, structures with weight, light that grounds every object. Yours must be a place a player would rather stand in for an hour: a warrior's training ground with its own identity, built at real scale around a fight that happens in the middle.
+
+Deliver, as original work:
+1. Ground that holds up from the play camera and at the character's feet: sculpted relief, packed earth worn where fighters stand, scattered stones, grass and debris as geometry where it meets objects, with tiling hidden. No flat plane with a noise texture.
+2. Structures and props with real construction: timber with end grain and joinery, iron with fixings, cloth that hangs, stone with chipped edges. Vary them; nothing is duplicated without change. Arrange the yard so the area behind the target reads calm and dark enough for damage numbers and the target's silhouette to stand out.
+3. A backdrop with at least four depth layers and atmosphere between them, and a sky with real cloud forms and a clear sun direction that agrees with the scene's shadows.
+4. Colour separation: ground, structures, vegetation, sky and the character must each own a different part of the palette.
+5. Outputs `art/out/yard.glb` and `art/out/horizon.glb` (same file names and same origin: the target stands at the world origin, the warrior about 2 metres from it), your fragment `art/out/manifest.d/environment.json` with keys `yard` and `horizon`, and collision-free ground at height 0 inside the fighting circle.
+
+Your Blender folder is `art/lines/environment/`. The run-time module `app/src/scene/environment.ts` is yours once `contracts/scene.ts` exists; until then change no app code, and keep the materials loadable by the current scene (standard glTF metallic-roughness, embedded textures). Lighting, shadows and post-processing belong to the lighting-and-rendering line: tell it in your report what your materials need. Report file: `gauntlet/rounds/r3/environment.md`.

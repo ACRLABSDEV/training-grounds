@@ -1,0 +1,1 @@
+The first rear pass loses the crossing on the far shoulder during the follow-through. The spin is higher and narrower than fight 1 frames 392–394. The dark back and high-contrast shadow make the hips and stance hard to read. Side checks also exposed excessive bend between the forearm and centre of the grip and several frames without a supporting ball of the foot in the spin.

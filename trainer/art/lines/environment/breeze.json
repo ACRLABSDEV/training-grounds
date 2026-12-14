@@ -1,0 +1,38 @@
+{
+  "video": false,
+  "steps": [
+    {
+      "do": "open",
+      "query": "?duration=120"
+    },
+    {
+      "do": "viewport",
+      "w": 1200,
+      "h": 800
+    },
+    {
+      "do": "eval",
+      "js": "__trainer.hud(false);__trainer.freeze(true);__trainer.view({distance:8.5,yaw:1.047,pitch:0.18,height:3.8,fov:61,lookAt:[-10.8,0,-3.82]});1"
+    },
+    {
+      "do": "shot",
+      "path": "still.png"
+    },
+    {
+      "do": "wait",
+      "ms": 450
+    },
+    {
+      "do": "shot",
+      "path": "repeat.png"
+    },
+    {
+      "do": "ff",
+      "s": 1.3
+    },
+    {
+      "do": "shot",
+      "path": "gust.png"
+    }
+  ]
+}

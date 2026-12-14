@@ -1,0 +1,74 @@
+.hud .action[data-flash]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 max(1px, 0.15vh) #ffffcf,
+    inset 0 0 0.68vh 0.12vh #ffb51d;
+}
+.hud .action[data-flash="bright"] {
+  border-color: white;
+  box-shadow:
+    0 0 0 1px #fff181,
+    0 0 0.72vh 0.09vh #ffbe31;
+}
+.hud .action[data-flash] :is(small, span, b) {
+  z-index: 2;
+}
+.hud .action[data-flash="dim"]::before {
+  opacity: 0.46;
+}
+.hud .action .answer {
+  font-size: calc(0.87 * var(--label-size));
+  font-weight: 800;
+  background: #650d10f5;
+  color: #ffdfd6;
+  line-height: 1.22;
+}
+.hud .action .held {
+  background: #482807f5;
+  color: #ffed76;
+}
+.hud .action[data-flash]:has(.answer:not(.held)) {
+  border-color: #ffb792;
+  box-shadow:
+    0 0 0 1px #ff584e,
+    0 0 0.8vh #f22;
+}
+.hud .action[data-flash]:has(.answer:not(.held))::before {
+  box-shadow:
+    inset 0 0 0 max(1px, 0.15vh) #ffe1d8,
+    inset 0 0 0.9vh 0.2vh #e22517;
+}
+.hud .press-error {
+  position: absolute;
+  top: 74%;
+  left: 33.5%;
+  width: 33%;
+  text-align: center;
+  height: 5.7%;
+  display: grid;
+  place-items: center;
+  font:
+    740 min(1.24vw, 1.92vh)/1.14 "Geist Variable",
+    Arial,
+    sans-serif;
+  text-wrap: balance;
+  color: #ff8270;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.29vh #260403;
+  text-shadow: 0 0.18vh 0.27vh #160506;
+}
+.hud .target .unit-health,
+.hud .nameplate div {
+  position: relative;
+  overflow: hidden;
+}
+.hud .hit-trace {
+  position: absolute;
+  inset-block: 0;
+  background: linear-gradient(#fffce1, #ffef91);
+}

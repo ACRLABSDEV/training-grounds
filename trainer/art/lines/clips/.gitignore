@@ -1,0 +1,16 @@
+/pass*/body/
+/pass*/proxy/
+/pass*.log
+/pass3/motion-preview.jpg
+/study/*.glb
+/study/*_*.jpg
+/bake.glb
+/manifest.tmp
+/hit*.log
+/adjust.log
+/curves.log
+/sip.log
+/subframes.json
+/stage-test.jpg
+/final/thumb*.jpg
+/final/detail-small.jpg

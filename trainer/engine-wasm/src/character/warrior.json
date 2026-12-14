@@ -1,0 +1,561 @@
+{
+  "source": "https://github.com/wowsims/forever",
+  "commit": "534df0795bbefb75b45f11bab9cbdaaae9d3fef5",
+  "license": "MIT License\n\nCopyright (c) 2022 wowsims team\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+  "descriptionDigest": "883a8e37d8053e676fadc0353befcec75897db98eb2793abb571c0ec377f6af9",
+  "trees": [
+    {
+      "name": "Arms",
+      "talents": [
+        {
+          "order": 0,
+          "name": "Improved Heroic Strike",
+          "fieldName": "improvedHeroicStrike",
+          "spellId": 12282,
+          "maxRank": 3,
+          "row": 0,
+          "column": 0,
+          "requiredPoints": 0
+        },
+        {
+          "order": 1,
+          "name": "Deflection",
+          "fieldName": "deflection",
+          "spellId": 16462,
+          "maxRank": 5,
+          "row": 0,
+          "column": 1,
+          "requiredPoints": 0
+        },
+        {
+          "order": 2,
+          "name": "Improved Rend",
+          "fieldName": "improvedRend",
+          "spellId": 12286,
+          "maxRank": 3,
+          "row": 0,
+          "column": 2,
+          "requiredPoints": 0
+        },
+        {
+          "order": 3,
+          "name": "Improved Charge",
+          "fieldName": "improvedCharge",
+          "spellId": 12285,
+          "maxRank": 2,
+          "row": 1,
+          "column": 0,
+          "requiredPoints": 5
+        },
+        {
+          "order": 4,
+          "name": "Improved Tactical Mastery",
+          "fieldName": "improvedTacticalMastery",
+          "spellId": 12295,
+          "maxRank": 3,
+          "row": 1,
+          "column": 1,
+          "requiredPoints": 5
+        },
+        {
+          "order": 5,
+          "name": "Improved Overpower",
+          "fieldName": "improvedOverpower",
+          "spellId": 12290,
+          "maxRank": 2,
+          "row": 1,
+          "column": 3,
+          "requiredPoints": 5
+        },
+        {
+          "order": 6,
+          "name": "Anger Management",
+          "fieldName": "angerManagement",
+          "spellId": 12296,
+          "maxRank": 1,
+          "row": 2,
+          "column": 1,
+          "requiredPoints": 10,
+          "prerequisite": 4
+        },
+        {
+          "order": 7,
+          "name": "Deep Wounds",
+          "fieldName": "deepWounds",
+          "spellId": 12834,
+          "maxRank": 3,
+          "row": 2,
+          "column": 2,
+          "requiredPoints": 10,
+          "prerequisite": 2
+        },
+        {
+          "order": 8,
+          "name": "Spearing Strike",
+          "fieldName": "spearingStrike",
+          "spellId": 1310222,
+          "maxRank": 1,
+          "row": 3,
+          "column": 0,
+          "requiredPoints": 15
+        },
+        {
+          "order": 9,
+          "name": "Two-Handed Weapon Specialization",
+          "fieldName": "twohandedWeaponSpecialization",
+          "spellId": 12163,
+          "maxRank": 3,
+          "row": 3,
+          "column": 1,
+          "requiredPoints": 15
+        },
+        {
+          "order": 10,
+          "name": "Impale",
+          "fieldName": "impale",
+          "spellId": 16493,
+          "maxRank": 2,
+          "row": 3,
+          "column": 2,
+          "requiredPoints": 15,
+          "prerequisite": 7
+        },
+        {
+          "order": 11,
+          "name": "Bloodthrill",
+          "fieldName": "bloodthrill",
+          "spellId": 1289682,
+          "maxRank": 2,
+          "row": 4,
+          "column": 0,
+          "requiredPoints": 20
+        },
+        {
+          "order": 12,
+          "name": "Sweeping Strikes",
+          "fieldName": "sweepingStrikes",
+          "spellId": 12292,
+          "maxRank": 1,
+          "row": 4,
+          "column": 1,
+          "requiredPoints": 20
+        },
+        {
+          "order": 13,
+          "name": "Weaponmaster",
+          "fieldName": "weaponmaster",
+          "spellId": 1290261,
+          "maxRank": 5,
+          "row": 4,
+          "column": 2,
+          "requiredPoints": 20
+        },
+        {
+          "order": 14,
+          "name": "Improved Slam",
+          "fieldName": "improvedSlam",
+          "spellId": 12862,
+          "maxRank": 2,
+          "row": 5,
+          "column": 0,
+          "requiredPoints": 25
+        },
+        {
+          "order": 15,
+          "name": "Improved Hamstring",
+          "fieldName": "improvedHamstring",
+          "spellId": 12289,
+          "maxRank": 3,
+          "row": 5,
+          "column": 2,
+          "requiredPoints": 25
+        },
+        {
+          "order": 16,
+          "name": "Mortal Strike",
+          "fieldName": "mortalStrike",
+          "spellId": 12294,
+          "maxRank": 1,
+          "row": 6,
+          "column": 1,
+          "requiredPoints": 30,
+          "prerequisite": 12
+        }
+      ]
+    },
+    {
+      "name": "Fury",
+      "talents": [
+        {
+          "order": 0,
+          "name": "Booming Voice",
+          "fieldName": "boomingVoice",
+          "spellId": 12321,
+          "maxRank": 5,
+          "row": 0,
+          "column": 1,
+          "requiredPoints": 0
+        },
+        {
+          "order": 1,
+          "name": "Cruelty",
+          "fieldName": "cruelty",
+          "spellId": 12320,
+          "maxRank": 5,
+          "row": 0,
+          "column": 2,
+          "requiredPoints": 0
+        },
+        {
+          "order": 2,
+          "name": "Lingering Rage",
+          "fieldName": "lingeringRage",
+          "spellId": 1323964,
+          "maxRank": 5,
+          "row": 1,
+          "column": 1,
+          "requiredPoints": 5
+        },
+        {
+          "order": 3,
+          "name": "Unbridled Wrath",
+          "fieldName": "unbridledWrath",
+          "spellId": 12322,
+          "maxRank": 5,
+          "row": 1,
+          "column": 2,
+          "requiredPoints": 5
+        },
+        {
+          "order": 4,
+          "name": "Furious Precision",
+          "fieldName": "furiousPrecision",
+          "spellId": 1323963,
+          "maxRank": 3,
+          "row": 2,
+          "column": 0,
+          "requiredPoints": 10
+        },
+        {
+          "order": 5,
+          "name": "Piercing Howl",
+          "fieldName": "piercingHowl",
+          "spellId": 12323,
+          "maxRank": 1,
+          "row": 2,
+          "column": 1,
+          "requiredPoints": 10
+        },
+        {
+          "order": 6,
+          "name": "Blood Craze",
+          "fieldName": "bloodCraze",
+          "spellId": 16487,
+          "maxRank": 3,
+          "row": 2,
+          "column": 2,
+          "requiredPoints": 10
+        },
+        {
+          "order": 7,
+          "name": "Enrage",
+          "fieldName": "enrage",
+          "spellId": 12317,
+          "maxRank": 5,
+          "row": 2,
+          "column": 3,
+          "requiredPoints": 10
+        },
+        {
+          "order": 8,
+          "name": "Dual Wield Specialization",
+          "fieldName": "dualWieldSpecialization",
+          "spellId": 23584,
+          "maxRank": 5,
+          "row": 3,
+          "column": 0,
+          "requiredPoints": 15
+        },
+        {
+          "order": 9,
+          "name": "Reckless Swings",
+          "fieldName": "recklessSwings",
+          "spellId": 1329555,
+          "maxRank": 1,
+          "row": 3,
+          "column": 1,
+          "requiredPoints": 15
+        },
+        {
+          "order": 10,
+          "name": "Improved Execute",
+          "fieldName": "improvedExecute",
+          "spellId": 20502,
+          "maxRank": 2,
+          "row": 3,
+          "column": 3,
+          "requiredPoints": 15
+        },
+        {
+          "order": 11,
+          "name": "Improved Berserker Rage",
+          "fieldName": "improvedBerserkerRage",
+          "spellId": 20500,
+          "maxRank": 2,
+          "row": 4,
+          "column": 0,
+          "requiredPoints": 20
+        },
+        {
+          "order": 12,
+          "name": "Death Wish",
+          "fieldName": "deathWish",
+          "spellId": 12328,
+          "maxRank": 1,
+          "row": 4,
+          "column": 1,
+          "requiredPoints": 20
+        },
+        {
+          "order": 13,
+          "name": "Gore Drinker",
+          "fieldName": "goreDrinker",
+          "spellId": 1323967,
+          "maxRank": 2,
+          "row": 4,
+          "column": 2,
+          "requiredPoints": 20,
+          "prerequisite": 6
+        },
+        {
+          "order": 14,
+          "name": "Improved Intercept",
+          "fieldName": "improvedIntercept",
+          "spellId": 20504,
+          "maxRank": 2,
+          "row": 4,
+          "column": 3,
+          "requiredPoints": 20
+        },
+        {
+          "order": 15,
+          "name": "Improved Whirlwind",
+          "fieldName": "improvedWhirlwind",
+          "spellId": 1310315,
+          "maxRank": 2,
+          "row": 5,
+          "column": 0,
+          "requiredPoints": 25
+        },
+        {
+          "order": 16,
+          "name": "Flurry",
+          "fieldName": "flurry",
+          "spellId": 12319,
+          "maxRank": 3,
+          "row": 5,
+          "column": 2,
+          "requiredPoints": 25
+        },
+        {
+          "order": 17,
+          "name": "Bloodthirst",
+          "fieldName": "bloodthirst",
+          "spellId": 23881,
+          "maxRank": 1,
+          "row": 6,
+          "column": 1,
+          "requiredPoints": 30,
+          "prerequisite": 12
+        }
+      ]
+    },
+    {
+      "name": "Protection",
+      "talents": [
+        {
+          "order": 0,
+          "name": "Improved Bloodrage",
+          "fieldName": "improvedBloodrage",
+          "spellId": 12301,
+          "maxRank": 2,
+          "row": 0,
+          "column": 0,
+          "requiredPoints": 0
+        },
+        {
+          "order": 1,
+          "name": "Shield Specialization",
+          "fieldName": "shieldSpecialization",
+          "spellId": 12298,
+          "maxRank": 5,
+          "row": 0,
+          "column": 1,
+          "requiredPoints": 0
+        },
+        {
+          "order": 2,
+          "name": "Iron Will",
+          "fieldName": "ironWill",
+          "spellId": 12962,
+          "maxRank": 5,
+          "row": 0,
+          "column": 2,
+          "requiredPoints": 0
+        },
+        {
+          "order": 3,
+          "name": "Anticipation",
+          "fieldName": "anticipation",
+          "spellId": 12297,
+          "maxRank": 5,
+          "row": 1,
+          "column": 0,
+          "requiredPoints": 5
+        },
+        {
+          "order": 4,
+          "name": "Improved Revenge",
+          "fieldName": "improvedRevenge",
+          "spellId": 12797,
+          "maxRank": 3,
+          "row": 1,
+          "column": 2,
+          "requiredPoints": 5
+        },
+        {
+          "order": 5,
+          "name": "Improved Thunder Clap",
+          "fieldName": "improvedThunderClap",
+          "spellId": 12287,
+          "maxRank": 3,
+          "row": 1,
+          "column": 3,
+          "requiredPoints": 5
+        },
+        {
+          "order": 6,
+          "name": "Last Stand",
+          "fieldName": "lastStand",
+          "spellId": 12975,
+          "maxRank": 1,
+          "row": 2,
+          "column": 0,
+          "requiredPoints": 10
+        },
+        {
+          "order": 7,
+          "name": "Master of Defense",
+          "fieldName": "masterOfDefense",
+          "spellId": 1310316,
+          "maxRank": 2,
+          "row": 2,
+          "column": 1,
+          "requiredPoints": 10,
+          "prerequisite": 1
+        },
+        {
+          "order": 8,
+          "name": "Improved Disarm",
+          "fieldName": "improvedDisarm",
+          "spellId": 12313,
+          "maxRank": 3,
+          "row": 2,
+          "column": 2,
+          "requiredPoints": 10
+        },
+        {
+          "order": 9,
+          "name": "Defiance",
+          "fieldName": "defiance",
+          "spellId": 12792,
+          "maxRank": 3,
+          "row": 2,
+          "column": 3,
+          "requiredPoints": 10
+        },
+        {
+          "order": 10,
+          "name": "Improved Sunder Armor",
+          "fieldName": "improvedSunderArmor",
+          "spellId": 12308,
+          "maxRank": 3,
+          "row": 3,
+          "column": 0,
+          "requiredPoints": 15
+        },
+        {
+          "order": 11,
+          "name": "Vanguard",
+          "fieldName": "vanguard",
+          "spellId": 1310317,
+          "maxRank": 1,
+          "row": 3,
+          "column": 1,
+          "requiredPoints": 15
+        },
+        {
+          "order": 12,
+          "name": "Improved Shield Bash",
+          "fieldName": "improvedShieldBash",
+          "spellId": 12311,
+          "maxRank": 2,
+          "row": 3,
+          "column": 2,
+          "requiredPoints": 15
+        },
+        {
+          "order": 13,
+          "name": "Improved Shield Wall",
+          "fieldName": "improvedShieldWall",
+          "spellId": 12312,
+          "maxRank": 2,
+          "row": 4,
+          "column": 0,
+          "requiredPoints": 20
+        },
+        {
+          "order": 14,
+          "name": "Concussion Blow",
+          "fieldName": "concussionBlow",
+          "spellId": 12809,
+          "maxRank": 1,
+          "row": 4,
+          "column": 1,
+          "requiredPoints": 20
+        },
+        {
+          "order": 15,
+          "name": "Focused Rage",
+          "fieldName": "focusedRage",
+          "spellId": 29787,
+          "maxRank": 3,
+          "row": 4,
+          "column": 2,
+          "requiredPoints": 20
+        },
+        {
+          "order": 16,
+          "name": "Bastion",
+          "fieldName": "bastion",
+          "spellId": 16538,
+          "maxRank": 5,
+          "row": 5,
+          "column": 2,
+          "requiredPoints": 25
+        },
+        {
+          "order": 17,
+          "name": "Shield Slam",
+          "fieldName": "shieldSlam",
+          "spellId": 23922,
+          "maxRank": 1,
+          "row": 6,
+          "column": 1,
+          "requiredPoints": 30,
+          "prerequisite": 14
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+You are the builder for one narrow line of a Gauntlet Loop. Your line: `skeleton`, the warrior's skeleton and proportions. Read /Users/quanta/forever/trainer/gauntlet/lines/VISUAL.md and follow it; it tells you what else to read, how to see your work, and where files go.
+
+Three other lines start the moment you publish, and all of them build on your skeleton: the body (a continuous skinned mesh), armor and weapons, and the animation clips. So your first deliverable comes first and fast, and after that it never changes.
+
+Deliver:
+1. `art/out/skeleton.json`, published within your first steps: every bone with its name, parent, head and tail in metres in the rest pose, and roll; the rest pose (a relaxed A-pose); the sockets (`hand_r`, `hand_l`, `back`, `hip_l`, `hip_r`, `head_top`); overall height and the main proportions. Up is +Y and forward is +Z in the exported files, 1 unit is 1 metre, as in `art/out/manifest.json`. Once this file exists, bone names, hierarchy and rest positions are frozen: improve only what does not break someone who already read it.
+2. A skeleton good enough for lifelike motion, not sixteen bones: a root and hips, a spine of at least four bones, neck, head, jaw, clavicles, upper and lower arms each with a twist bone, hands with a thumb and fingers of three joints, thighs and shins each with a twist bone, feet and toes, and bones for what the character wears or carries that should move by itself (tusks do not move; a braid, shoulder plates, a belt tabard and the two weapons do). Decide finger and toe counts for your own troll design and state them.
+3. Proportions for an original troll warrior: tall, lean, long-limbed, heavy-handed, with a forward-carried head and a ready stance. Work them out against a human reference in a side, front and back orthographic sheet, and check the silhouette from the play camera (behind and above, the character about 8 percent of the window's height, as in the bar's captures). The silhouette must read as a dangerous, athletic fighter at that size.
+4. `art/out/warrior_rig.glb`: the armature with a simple skinned proxy mesh (smooth capsule-like volumes, one continuous surface) that the clips line can animate against until the body exists, plus the rest pose.
+5. A deformation test: bend each major joint through its range on the proxy and render the sheet, so the body line knows where edge loops and twist weights are needed.
+6. Your fragment `art/out/manifest.d/skeleton.json` with keys `skeleton` and `warriorRig`.
+
+Your Blender folder is `art/lines/skeleton/`. You write no app code. Report file: `gauntlet/rounds/r3/skeleton.md`; include the bone list, the proportion sheet and the deformation sheet.

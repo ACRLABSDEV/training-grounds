@@ -1,0 +1,3 @@
+.trainer-sound :is(button, button span, h2, h3, p) {
+  all: revert-layer;
+}

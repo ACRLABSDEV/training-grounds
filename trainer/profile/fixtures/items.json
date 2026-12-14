@@ -1,0 +1,14 @@
+{
+  "equipment": [
+    {"slotName":"Head","name":"Old helm","itemID":1,"link":"|Hitem:1::::::::60:"},
+    {"slotName":"Neck","name":"Old neck","itemID":2,"link":"|Hitem:2:42:::::::"},
+    {"slotName":"MainHand","name":"The Unstoppable Force","itemID":19323,"link":"|Hitem:19323:75:::::"}
+  ],
+  "inventory": [
+    {"name":"Persuader","itemID":22384,"link":"|Hitem:22384:1900:::::"},
+    {"name":"Frostbite","itemID":19103,"link":"|Hitem:19103:1900:::::"}
+  ],
+  "bank": [
+    {"name":"Lionheart Helm","itemID":12640,"link":"|Hitem:12640:1508:::::"}
+  ]
+}

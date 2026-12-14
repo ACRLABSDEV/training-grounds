@@ -1,0 +1,176 @@
+from copy import copy
+from math import acos, degrees
+from pathlib import Path
+import re
+import json
+
+import numpy as np
+from mathutils import Vector as V
+from probe import caps, center, project, scale, socket
+from contact import get_mesh
+
+
+def fit_entry(name,maps,take,actor,targets,gear,events,profile_count,pair=False):
+    text=(Path(__file__).resolve().parents[4]/"app/src/scene/animation.ts").read_text()
+    pad=int(re.search(rf"\b{name}: (\d+),",text.split("const padEntryMs")[1]).group(1))
+    u=1-.03*pad
+    if not (name.startswith("attack") or name=="heroic_strike"):
+        u+=.4
+    c=take.beat
+    s=take.hands[0]
+    j=int(s=="r")
+    arm=getattr(take,s)
+    ix=next(i for i,k in enumerate(arm) if k[0]==c-1)
+    ini=np.array(arm[ix][1:])
+    end=np.array(arm[ix+1][1:])
+    hand=[a+'_'+s for a in ('clavicle','upper_arm','forearm','hand','weapon')]
+    grip=socket(s)
+    cap=V(caps[s])
+    reach=[actor.origins[b]-actor.origins[a] for a,b in zip(hand,hand[1:])]
+    inv=[actor.bind[k].inverted() for k in hand]
+    ready=actor.frame(take,0)[1]
+    raw={}
+    bases={}
+    for i in [-3,-2,-1,0,1,2,u-1,-.6,-.4,-.2]:
+        raw[i]=actor.frame(take,c+i)[1]
+        bases[i]=(actor.point[hand[0]].copy(),actor.deform["spine_04"]@actor.bind["spine_04"])
+        if -1<i<0:
+            q=raw[i]["hips"]
+            p=actor.point["hips"].copy()
+            chain=["hips","spine_01","spine_02","spine_03","spine_04",hand[0]]
+            for parent,k in zip(chain,chain[1:]):
+                p+=(q@actor.bind[parent].inverted())@(actor.origins[k]-actor.origins[parent])
+                if k!=hand[0]:
+                    q=q@raw[-1][k].slerp(raw[0][k],1+i)
+            bases[i]=(p,q)
+    fids=[i for i,e in enumerate(events) if e['id']==name]
+    n=sum(i<=profile_count for i in fids)
+    layers=maps[[0]+fids]
+    pts=get_mesh(gear,'mace' if j else 'axe')[0]
+    pts=pts[pts[:,2]>(.49 if j else .29)]
+    pts=pts[np.unique(np.rint(pts/.029),axis=0,return_index=True)[1]]
+    clips={f-i*1.25:take.sample(f-i*1.25) for i in range(5) for f in (c-1,c)}
+    probe=copy(take)
+    probe.sample=lambda f:clips[f]
+    def smooth(k,i):
+        p=raw[i][k]
+        return p.slerp(raw[i-1][k].slerp(raw[i+1][k],.5),.05 if i==0 else .29) if k in hand[1:4] else p
+    def angles(a,b):
+        return max(2*degrees(acos(min(1,abs(a[k].dot(b[k]))))) for k in hand)
+    def matrix(rot,i):
+        loc,q=bases[i]
+        q=q@rot[hand[0]]
+        loc=loc.copy()
+        for z,k in enumerate(hand[1:]):
+            loc+=(q@inv[z])@reach[z]
+            q=q@rot[k]
+        delta=(q@inv[-1]).to_matrix().to_4x4()
+        delta.translation=loc-(q@inv[-1])@actor.origins[hand[-1]]
+        return delta
+    def point(m):
+        return (project((m@grip)@cap)-center)*scale
+    def depth(m):
+        mat=np.array(m@grip)
+        p=pts@mat[:3,:3].T+mat[:3,3]
+        x=np.clip(np.rint(p[:,0]*50).astype(int)+80,0,160)
+        y=np.clip(np.rint(p[:,1]*50).astype(int)-40,0,136)
+        return np.max(p[:,2]-layers[:,x,y],axis=1)
+    viewed={}
+    def assess(candidate):
+        key=tuple(int(x) for x in candidate)
+        if key in viewed:
+            return viewed[key]
+        clips[c-1][1][j]=key[:6]
+        raw[-1]=actor.frame(probe,c-1)[1]
+        if pair:
+            clips[c][1][j]=key[6:]
+            raw[0]=actor.frame(probe,c)[1]
+        a,b,d,e=[{k:smooth(k,i) for k in hand} for i in (-2,-1,0,1)]
+        p={k:b[k].slerp(d[k],u) for k in hand}
+        bm,pm,dm=matrix(b,-1),matrix(p,u-1),matrix(d,0)
+        bridge = [matrix({k:b[k].slerp(d[k],1+z) for k in hand},z) for z in (-.6,-.4,-.2)]
+        xy=point(bm)
+        final=point(dm)
+        radius=float(np.linalg.norm(xy))
+        first=depth(bm)[0]
+        touch=depth(pm)
+        q=np.clip((touch+.025)/.065,0,1)
+        peak=max(angles(a,b),angles(b,d),angles(d,e))
+        opening=max(angles(ready,p),angles(ready,d))
+        move=float(np.linalg.norm(xy-final))
+        score=6*q[0]+3*q[1:n+1].sum()+.35*q[n+1:].sum()
+        if n and name in ("attack_oh","attack_oh_3","hamstring","execute"):
+            score+=max(-.65,min(.044,touch[1:n+1].min()))*63
+        if pair:
+            score-=max(0,np.linalg.norm(candidate[6:]-end)-4)*.26
+            score-=max(0,66.5-np.linalg.norm(final))*3
+            score-=max(0,-.06-depth(dm)[0])*30
+            score-=max(0,peak-48)*3
+        follow=np.stack([depth(m) for m in bridge])
+        score+=np.clip((follow[:,0]+.03)/.075,0,1).sum()*2
+        score+=np.clip((follow[:,1:n+1]+.03)/.075,0,1).mean(axis=0).sum()*.75
+        score+=np.clip((touch[0]+.4)*2,0,1)
+        score-=210*max(0,first+.003)
+        score-=max(0,66-radius)*1.2
+        score-=max(0,peak-46)*1.1
+        score-=max(0,6-move)*.7
+        if name=='attack_mh':
+            score-=max(0,opening-60)*.7
+            score-=max(0,xy[0]-15)*1.35
+        incoming=xy-point(matrix(a,-2))
+        cosine=float(incoming@(final-xy))/max(1,move*np.linalg.norm(incoming))
+        score-=max(0,.87-cosine)*9
+        if viewed:
+            score-=.010*np.linalg.norm(candidate-ini)+.085*np.linalg.norm(xy-xy0)
+            score-=max(0,np.linalg.norm(xy-xy0)-13)*.6
+            score-=max(0,np.linalg.norm(final-final0)-2)*2
+        data=dict(key=key,pad=pad,peak=round(peak,1),opening=round(opening,1),turnCos=round(float(cosine),2),pixel=np.rint(xy).astype(int).tolist(),radius=round(radius,1),prevCM=round(float(first)*100,1),atCM=np.rint(touch*100).astype(int).tolist())
+        viewed[key]=(float(score),data,xy,final,bm,pm,dm,bridge)
+        return viewed[key]
+    if pair: ini=np.r_[ini,end]
+    original,detail,xy0,final0,*_=assess(ini)
+    print(name,'before',detail,flush=True)
+    seed_path=Path(__file__).with_name("haste-entry1-keys.json")
+    if seed_path.exists() and not pair:
+        seed=json.loads(seed_path.read_text()).get(name)
+        if seed: assess(np.array(seed["key"]))
+    for t in ([] if pair else np.linspace(.1,.9,9)):
+        for more in (0,10,20,30,40):
+            row=np.rint(ini*(1-t)+end*t).astype(int)
+            row[2]+=more
+            assess(row)
+    rng=np.random.default_rng(813+sum(map(ord,name)))
+    if name=="attack_mh" and not pair:
+        for i in range(1800):
+            mid=rng.uniform(.2,.85)
+            row=ini*(1-mid)+end*mid
+            row[2]=rng.uniform(127,174)
+            assess(np.rint(row+rng.normal(size=6)*[9,10,6,21,18,22]).astype(int))
+    trials=[(10,640),(5,620),(2.5,480),(1.5,360)] if pair else [(16,680),(10,720),(6,580),(3,420),(1.5,300)]
+    for magnitude,count in trials:
+        best=[x[1]['key'] for x in sorted(viewed.values(),key=lambda k:-k[0])[:12]]
+        for _ in range(count):
+            pick=best[rng.integers(len(best))]
+            delta=rng.normal(size=6)*magnitude
+            delta[2]+=.52*magnitude
+            if pair: delta=np.r_[delta,rng.normal(size=6)*magnitude*.38]
+            candidate=np.rint(np.array(pick)+delta).astype(int)
+            if np.max(np.abs(candidate-ini))<=58:
+                assess(candidate)
+    for score,detail,xy,final,bm,pm,dm,bridge in sorted(viewed.values(),key=lambda k:-k[0]):
+        if score<=original-2 or score < -18:
+            break
+        if detail['turnCos']<.54 or targets.overlaps(s,bm) or not targets.overlaps(s,dm):
+            continue
+        touch=targets.overlaps(s,pm)
+        if not touch:
+            continue
+        if not all(targets.overlaps(s,v) for v in bridge):
+            continue
+        detail["restAtDue"]=touch
+        arm[ix]=(c-1,*detail["key"][:6])
+        if pair: arm[ix+1]=(c,*detail["key"][6:])
+        print(name,'after',detail,flush=True)
+        return detail
+    print(name,'no clean gain',flush=True)
+    return None

@@ -1,0 +1,16 @@
+You are the builder for one narrow line of a Gauntlet Loop. Your line: `camera`, the camera and how the owner controls the view. Read /Users/quanta/forever/trainer/gauntlet/lines/VISUAL.md and follow it; it tells you what else to read, how to see your work, and where files go. The scene was split into modules by the stage line: read /Users/quanta/forever/trainer/contracts/scene.ts and /Users/quanta/forever/trainer/gauntlet/rounds/r3/stage.md first. Your module is yours alone; do not edit another line's module, and use the capture hooks (`view`, `hud`, `freeze`, `pose`, `fire`, `stats`) through the capture service to look at your work.
+
+Your module: `app/src/scene/camera.ts`. The play camera's framing targets (where the character sits in the window) were measured from the owner's live game window by the HUD line and live in `app/src/hud/camera.ts` with the measurements in `gauntlet/rounds/r1/hud/verdict.md`; keep the character where the game puts it (between about 0.475 and 0.551 of the window height, feet near 0.57, centred).
+
+Where it stands: to reach that framing the current camera uses a very wide lens, which stretches everything near the edges of the window. Ask the capture service for the `play` view and compare it with `gauntlet/bar/screens/live_combat_a.jpg`: in the game, objects at the edges keep their shape and the horizon sits high.
+
+The bar is the game's camera as the owner uses it, in the captures and in `gauntlet/bar/motion/` (watch how it follows, how it turns, how it zooms). The owner's settings are in the `client` section of `/Users/quanta/forever/trainer/profile/profile.json` (their maximum zoom factor is 2.6) and their binds in the same file (Shift with the mouse wheel zooms; the plain wheel is bound to abilities, so it must never zoom).
+
+Deliver:
+1. The play view with the game's perspective: work out the game's field of view, distance and pitch from the bar's captures (use the ground's perspective, the character's height in the window and the horizon line; show the working), and match the framing with that lens, not with a wide one.
+2. The game's camera control: hold the right mouse button to turn the view around the character, hold the left to look around without turning, the owner's zoom bind to move in and out between first person and their maximum, smooth and immediate, never passing through the ground, a fence or the target. Capture the pointer only while a button is held, and never swallow a key or wheel bind the owner uses for abilities.
+3. Better than the game where it helps practice: a view that never loses the target behind the warrior, and a one-key reset to the owner's play view. Say what you added and why it is better.
+4. The named capture views from `contracts/scene.ts` stay exact and deterministic.
+5. Proof: the `play` view beside the bar at the same size with the horizon line, the character's box and the ground's vanishing lines drawn on both; a recording of an orbit and a zoom (`"video": true`, driven with mouse steps in `eval`); tests for the framing numbers and for the binds that must not zoom.
+
+Report file: `gauntlet/rounds/r3/camera.md`.

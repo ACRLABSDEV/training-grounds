@@ -1,0 +1,121 @@
+{
+  "samples": 2924,
+  "turn": 359.9999845276105,
+  "maximumKeyDriftMM": 0.0005504948105982712,
+  "maximumSubframeDriftMM": 0.7384872634017661,
+  "spinSubframeDriftMM": 1.5435595850746675,
+  "records": {
+    "idle_combat": {
+      "driftMM": 0.005948783948325133,
+      "hipTravelCM": 5.999994277954079
+    },
+    "idle_combat_2": {
+      "driftMM": 0.004818883971492018,
+      "hipTravelCM": 6.000006198883057
+    },
+    "idle_combat_3": {
+      "driftMM": 0.005339394086385926,
+      "hipTravelCM": 4.999995231628285
+    },
+    "attack_mh": {
+      "driftMM": 0.4563491948058769,
+      "hipTravelCM": 12.000000477707552
+    },
+    "attack_mh_2": {
+      "driftMM": 0.4697129703233752,
+      "hipTravelCM": 6.000006198314511
+    },
+    "attack_mh_3": {
+      "driftMM": 0.39598959922803273,
+      "hipTravelCM": 7.000005244888974
+    },
+    "attack_oh": {
+      "driftMM": 0.3347326997973771,
+      "hipTravelCM": 10.000002386566065
+    },
+    "attack_oh_2": {
+      "driftMM": 0.2778218110431903,
+      "hipTravelCM": 5.000007151686914
+    },
+    "attack_oh_3": {
+      "driftMM": 0.6641098602441643,
+      "hipTravelCM": 7.001849267301541
+    },
+    "heroic_strike": {
+      "driftMM": 0.7177326427374612,
+      "hipTravelCM": 16.999995710153073
+    },
+    "bloodthirst": {
+      "driftMM": 0.6206929918017176,
+      "hipTravelCM": 13.99999856991483
+    },
+    "execute": {
+      "driftMM": 0.4665650067419815,
+      "hipTravelCM": 26.999998092384814
+    },
+    "overpower": {
+      "driftMM": 0.5646752303352546,
+      "hipTravelCM": 15.999996659412918
+    },
+    "hamstring": {
+      "driftMM": 0.586540023751126,
+      "hipTravelCM": 23.000001908201263
+    },
+    "rend": {
+      "driftMM": 0.21108433287728984,
+      "hipTravelCM": 10.000672936556043
+    },
+    "sunder_armor": {
+      "driftMM": 0.7384872634017661,
+      "hipTravelCM": 11.000504345494422
+    },
+    "whirlwind": {
+      "driftMM": 1.5435595850746675,
+      "hipTravelCM": 27.000004051623293
+    },
+    "battle_shout": {
+      "driftMM": 0.08959193658163922,
+      "hipTravelCM": 9.000003336669838
+    },
+    "bloodrage": {
+      "driftMM": 0.5005063506320582,
+      "hipTravelCM": 10.000002381822881
+    },
+    "berserker_rage": {
+      "driftMM": 0.08300351274119654,
+      "hipTravelCM": 10.000002384061379
+    },
+    "death_wish": {
+      "driftMM": 0.07921527691819802,
+      "hipTravelCM": 12.000000476961414
+    },
+    "reckless_swings": {
+      "driftMM": 0.12773705379520517,
+      "hipTravelCM": 5.000174790409839
+    },
+    "recklessness": {
+      "driftMM": 0.08855671636140876,
+      "hipTravelCM": 10.001175849976928
+    },
+    "battle_stance": {
+      "driftMM": 0.18774850506984878,
+      "hipTravelCM": 5.000677704990952
+    },
+    "berserker_stance": {
+      "driftMM": 0.2274326547898185,
+      "hipTravelCM": 15.99999666450238
+    },
+    "berserking": {
+      "driftMM": 0.13180222547185327,
+      "hipTravelCM": 7.000005244711116
+    },
+    "potion": {
+      "driftMM": 0.019079328832297737,
+      "hipTravelCM": 5.999994278113974
+    },
+    "dynamite": {
+      "driftMM": 0.41919393992945225,
+      "hipTravelCM": 13.999998569239747
+    }
+  }
+}

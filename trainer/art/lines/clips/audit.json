@@ -1,0 +1,1203 @@
+{
+  "clips": {
+    "idle_combat": {
+      "frames": 157,
+      "contactFrame": 31,
+      "footDriftMeters": 8.619841764812008e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          81
+        ],
+        [
+          41,
+          "r",
+          127
+        ]
+      ],
+      "stepDegrees": [
+        2.067,
+        "ring_02_l",
+        22
+      ],
+      "tipSamples": {}
+    },
+    "idle_combat_2": {
+      "frames": 42,
+      "contactFrame": 14,
+      "footDriftMeters": 7.435664315380563e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          19
+        ],
+        [
+          40,
+          "r",
+          7
+        ]
+      ],
+      "stepDegrees": [
+        7.454,
+        "upper_arm_l",
+        11
+      ],
+      "tipSamples": {}
+    },
+    "idle_combat_3": {
+      "frames": 51,
+      "contactFrame": 20,
+      "footDriftMeters": 8.201394052775868e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          36
+        ],
+        [
+          43,
+          "r",
+          19
+        ]
+      ],
+      "stepDegrees": [
+        5.698,
+        "hand_l",
+        28
+      ],
+      "tipSamples": {}
+    },
+    "attack_mh": {
+      "frames": 26,
+      "contactFrame": 13,
+      "footDriftMeters": 7.335322607104899e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          17
+        ],
+        [
+          53,
+          "r",
+          13
+        ]
+      ],
+      "stepDegrees": [
+        37.102,
+        "forearm_r",
+        13
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            -0.775,
+            2.729,
+            1.138
+          ],
+          [
+            -0.353,
+            2.471,
+            1.826
+          ],
+          [
+            0.022,
+            2.742,
+            1.64
+          ],
+          [
+            0.981,
+            2.713,
+            1.319
+          ],
+          [
+            1.837,
+            2.338,
+            0.942
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          257,
+          0,
+          0
+        ]
+      }
+    },
+    "attack_mh_2": {
+      "frames": 25,
+      "contactFrame": 12,
+      "footDriftMeters": 6.817179496465542e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          9
+        ],
+        [
+          53,
+          "r",
+          12
+        ]
+      ],
+      "stepDegrees": [
+        44.625,
+        "forearm_r",
+        19
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            -1.422,
+            2.122,
+            1.136
+          ],
+          [
+            -1.068,
+            2.356,
+            1.741
+          ],
+          [
+            0.11,
+            2.851,
+            1.673
+          ],
+          [
+            0.454,
+            3.172,
+            1.116
+          ],
+          [
+            1.092,
+            3.182,
+            0.818
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          365,
+          0,
+          0
+        ]
+      }
+    },
+    "attack_mh_3": {
+      "frames": 26,
+      "contactFrame": 14,
+      "footDriftMeters": 6.365779086081602e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          6
+        ],
+        [
+          53,
+          "r",
+          14
+        ]
+      ],
+      "stepDegrees": [
+        41.428,
+        "upper_arm_r",
+        14
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            0.354,
+            2.855,
+            1.506
+          ],
+          [
+            -0.785,
+            2.493,
+            1.814
+          ],
+          [
+            -1.166,
+            2.314,
+            1.9
+          ],
+          [
+            -1.715,
+            1.997,
+            1.481
+          ],
+          [
+            -2.109,
+            1.595,
+            0.86
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          801,
+          0,
+          0
+        ]
+      }
+    },
+    "attack_oh": {
+      "frames": 25,
+      "contactFrame": 12,
+      "footDriftMeters": 7.386227593997319e-07,
+      "gripBend": [
+        [
+          51,
+          "l",
+          12
+        ],
+        [
+          43,
+          "r",
+          16
+        ]
+      ],
+      "stepDegrees": [
+        38.817,
+        "upper_arm_l",
+        20
+      ],
+      "tipSamples": {
+        "l": [
+          [
+            1.569,
+            2.706,
+            0.728
+          ],
+          [
+            0.552,
+            2.55,
+            1.855
+          ],
+          [
+            0.463,
+            2.637,
+            1.859
+          ],
+          [
+            -0.667,
+            2.972,
+            1.121
+          ],
+          [
+            -1.565,
+            2.655,
+            1.128
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "l": [
+          0,
+          0,
+          1538,
+          0,
+          0
+        ]
+      }
+    },
+    "attack_oh_2": {
+      "frames": 27,
+      "contactFrame": 14,
+      "footDriftMeters": 8.077267921180464e-07,
+      "gripBend": [
+        [
+          52,
+          "l",
+          14
+        ],
+        [
+          43,
+          "r",
+          12
+        ]
+      ],
+      "stepDegrees": [
+        41.798,
+        "upper_arm_l",
+        22
+      ],
+      "tipSamples": {
+        "l": [
+          [
+            1.398,
+            2.215,
+            1.094
+          ],
+          [
+            0.629,
+            2.447,
+            1.805
+          ],
+          [
+            0.375,
+            2.674,
+            1.829
+          ],
+          [
+            -0.433,
+            3.143,
+            1.256
+          ],
+          [
+            -1.103,
+            3.182,
+            0.978
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "l": [
+          0,
+          0,
+          1682,
+          0,
+          0
+        ]
+      }
+    },
+    "attack_oh_3": {
+      "frames": 28,
+      "contactFrame": 15,
+      "footDriftMeters": 8.519764378434047e-07,
+      "gripBend": [
+        [
+          53,
+          "l",
+          15
+        ],
+        [
+          42,
+          "r",
+          12
+        ]
+      ],
+      "stepDegrees": [
+        44.61,
+        "forearm_l",
+        12
+      ],
+      "tipSamples": {
+        "l": [
+          [
+            -0.396,
+            2.994,
+            1.086
+          ],
+          [
+            0.358,
+            2.607,
+            1.748
+          ],
+          [
+            0.588,
+            2.565,
+            1.993
+          ],
+          [
+            1.577,
+            2.238,
+            1.551
+          ],
+          [
+            2.132,
+            1.841,
+            0.867
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "l": [
+          0,
+          0,
+          1073,
+          0,
+          0
+        ]
+      }
+    },
+    "heroic_strike": {
+      "frames": 27,
+      "contactFrame": 14,
+      "footDriftMeters": 6.496974833680724e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          10
+        ],
+        [
+          52,
+          "r",
+          14
+        ]
+      ],
+      "stepDegrees": [
+        45.732,
+        "upper_arm_r",
+        14
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            0.776,
+            2.599,
+            1.348
+          ],
+          [
+            0.01,
+            2.76,
+            1.572
+          ],
+          [
+            -0.327,
+            2.837,
+            1.78
+          ],
+          [
+            -0.956,
+            3.077,
+            1.159
+          ],
+          [
+            -1.35,
+            3.127,
+            0.708
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          282,
+          0,
+          0
+        ]
+      }
+    },
+    "bloodthirst": {
+      "frames": 24,
+      "contactFrame": 5,
+      "footDriftMeters": 6.623897093049891e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          12
+        ],
+        [
+          52,
+          "r",
+          5
+        ]
+      ],
+      "stepDegrees": [
+        49.359,
+        "forearm_r",
+        12
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            -1.504,
+            1.947,
+            1.126
+          ],
+          [
+            0.267,
+            2.529,
+            1.53
+          ],
+          [
+            0.57,
+            2.491,
+            2.073
+          ],
+          [
+            1.318,
+            2.922,
+            1.226
+          ],
+          [
+            1.558,
+            2.841,
+            0.685
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          2143,
+          0,
+          0
+        ]
+      }
+    },
+    "execute": {
+      "frames": 30,
+      "contactFrame": 6,
+      "footDriftMeters": 6.447228315664688e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          11
+        ],
+        [
+          53,
+          "r",
+          6
+        ]
+      ],
+      "stepDegrees": [
+        36.729,
+        "hand_r",
+        6
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            -0.706,
+            3.225,
+            0.706
+          ],
+          [
+            0.078,
+            2.873,
+            1.469
+          ],
+          [
+            0.652,
+            2.543,
+            2.045
+          ],
+          [
+            1.806,
+            1.943,
+            1.482
+          ],
+          [
+            2.143,
+            1.679,
+            0.787
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          776,
+          0,
+          0
+        ]
+      }
+    },
+    "overpower": {
+      "frames": 21,
+      "contactFrame": 5,
+      "footDriftMeters": 5.895382173548569e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          5
+        ],
+        [
+          50,
+          "r",
+          5
+        ]
+      ],
+      "stepDegrees": [
+        46.06,
+        "forearm_r",
+        7
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            -1.42,
+            1.164,
+            1.12
+          ],
+          [
+            -1.021,
+            1.316,
+            1.626
+          ],
+          [
+            -0.111,
+            1.747,
+            1.992
+          ],
+          [
+            0.249,
+            2.438,
+            1.51
+          ],
+          [
+            0.305,
+            2.864,
+            1.067
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          1938,
+          0,
+          0
+        ]
+      }
+    },
+    "hamstring": {
+      "frames": 25,
+      "contactFrame": 6,
+      "footDriftMeters": 8.348973210559052e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          3
+        ],
+        [
+          52,
+          "r",
+          6
+        ]
+      ],
+      "stepDegrees": [
+        51.37,
+        "upper_arm_r",
+        3
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            0.59,
+            2.357,
+            1.65
+          ],
+          [
+            -0.957,
+            2.467,
+            1.697
+          ],
+          [
+            -1.326,
+            2.127,
+            1.997
+          ],
+          [
+            -2.081,
+            1.623,
+            1.203
+          ],
+          [
+            -2.244,
+            1.302,
+            0.46
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          1931,
+          0,
+          0
+        ]
+      }
+    },
+    "rend": {
+      "frames": 24,
+      "contactFrame": 5,
+      "footDriftMeters": 7.423710144394136e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          3
+        ],
+        [
+          52,
+          "r",
+          5
+        ]
+      ],
+      "stepDegrees": [
+        40.804,
+        "forearm_r",
+        5
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            -0.27,
+            2.665,
+            1.223
+          ],
+          [
+            -0.203,
+            2.509,
+            1.495
+          ],
+          [
+            -0.182,
+            1.969,
+            2.086
+          ],
+          [
+            -0.781,
+            1.519,
+            1.859
+          ],
+          [
+            -1.524,
+            1.167,
+            1.246
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          1985,
+          0,
+          0
+        ]
+      }
+    },
+    "sunder_armor": {
+      "frames": 24,
+      "contactFrame": 6,
+      "footDriftMeters": 6.450671321545087e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          18
+        ],
+        [
+          51,
+          "r",
+          6
+        ]
+      ],
+      "stepDegrees": [
+        42.186,
+        "upper_arm_r",
+        5
+      ],
+      "tipSamples": {
+        "r": [
+          [
+            1.043,
+            2.741,
+            1.245
+          ],
+          [
+            0.109,
+            2.953,
+            1.501
+          ],
+          [
+            -1.08,
+            2.417,
+            1.883
+          ],
+          [
+            -1.823,
+            2.094,
+            1.362
+          ],
+          [
+            -2.0,
+            2.099,
+            0.951
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          411,
+          0,
+          0
+        ]
+      }
+    },
+    "whirlwind": {
+      "frames": 23,
+      "contactFrame": 5,
+      "footDriftMeters": 4.637500126136729e-07,
+      "gripBend": [
+        [
+          60,
+          "l",
+          5
+        ],
+        [
+          58,
+          "r",
+          5
+        ]
+      ],
+      "stepDegrees": [
+        47.267,
+        "thigh_l",
+        15
+      ],
+      "tipSamples": {
+        "l": [
+          [
+            0.688,
+            2.49,
+            1.148
+          ],
+          [
+            0.472,
+            2.37,
+            1.555
+          ],
+          [
+            0.484,
+            2.136,
+            1.855
+          ],
+          [
+            1.586,
+            2.081,
+            0.704
+          ],
+          [
+            0.959,
+            1.949,
+            -1.424
+          ]
+        ],
+        "r": [
+          [
+            -1.515,
+            2.074,
+            0.634
+          ],
+          [
+            -1.055,
+            1.695,
+            1.679
+          ],
+          [
+            -0.185,
+            1.339,
+            2.142
+          ],
+          [
+            0.425,
+            1.179,
+            2.086
+          ],
+          [
+            1.096,
+            1.122,
+            1.751
+          ]
+        ]
+      },
+      "targetIntersections": {
+        "r": [
+          0,
+          0,
+          2076,
+          834,
+          0
+        ],
+        "l": [
+          0,
+          0,
+          1934,
+          0,
+          0
+        ]
+      }
+    },
+    "battle_shout": {
+      "frames": 19,
+      "contactFrame": 5,
+      "footDriftMeters": 7.47438434700598e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          11
+        ],
+        [
+          43,
+          "r",
+          8
+        ]
+      ],
+      "stepDegrees": [
+        21.134,
+        "upper_arm_r",
+        4
+      ],
+      "tipSamples": {}
+    },
+    "bloodrage": {
+      "frames": 15,
+      "contactFrame": 4,
+      "footDriftMeters": 7.638934675924247e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          5
+        ],
+        [
+          41,
+          "r",
+          2
+        ]
+      ],
+      "stepDegrees": [
+        16.846,
+        "forearm_r",
+        1
+      ],
+      "tipSamples": {}
+    },
+    "berserker_rage": {
+      "frames": 18,
+      "contactFrame": 5,
+      "footDriftMeters": 7.187010737652599e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          12
+        ],
+        [
+          43,
+          "r",
+          9
+        ]
+      ],
+      "stepDegrees": [
+        31.518,
+        "forearm_r",
+        4
+      ],
+      "tipSamples": {}
+    },
+    "death_wish": {
+      "frames": 21,
+      "contactFrame": 5,
+      "footDriftMeters": 6.984496963013953e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          8
+        ],
+        [
+          43,
+          "r",
+          8
+        ]
+      ],
+      "stepDegrees": [
+        17.759,
+        "forearm_r",
+        5
+      ],
+      "tipSamples": {}
+    },
+    "reckless_swings": {
+      "frames": 18,
+      "contactFrame": 5,
+      "footDriftMeters": 6.435594173126447e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          5
+        ],
+        [
+          42,
+          "r",
+          8
+        ]
+      ],
+      "stepDegrees": [
+        21.905,
+        "forearm_r",
+        4
+      ],
+      "tipSamples": {}
+    },
+    "recklessness": {
+      "frames": 22,
+      "contactFrame": 5,
+      "footDriftMeters": 6.999185302447586e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          12
+        ],
+        [
+          43,
+          "r",
+          14
+        ]
+      ],
+      "stepDegrees": [
+        15.869,
+        "upper_arm_r",
+        4
+      ],
+      "tipSamples": {}
+    },
+    "battle_stance": {
+      "frames": 17,
+      "contactFrame": 5,
+      "footDriftMeters": 6.578487159458746e-07,
+      "gripBend": [
+        [
+          40,
+          "l",
+          9
+        ],
+        [
+          41,
+          "r",
+          2
+        ]
+      ],
+      "stepDegrees": [
+        17.96,
+        "upper_arm_l",
+        4
+      ],
+      "tipSamples": {}
+    },
+    "berserker_stance": {
+      "frames": 17,
+      "contactFrame": 5,
+      "footDriftMeters": 7.6654129088638e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          7
+        ],
+        [
+          43,
+          "r",
+          6
+        ]
+      ],
+      "stepDegrees": [
+        15.034,
+        "forearm_l",
+        11
+      ],
+      "tipSamples": {}
+    },
+    "berserking": {
+      "frames": 18,
+      "contactFrame": 5,
+      "footDriftMeters": 7.611270689267258e-07,
+      "gripBend": [
+        [
+          42,
+          "l",
+          5
+        ],
+        [
+          43,
+          "r",
+          8
+        ]
+      ],
+      "stepDegrees": [
+        20.318,
+        "forearm_r",
+        7
+      ],
+      "tipSamples": {}
+    },
+    "potion": {
+      "frames": 29,
+      "contactFrame": 10,
+      "footDriftMeters": 6.360980933095561e-07,
+      "gripBend": [
+        [
+          40,
+          "l",
+          13
+        ],
+        [
+          42,
+          "r",
+          19
+        ]
+      ],
+      "stepDegrees": [
+        39.984,
+        "forearm_r",
+        6
+      ],
+      "tipSamples": {}
+    },
+    "dynamite": {
+      "frames": 27,
+      "contactFrame": 10,
+      "footDriftMeters": 7.463979727617698e-07,
+      "gripBend": [
+        [
+          43,
+          "l",
+          17
+        ],
+        [
+          44,
+          "r",
+          14
+        ]
+      ],
+      "stepDegrees": [
+        38.65,
+        "forearm_r",
+        10
+      ],
+      "tipSamples": {}
+    }
+  },
+  "joins": 784,
+  "joinMaxAbsError": 3.3155083656311035e-07,
+  "totalFrames": 826
+}

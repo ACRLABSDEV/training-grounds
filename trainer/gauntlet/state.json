@@ -1,0 +1,792 @@
+{
+ "goal": "You play your own troll Fury warrior the way you play it in World of Warcraft Forever, and it has to be better than playing it there: you move, turn, strafe, jump and steer with your keys and mouse, hold the game's camera, press your real binds and macros, read your own interface, and fight one target-dummy boss on the game's combat rules. A session ends with your numbers beside what the simulator expects and a clear list of what to fix. Basics come before polish: a build where you cannot move is broken, and no piece counts as won on it.",
+ "bar": "World of Warcraft Forever as you play it. Combat rules: your own events from five real Fury boss pulls. Interface: your live game window, captured 2026-12-14 (this replaced three older screenshots after you said they were the wrong bar). Motion: a screen recording of your live fights, taken the same day. Controls: your bindings, bar slots and macros.",
+ "roles": "Builders: Astra 6.3 through your Codex account, one per line, at your configured effort, with no usage cap. Critics: a fresh Claude agent per line per round, blind to how it was built. Lead: logistics, evidence and relaying gaps only.",
+ "budget": "No cap on Astra or on critics. Codex hit your Plus limit at 11:59 (you reset it). Claude's Fable limit stopped three critics at about 12:35 (you reset it; all three resumed where they stopped). You will be told the next time either stops.",
+ "pieces": [
+  {
+   "id": "rules",
+   "title": "Combat rules in real time",
+   "bar": "Your five real Fury pulls (swings, rage, damage) and exact parity with the batch simulator.",
+   "status": "waiting",
+   "round": 4,
+   "now": "Verdict: the game wins, narrowly. Of 56 rules tested, 40 match your pulls, 2 differ and 14 cannot be decided from the logs. Every rage award, cost, refund and cooldown matches, including the corrected off-hand crit. Gap: the trainer swings 2% faster than you did in every real pull (2.745 s against 2.806 s main hand), because the profile has the two haste enchants on helm and legs. Lead checked: both enchants are on those items today, and the combat log does not record gear, so only you can say whether they were worn on the night of the pulls. Second difference: a dodged Execute still triggers Windfury. Held for the hand-off.",
+   "evidence": [
+    {
+     "label": "Verdict",
+     "path": "rounds/r4/verdicts/rules/verdict.md"
+    }
+   ],
+   "history": [
+    {
+     "round": 1,
+     "winner": "The real game, narrowly",
+     "gap": "The trainer discards a press that arrives just before an ability's own cooldown or the stance cooldown ends; the real game lands it.",
+     "proof": "Replaying the same pulls, the dropped casts appear at previous cast plus cooldown, with no gap below the cooldown.",
+     "verdict": "rounds/r1/rules/verdict.md"
+    },
+    {
+     "round": 2,
+     "winner": "The real game, narrowly",
+     "gap": "A Heroic Strike press less than about 0.25 s before the main-hand swing does not convert that swing. (Rage, costs, refunds, cooldowns, haste, swing cadence and early presses now match the real log.)",
+     "proof": "On a re-run, the first main-hand swing after every Heroic Strike press is a Heroic Strike, and fight 4 shows 15.",
+     "verdict": "rounds/r2/rules/verdict.md"
+    },
+    {
+     "round": 3,
+     "winner": "The game, on one proven rule",
+     "gap": "An off-hand crit gives 14.0 rage in the trainer and 11.7 in the game (19 real crits, none showing the doubled talent bonus). Everything else measured matches, including the Heroic Strike fix.",
+     "proof": "Every off-hand crit in new replays shows +11.7 (+12.7 with an Unbridled Wrath point), hits stay at +7.0.",
+     "verdict": "rounds/r3/verdicts/rules/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "controls",
+   "title": "Keys, bars and macros",
+   "bar": "Your bindings file, saved bar slots and macros: every key does what it does in the game, in every stance.",
+   "status": "built",
+   "round": 4,
+   "now": "Round 4 built and checked by the lead, not yet judged. Repeated wheel presses now keep one Heroic Strike queued; your Stop key runs /stopattack then /stopcasting (both hands stop, the queue clears, the HUD shows auto attack off); pressing Cleave with Heroic Strike queued says which keys change it; the scripted session and the expectation drink the Great Rage Potion from your bar. Checks: 54 engine tests, 76 key tests and the key-sequence script pass; the batch simulator's figure is unchanged at 900.9 DPS.",
+   "evidence": [
+    {
+     "label": "Builder report",
+     "path": "rounds/r4/controls_align.md"
+    },
+    {
+     "label": "The verdict this answers",
+     "path": "rounds/r3/verdicts/controls/verdict.md"
+    }
+   ],
+   "history": [
+    {
+     "round": 1,
+     "winner": "The real game, narrowly",
+     "gap": "A press within 0.4 s before a spell's own cooldown ends is dropped; the real game fires it. (72 of 83 binds pressed; all rotation keys, paging, modifiers and wheel match.)",
+     "proof": "A single early press logs 'queued' and casts when the cooldown ends.",
+     "verdict": "rounds/r1/controls/verdict.md"
+    },
+    {
+     "round": 2,
+     "winner": "The real game, narrowly",
+     "gap": "You cannot press your opener: keys are dropped during the countdown and Charge can never fire. (All 83 binds pressed; every Fury rotation spell and the in-fight timing match your real pulls.)",
+     "proof": "Presses before the pull change state, are logged and carry their cooldowns into the fight; key 2 in Battle Stance casts Charge.",
+     "verdict": "rounds/r2/controls/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "movement",
+   "title": "Movement: running, turning, strafing, jumping, mouse steering",
+   "bar": "Moving your warrior in the game with your keys and mouse.",
+   "status": "waiting",
+   "round": 0,
+   "now": "Found by you, playing the frozen build: the warrior cannot be moved at all. The engine knows only a walk in before the pull, and your movement keys are the game's defaults, which the game does not save, so the importer never saw them. The problem is written up for the next lead to split into lines (engine position and facing, keys and mouse steering, movement clips, camera, yard collision). Nothing is built.",
+   "evidence": [
+    {
+     "label": "The problem as written for the next lead",
+     "path": "rounds/r4/movement.prompt"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "hud",
+   "title": "HUD layout and readability",
+   "bar": "Real screenshots of your interface: same information in the same places, as readable at a glance.",
+   "status": "waiting",
+   "round": 3,
+   "now": "Verdict: the game wins, narrowly. On the buttons the trainer acts on, ours now reads better than the game, and every fixed element sits within 0.4% of your window. Gap: buttons outside the rotation carry no state: 34 of 42 filled side-bar buttons do nothing when pressed yet sit at full brightness. The next brief is written and not started (hand-off).",
+   "evidence": [
+    {
+     "label": "Verdict",
+     "path": "rounds/r3/verdicts/hud/verdict.md"
+    },
+    {
+     "label": "Next brief, not started",
+     "path": "rounds/r4/hud.prompt"
+    }
+   ],
+   "history": [
+    {
+     "round": 1,
+     "winner": "Your real interface",
+     "gap": "No cue cluster under the character (alert, three icon rows, rage bar with number, swing bar, highlighted square), and the camera is so close the character fills that space. Bars and frames are also arranged differently.",
+     "proof": "At 1728x1117 the cluster occupies 0.435-0.602 of the width and 0.568-0.736 of the height, with the character at 0.475-0.551 of the height.",
+     "verdict": "rounds/r1/hud/verdict.md"
+    },
+    {
+     "round": 2,
+     "winner": "Your real interface",
+     "gap": "During the global cooldown, buttons that are only waiting look as dim as buttons that cannot be used (usable to unusable brightness 1.3 to 1 against the game's 2.5 to 1). The layout itself now matches your window within 1 percent on every shared element, and labels and cooldown numbers read better than the game's.",
+     "proof": "Mid-cooldown, Sunder Armor is at least twice as bright as Rend and Execute, the Bloodthirst cue keeps its colour, and brightness climbs with no pop.",
+     "verdict": "rounds/r2/hud/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "analysis",
+   "title": "Results and coaching",
+   "bar": "Your real pulls replayed through the trainer: the analysis must be true to what the log shows you did.",
+   "status": "waiting",
+   "round": 4,
+   "now": "Partial verdict (the critic closed early for the hand-off: 3 of 11 planted mistakes run, one seed each): the fight's own log, read by a knowledgeable player, still wins. Gap: the headline reports a bias as luck. A script with 100% advisor agreement and no missed opportunities was told its presses average 759 DPS, when the same script averaged about 920 over 20 seeds. The cause is that the trainer replays fixed key times on other dice, where a real player would react, and the prices use the same replays. A late opener was not reported, and 15 s in Battle Stance was priced at 0 with the stance never named. No false advice on the controls. Results appear 2 to 3 s after a 60 s fight.",
+   "evidence": [
+    {
+     "label": "Verdict (partial)",
+     "path": "rounds/r4/verdicts/analysis/verdict.md"
+    },
+    {
+     "label": "Results after a 30 second fight",
+     "path": "rounds/r3/snap15/shots/02_results.png"
+    }
+   ],
+   "history": [
+    {
+     "round": 1,
+     "winner": "The trainer, narrowly, and only as a yardstick",
+     "gap": "The ranked findings are the damage table sorted by shortfall. None says what to press, when, or how often, and several numbers contradict each other.",
+     "proof": "Each top-three finding names a pressable ability, its timing rule, the achievable count and a DPS value; autopilot agreement with the advisor reaches 90%.",
+     "verdict": "rounds/r1/analysis/verdict.md"
+    },
+    {
+     "round": 2,
+     "winner": "The trainer, by a wide margin for a session played in it",
+     "gap": "No finding says when the mistake happened; a few figures contradict each other (agreement counts denied presses, Execute priced two ways, luck priced as mistakes).",
+     "proof": "Each priced finding lists its worst time spans and the results screen shows them.",
+     "verdict": "rounds/r2/analysis/verdict.md"
+    },
+    {
+     "round": 3,
+     "winner": "Your own log read through a meter, narrowly",
+     "gap": "Whether a mistake is reported, and its price, depends on how far total DPS fell below the 10th percentile, not on what was pressed. None of four planted mistakes was found, placed and priced sensibly. (The timeline, time windows and counts are correct.)",
+     "proof": "Each planted mistake appears as item 1 with its window, and prices hold steady across seeds.",
+     "verdict": "rounds/r3/verdicts/analysis/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "title": "Setup: gear, buffs, consumables, rotation, encounter",
+   "bar": "The batch simulator's own configuration: every setting it accepts must be editable, and the expected numbers must follow the edit. Built on your ReUI design system.",
+   "status": "built",
+   "round": 4,
+   "now": "Round 4 built and checked by the lead, not yet judged. The Character tab now shows all three warrior trees at once (17 Arms, 18 Fury, 18 Protection) in rows, with arrows for prerequisites, locks on rows not yet reachable, a one-line effect per talent, and a mark for whether the simulator models it. Bloodthirst refuses to be learned at 29 Fury points and names what it needs. A pasted build that is not legal in the game still plays, with a warning carried into the results. All 20 numeric settings now have bounds. Checks: typecheck, 30 screen tests and the engine wrapper test pass.",
+   "evidence": [
+    {
+     "label": "The talent trees",
+     "path": "../.eyes/results/setup-r4-layout/trees.png"
+    },
+    {
+     "label": "Builder report",
+     "path": "rounds/r4/setup.md"
+    },
+    {
+     "label": "The verdict this answers",
+     "path": "rounds/r3/verdicts/setup/verdict.md"
+    }
+   ],
+   "history": [
+    {
+     "round": 1,
+     "winner": "The bar, narrowly (the batch simulator and the game's own windows)",
+     "gap": "The character itself cannot be set: no control for race, talents or the racial ability. (The trainer's expected DPS agreed with the batch simulator on all 22 configurations compared; edits carry into the fight and survive a reload.)",
+     "proof": "Setup shows race and all three trees; the trainer's figure for five builds and three races agrees with the batch simulator.",
+     "verdict": "rounds/r2/setup/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "skeleton",
+   "title": "Warrior: skeleton and proportions",
+   "bar": "The character's build and stance in your live captures; must read as a dangerous fighter at play distance.",
+   "status": "built",
+   "round": 4,
+   "now": "Round 4 built and checked by the lead, not yet judged, and not yet in the product. A taller, leaner frame is staged in art/next: same 74 joints in the same order, so nothing in the running product changed. On the same idle pose the bare figure is barely different (1.54 to 1.57 times as tall as wide); the builder's proposed guard pose is what narrows it, to 1.85 from your camera against the game's 1.74 to 1.77. The old clips bind but put the new feet below the ground, so the clips, the body and the armor have to be rebuilt on this frame and swapped in together.",
+   "evidence": [
+    {
+     "label": "Game, old figure and new frame at play distance",
+     "path": "../art/lines/skeleton/r4/studies/play-distance.png"
+    },
+    {
+     "label": "Builder report",
+     "path": "rounds/r4/skeleton.md"
+    },
+    {
+     "label": "The verdict this answers",
+     "path": "rounds/r3/verdicts/warrior/verdict.md"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "body",
+   "title": "Warrior: body, head, hands, skin",
+   "bar": "Your character in the live game; a continuous sculpted, skinned body instead of rigid blocks.",
+   "status": "queued",
+   "round": 4,
+   "now": "Same verdict, the body's part: from behind nothing says troll (ears hidden beside the pauldrons, tusks never break the outline). Waits for the new frame, then is rebuilt on it.",
+   "evidence": [
+    {
+     "label": "Round 3: the equipped warrior, front",
+     "path": "rounds/r3/snap10/shots/01_warrior_front.png"
+    },
+    {
+     "label": "Round 3: close",
+     "path": "rounds/r3/snap10/shots/03_warrior_close.png"
+    }
+   ],
+   "history": [
+    {
+     "round": 1,
+     "winner": "The real game",
+     "gap": "In the running product every metal surface renders flat black; the same assets look right in offline renders.",
+     "proof": "Product capture shows metal patches at mean brightness 50+ and spread 20+, steel with blue at least as high as red.",
+     "verdict": "rounds/r1/art/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "armor",
+   "title": "Warrior: armor and weapons from your gear set",
+   "bar": "Your worn set in the live game; each of your 17 pieces recognisable by type and standing, in original designs.",
+   "status": "built",
+   "round": 4,
+   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says the visual bar is still open. Published and consistent on the current frame: a darker, folded back that separates the warrior from the ground and removes the fine patchwork, and weapons with distinct shapes and finishes. A later unfinished draft was backed out and saved separately. Typecheck, asset tests and its own verifier passed. Open by the builder's own account: in the main-hand strike the warrior still does not separate from the target, both silhouettes merge with the target at a threshold, and fit through motion is unproven.",
+   "evidence": [
+    {
+     "label": "Builder's closing report",
+     "path": "rounds/r4/armor.md"
+    },
+    {
+     "label": "The verdict this answers",
+     "path": "rounds/r3/verdicts/warrior/verdict.md"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "clips",
+   "title": "Animation clips",
+   "bar": "How your character moves in the recordings of your live fights, frame by frame.",
+   "status": "built",
+   "round": 4,
+   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says visual acceptance is still open. Published and intact: all 28 clips on the same 74 joints, with eleven strikes re-authored so the weapon clears the warrior's body at contact and for the next four frames from your camera, measured in isolated playback with armor on. Open by the builder's own account: the result depends on scale now that the helmet is taller, a stricter comparison misses the goal, and in a live fight the player skips some scheduled contacts. Unfinished changes were set aside, not published.",
+   "evidence": [
+    {
+     "label": "Game swing beside ours",
+     "path": "../art/lines/clips/r4/lift-compare/cmp_swing.jpg"
+    },
+    {
+     "label": "Builder's closing report",
+     "path": "rounds/r4/clips.md"
+    },
+    {
+     "label": "The verdict this answers",
+     "path": "rounds/r3/verdicts/clips/verdict.md"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "playback",
+   "title": "Animation playback and strike timing",
+   "bar": "The real game's timing: blow, number, reaction and effect on the same frame.",
+   "status": "waiting",
+   "round": 3,
+   "now": "Verdict: the trainer wins inside the fight. The body changes on the press frame (17 ms or less; the game's first moves 133 to 233 ms after the press). Every ability's number appears on the frame the weapon reaches the target, 197 of 197 (the game shows the number with the weapon still back). All 337 white hits land on the engine's frame. No failed contact, frozen frame or pop. Gap: the pull has no travel, the same finding as the lead's; the stage and locomotion briefs cover it and are not started (hand-off).",
+   "evidence": [
+    {
+     "label": "Verdict",
+     "path": "rounds/r3/verdicts/playback/verdict.md"
+    },
+    {
+     "label": "Brief for the charge, not started",
+     "path": "rounds/r4/stage.prompt"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "target",
+   "title": "Target boss and its hit reactions",
+   "bar": "How targets take a hit in the recordings of your live fights.",
+   "status": "waiting",
+   "round": 4,
+   "now": "Verdict: the trainer's target wins, and a player shown both would rather hit ours. Each kind of blow looks different at play distance without reading the number, where the game's creature gives the same small spark and flinch every time. White blows react on the number's frame. The kill starts on the killing blow's frame, the body is down in 0.55 s and stays down 2.23 s before the results. Gap: below 20% health the target's body shows nothing readable at a glance; only the thin ground ring turns crimson. Held for the hand-off.",
+   "evidence": [
+    {
+     "label": "Verdict",
+     "path": "rounds/r4/verdicts/target/verdict.md"
+    },
+    {
+     "label": "After the kill, before the results",
+     "path": "rounds/r3/snap13/end_frames/f_0024.jpg"
+    }
+   ],
+   "history": [
+    {
+     "round": 3,
+     "winner": "The game's targets, narrowly",
+     "gap": "Defeat never plays: the results page covers the scene 0.24 s after the last hit with the target still upright. (Ours is the better thing to look at, and all 24 landed blows moved it on the same frame as the number.)",
+     "proof": "A recording of the fight's end showing a continuous collapse from the killing blow's frame, visible at least 1 s with the interface on.",
+     "verdict": "rounds/r3/verdicts/target/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "environment",
+   "title": "Yard, props, vegetation, sky, horizon",
+   "bar": "The game's outdoor world from your play camera.",
+   "status": "waiting",
+   "round": 4,
+   "now": "Verdict: the trainer's yard wins from the side the camera starts on. From the default camera, zoomed out or in, a player would rather fight in ours: better dressed, deeper, a moving sky, and 2 to 3% strong edges behind the numbers against the game's 16 to 31%. Gap: it is finished on one side only. A quarter turn shows haze that flattens the far side, a bare half of the floor, ground that stops at the fence, and roofs and trees between the camera and the fight. Not yet sent to a builder (hand-off).",
+   "evidence": [
+    {
+     "label": "Verdict",
+     "path": "rounds/r4/verdicts/environment/verdict.md"
+    },
+    {
+     "label": "Round 4: fight in the yard, your window size",
+     "path": "rounds/r3/snap12/shots/01_fight_hud.png"
+    }
+   ],
+   "history": [
+    {
+     "round": 3,
+     "winner": "The game's world, on one thing only: reading the fight",
+     "gap": "No quiet ground where the fight is read. As a place ours is clearly better and a player would rather stand in it, but bright rocks, plants and snow sit behind the interface and the numbers (local contrast 17 to 24 against the game's 10 to 13).",
+     "proof": "The critic's contrast and edge figures behind each interface zone at or below the game's worst still, with the yard still dressed.",
+     "verdict": "rounds/r3/verdicts/environment/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "render",
+   "title": "Lighting, shadows, image quality, frame time",
+   "bar": "The image in your live captures at 3456x2234; 120 frames a second.",
+   "status": "built",
+   "round": 4,
+   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says to hold visual and performance acceptance. On disk, in two files only: a filter that keeps ground detail outside the ring, softer shade under the yard's props, separate shadows for the moving figures, a colour grade for the yard, and cheaper texture uploads. An unfinished blend was backed out. Typecheck, build and its own tests passed. Open by the builder's own account: no capture was taken of this exact tree, so every picture and timing figure in its report is from earlier trials; the far foreground missed its fine-detail target; contrast of the fighters and numbers and sustained frame time are unchecked.",
+   "evidence": [
+    {
+     "label": "Builder's closing report",
+     "path": "rounds/r4/render.md"
+    },
+    {
+     "label": "The verdict this answers",
+     "path": "rounds/r3/verdicts/render/verdict.md"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "effects",
+   "title": "Combat effects: trails, impacts, ability and buff effects",
+   "bar": "The game's effects in the recordings of your live fights.",
+   "status": "built",
+   "round": 4,
+   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says its own acceptance is still open. On disk and passing typecheck and its 17 tests: ordinary hits from either hand stay bright for 250 ms, big blows throw dirt past the target, and each timed buff has its own mark on the warrior (blind reads told nine buffs from eight and named the one that left). Open by the builder's own account: one brightness figure over a full fight is slightly worse than before (0.7 against 0.6), the live change into the ending needs a repeat, and there is no video of this round.",
+   "evidence": [
+    {
+     "label": "Hits against the game",
+     "path": "rounds/r4/effects/hits.jpg"
+    },
+    {
+     "label": "Builder's closing report",
+     "path": "rounds/r4/effects.md"
+    },
+    {
+     "label": "The verdict this answers",
+     "path": "rounds/r3/verdicts/effects/verdict.md"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "sound",
+   "title": "Sound: blows, abilities, state and the yard",
+   "bar": "The sound of your live fights. No capture with audio exists yet; one is needed from you.",
+   "status": "built",
+   "round": 1,
+   "now": "First build made and stopped early for the hand-off; not judged, and the builder says plainly it is not ready for acceptance. On disk and passing typecheck and its 16 tests: original, synthesised combat audio for the fight, a volume and mute control, a panel to audition each sound, and an offline render to WAV files so sound can be measured against event times. Open by the builder's own account: in one live run the audio clock stopped advancing while the picture carried on; a detector and a retry are written but were never verified in the browser. Nobody has listened to it, and the game recordings on file have no audio, so there is no heard comparison with the game and no basis for a win.",
+   "evidence": [
+    {
+     "label": "Builder's closing report",
+     "path": "rounds/r4/sound.md"
+    },
+    {
+     "label": "A scripted fight rendered to audio",
+     "path": "../art/out/sound-fight.wav"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "camera",
+   "title": "Camera and view control",
+   "bar": "The game's camera in your captures and recordings; your zoom bind and mouse control.",
+   "status": "waiting",
+   "round": 3,
+   "now": "Verdict: the game wins. A level sideways drag changes the pitch by itself (21 to 58 degrees around a full circle) because the camera climbs over scenery instead of pulling in. Shift plus wheel may do nothing on a real mouse, and right drag does not turn the warrior. Default lens, framing, steadiness and Z reset match or beat the game. The next brief is written and not started (hand-off).",
+   "evidence": [
+    {
+     "label": "Verdict",
+     "path": "rounds/r3/verdicts/camera/verdict.md"
+    },
+    {
+     "label": "Next brief, not started",
+     "path": "rounds/r4/camera.prompt"
+    }
+   ],
+   "history": []
+  },
+  {
+   "id": "feedback",
+   "title": "Hit feedback and combat text",
+   "bar": "Combat text, button and error feedback in the recordings of your live fights.",
+   "status": "waiting",
+   "round": 4,
+   "now": "Partial verdict (the critic closed early for the hand-off and measured only the floating numbers): on those the trainer wins. A crit rests at 49 px against a 26 px ordinary hit (the game: about 41 against 27), is at full brightness on the contact frame and holds still; every number sits above the nameplate, where the game's ability number hides behind it; seven numbers inside 300 ms stayed legible. Gap measured: small numbers jump 60 px up or 190 px sideways in one frame when a newer number arrives. Presses, refusals and health bars were not judged.",
+   "evidence": [
+    {
+     "label": "Verdict (partial)",
+     "path": "rounds/r4/verdicts/feedback/verdict.md"
+    }
+   ],
+   "history": [
+    {
+     "round": 1,
+     "winner": "The real game",
+     "gap": "Floating damage text leaves too fast and slides under the top panels: the game keeps a number about 1.45 s rising 30 px a second; the trainer's is gone in under a second rising 150-175 px a second.",
+     "proof": "On a re-recording every number lasts at least 35 frames, is opaque and unobstructed for at least 18, never touches a panel and never overlaps another number.",
+     "verdict": "rounds/r1/motion/verdict.md"
+    },
+    {
+     "round": 3,
+     "winner": "The trainer, on reading: a player shown both would prefer ours for knowing what a press and a blow did",
+     "gap": "A crit lands with no more force than any other number (1.18 times a hit's size against the game's 1.4 to 1.5; a 45 hit shoved a 1128 crit aside).",
+     "proof": "A crit is unmistakably the biggest thing in the stack and never moves once placed, measured beside the game's.",
+     "verdict": "rounds/r3/verdicts/feedback/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "stage",
+   "title": "Scene structure and capture hooks (plumbing)",
+   "bar": "No bar: this splits the scene code so the lines above can work at once and frame their own captures.",
+   "status": "waiting",
+   "round": 3,
+   "now": "Lead's finding, confirmed in exact frames: the pull shows nothing. Before the pull the warrior already stands at the target, and on Charge or Intercept nothing moves. Briefs for the travel (stage) and for movement clips (a new locomotion line) are written and not started (hand-off).",
+   "evidence": [
+    {
+     "label": "Next brief, not started",
+     "path": "rounds/r4/stage.prompt"
+    },
+    {
+     "label": "Locomotion line brief, not started",
+     "path": "lines/locomotion.prompt"
+    }
+   ],
+   "history": []
+  }
+ ],
+ "log": [
+  {
+   "time": "11:42",
+   "text": "Gauntlet Loop started. Wave 1 builders (engine, art, app, profile, research) already finished; their work now goes to fresh critics."
+  },
+  {
+   "time": "11:47",
+   "text": "Lead ran the builders' checks: engine 21 tests pass, WebAssembly smoke passes, app typecheck, 56 unit tests and build pass. The app builder's own browser smoke script failed (it waits on a zero-height HUD container)."
+  },
+  {
+   "time": "11:47",
+   "text": "Lead integrated engine, art and profile into the app and captured 8 real screenshots and 2 session reports from the running product."
+  },
+  {
+   "time": "11:47",
+   "text": "Bar pack built: 3 real screenshots with chat and other players' names masked; your own events from 5 real Fury boss pulls."
+  },
+  {
+   "time": "11:47",
+   "text": "Round 1: five fresh critics started (rules, controls, HUD, art, analysis). Motion is blocked: no recording of the real game exists."
+  },
+  {
+   "time": "11:57",
+   "text": "Art critic: the real game wins. Biggest gap: metal renders flat black in the running product."
+  },
+  {
+   "time": "11:57",
+   "text": "Analysis critic: the trainer wins narrowly. Biggest gap: findings never say what to press, when or how often."
+  },
+  {
+   "time": "11:57",
+   "text": "You corrected the interface bar. Old screenshots removed; live game window captured and installed as the bar. HUD critic restarted."
+  },
+  {
+   "time": "11:57",
+   "text": "You lifted the Astra limits. Round 2 builders started for art and analysis at full effort."
+  },
+  {
+   "time": "12:01",
+   "text": "Codex usage limit reached at 11:59. Art and analysis builders stopped mid-task. Codex resets at 3:37 PM."
+  },
+  {
+   "time": "12:01",
+   "text": "Recorded two minutes of your live game window; two fights cut out as the motion bar. Recorded the trainer in real time for comparison. Motion critic started."
+  },
+  {
+   "time": "12:04",
+   "text": "You reset the Codex limit. Art and analysis builders resumed at 12:01 where they stopped."
+  },
+  {
+   "time": "12:04",
+   "text": "Rules critic: the real game wins narrowly. It identified the real game in all three blind fights. Most rules match; biggest gap is early presses being dropped at the end of a cooldown. Astra rules builder started."
+  },
+  {
+   "time": "12:06",
+   "text": "Controls critic: the real game wins narrowly. Binds, paging, modifiers and wheel all match; biggest gap is the same early-press rule the rules critic found."
+  },
+  {
+   "time": "12:06",
+   "text": "ReUI design system installed in the app (base-nova). Astra builders started for the setup editors and for the dead potion and dynamite keys."
+  },
+  {
+   "time": "12:11",
+   "text": "HUD critic (against your live window): your real interface wins. The trainer is a different layout. Biggest gap: no cue cluster under the character. Astra HUD builder started with the critic's measured layout table."
+  },
+  {
+   "time": "12:14",
+   "text": "Art builder finished round 2. Lead measured the running product: metal now reads as blue steel (pauldron brightness 77 with spread 37, was 12 with spread 7)."
+  },
+  {
+   "time": "12:16",
+   "text": "Rules builder finished round 2: an early press is now held and fired when the cooldown ends, for ability cooldowns and the stance cooldown. Lead verified with tests and replays. It also traced the 2% faster swings to two haste enchants in the planned gear set that you may not have worn that night. Fresh blind critic started."
+  },
+  {
+   "time": "12:16",
+   "text": "Controls builder finished round 2. Lead verified in a scratch build: potion and dynamite keys cast, early Whirlwind press logs 'queued'. Great Rage Potion and Dense Dynamite are mapped to the simulator's Mighty Rage Potion and SAF-T Clever Dynamite, recorded as assumptions."
+  },
+  {
+   "time": "12:17",
+   "text": "Motion critic: the real game wins. Global-cooldown wipe, cooldown counts and rage steps already match. Biggest gap: damage numbers vanish too fast and slide under the top panels. Builder queued behind the HUD builder."
+  },
+  {
+   "time": "12:20",
+   "text": "Analysis builder finished round 2. Lead verified by re-running your real pulls: findings now read as actions (key, timing rule, achievable count, DPS share); idle-with-ability-ready is no longer zero; autopilot agreement 94% or better. Fresh critic started."
+  },
+  {
+   "time": "12:32",
+   "text": "You said the models, graphics, animation and motion miss by a lot and must exceed the game. The standard in the rules is now 'a player shown both prefers ours'. Art and motion were split into eleven narrow lines plus one plumbing line. Builders can now request screenshots and recordings of the running product while they work."
+  },
+  {
+   "time": "12:32",
+   "text": "Round 2 integrated and frozen for judging: 80 app tests, 37 engine tests, type check and build pass. HUD rebuilt to your live window's layout. Fresh critics started on HUD, keys and setup. Analysis round 2 verdict: the trainer beats reading your own log by a wide margin; next gap is that findings do not say when each mistake happened (round 3 builder started)."
+  },
+  {
+   "time": "12:38",
+   "text": "Rules critic, round 2: the real game still wins narrowly, but the critic can no longer find a difference a player would feel in rage, costs, refunds, cooldowns, haste or early presses. Remaining gap: a late Heroic Strike press misses its swing. Round 3 builder started."
+  },
+  {
+   "time": "12:47",
+   "text": "Claude's Fable usage limit stopped the HUD, keys and setup critics mid-judgement; you reset it and all three resumed."
+  },
+  {
+   "time": "12:47",
+   "text": "Skeleton and scene split finished and were checked. Seven lines started on top of them: body, armor, clips, playback, lighting, effects, camera. Fourteen Astra builders have run or are running in round 3."
+  },
+  {
+   "time": "12:51",
+   "text": "Target boss and yard builders finished. A snapshot of the product with both was built and captured; fresh critics started on each."
+  },
+  {
+   "time": "13:00",
+   "text": "Keys critic, round 2: all 83 binds pressed; every Fury rotation key and its timing match the game. Gap: you cannot press your own opener. Round 3 builder started on a real pre-pull with Charge."
+  },
+  {
+   "time": "13:00",
+   "text": "Setup critic: expected DPS agrees with the batch simulator on all 22 configurations. Gap: race and talents cannot be set. Next builder started."
+  },
+  {
+   "time": "13:00",
+   "text": "Rules and analysis round 3 built and checked (engine tests pass, batch result unchanged at 906.0 DPS); fresh critics started on both and on hit feedback."
+  },
+  {
+   "time": "13:03",
+   "text": "HUD critic, round 2: layout within 1 percent of your live window on every shared element; loses on how button states show during the global cooldown. Round 3 builder started."
+  },
+  {
+   "time": "13:06",
+   "text": "Yard critic: as a place ours beats the game's zone, but the fight is harder to read against it. Second builder round started: calm reading zones, a living world, detail at full pixel size."
+  },
+  {
+   "time": "13:10",
+   "text": "Animation clips finished (28 clips). The new troll body and armor are showing in the running product for the first time; a fresh critic started on the clips."
+  },
+  {
+   "time": "13:16",
+   "text": "Camera and body builders finished. The default view now matches your live window's framing. Camera critic started; the warrior's critic waits for the armor builder."
+  },
+  {
+   "time": "13:19",
+   "text": "Target critic: ours is better to look at and reacts on the right frame, but the kill never plays. Second builder round started: a collapse and an ending beat before the results screen."
+  },
+  {
+   "time": "13:21",
+   "text": "Analysis critic, round 3: the timeline and time windows are right, but prices depend on luck instead of on what was pressed; four planted mistakes went unfound or mispriced. Round 4 builder started on measured, luck-independent prices."
+  },
+  {
+   "time": "13:24",
+   "text": "Hit-feedback critic: first look-and-feel piece the trainer wins (numbers readable where the game's hide behind the nameplate). One gap left: a crit has no force. Second builder round started."
+  },
+  {
+   "time": "13:30",
+   "text": "Armor, effects, playback, lighting, the HUD round and the Setup round all finished. One snapshot of the product was frozen and six fresh critics started on it: warrior, effects, playback timing, lighting, HUD, Setup."
+  },
+  {
+   "time": "13:33",
+   "text": "Rules critic, round 3: one proven rule gap left, off-hand crit rage (11.7 in your logs, 14.0 in the trainer and the reference simulator). Round 4 builder started; this changes the shared engine and will move batch DPS slightly."
+  },
+  {
+   "time": "13:33",
+   "text": "Open question for you: with Heroic Strike queued in the game, does pressing it again cancel it? The trainer now assumes it stays queued, because you bind it to the wheel and keep a separate stop-casting bind."
+  },
+  {
+   "time": "13:42",
+   "text": "Keys round 3 finished: a real pre-pull with Charge and Intercept. Lead played the opener by keys in the product; fresh critic started."
+  },
+  {
+   "time": "13:42",
+   "text": "The machine is heavily loaded by the agents (load average above 200 on 18 cores). Critics were told not to trust real-time video for timing; the driver now has an exact-frame capture that is independent of load."
+  },
+  {
+   "time": "13:47",
+   "text": "Yard second round finished. Lead's own measurement: the ground behind the interface is now calmer than in your live captures (contrast about 6 against 10 to 13). Fresh critic started."
+  },
+  {
+   "time": "13:52",
+   "text": "Target second round finished: the kill plays and an ending beat holds the scene before the results. Lead confirmed it in exact frames; fresh critic started."
+  },
+  {
+   "time": "14:01",
+   "text": "Combat rules round 4 finished: off-hand crit rage corrected from your own pulls (batch result 906.0 to 900.9 DPS), Heroic Strike stays queued on a repeat press, Great Rage Potion added. Lead confirmed 49 engine tests and the batch figure; fresh critic started."
+  },
+  {
+   "time": "14:01",
+   "text": "Hit feedback round 4 finished: stronger crit, refusal reason near the cues, health bars in step. Fresh critic started."
+  },
+  {
+   "time": "14:01",
+   "text": "Lead fixed the driver: its start step skipped the new pre-pull. Six key tests now fail because the rules round changed the potion and the Heroic Strike default; they go to the keys builder with its verdict."
+  },
+  {
+   "time": "14:06",
+   "text": "Clips verdict: the game wins. Strikes are hidden behind the warrior from your camera. Sent to the clips builder."
+  },
+  {
+   "time": "14:06",
+   "text": "Lighting verdict: the trainer's picture wins narrowly, the second look-and-feel win. Gap: the floor outside the ring. Sent to the lighting builder."
+  },
+  {
+   "time": "14:06",
+   "text": "Analysis round 4 finished. Keys builder resumed to repair queue control, the Stop key and the potion expectation."
+  },
+  {
+   "time": "14:08",
+   "text": "Warrior verdict: the game wins. Sent the outfit's back view to the armor builder and the stout proportions to the skeleton builder; the body follows on the new frame."
+  },
+  {
+   "time": "14:10",
+   "text": "Analysis round 4 checked by the lead; fresh critic started with planted mistakes."
+  },
+  {
+   "time": "14:14",
+   "text": "Setup verdict: the trainer wins overall and matches the batch simulator on 37 settings; the talent pane loses to the game's. Lead confirmed the reference simulator holds the tree layout and prerequisites; sent to the Setup builder."
+  },
+  {
+   "time": "14:18",
+   "text": "Keys verdict: the game wins narrowly, on Heroic Strike on the mouse wheel. The fix was already with the keys builder."
+  },
+  {
+   "time": "14:22",
+   "text": "Effects verdict: ahead of the game on what is drawn, but the game wins because the trainer makes no sound. Started a new sound line and sent the visual gaps back to the effects builder."
+  },
+  {
+   "time": "14:28",
+   "text": "Interface verdict: the game wins narrowly; side-bar buttons carry no state. Camera verdict: the game wins; the pitch changes by itself when turning."
+  },
+  {
+   "time": "14:28",
+   "text": "Winding down for a hand-off to an Astra lead: no new builders or critics are being started. Eight builders and six critics are finishing their current rounds. Briefs for camera, interface, stage and a locomotion line are written and waiting."
+  },
+  {
+   "time": "14:29",
+   "text": "Yard verdict: the trainer wins from the default camera side, the third look-and-feel line ahead of the game; the other sides of the yard are unfinished. Held for the hand-off."
+  },
+  {
+   "time": "14:29",
+   "text": "Hit-feedback verdict, partial: the trainer wins on floating numbers; small numbers still jump when a new one arrives. Presses and refusals were not judged."
+  },
+  {
+   "time": "14:29",
+   "text": "Playback verdict: the trainer wins inside the fight, the fourth look-and-feel line ahead of the game. Its gap is the pull, which shows no travel."
+  },
+  {
+   "time": "14:30",
+   "text": "Analysis verdict, partial: the log still wins. Replaying fixed key times on other dice understates the player, and the screen calls the difference luck. Held for the hand-off."
+  },
+  {
+   "time": "14:31",
+   "text": "Target verdict: the trainer's target wins, the fifth look-and-feel line ahead of the game. Its gap is that the execute phase does not show on the target's body."
+  },
+  {
+   "time": "14:31",
+   "text": "Rules verdict: the game wins narrowly; 40 of 56 rules match and the off-hand crit correction held. The trainer swings 2% faster because of two haste enchants; lead confirmed they are on your helm and legs today but cannot tell whether they were worn in the logged pulls."
+  },
+  {
+   "time": "14:39",
+   "text": "Keys round 4 finished and checked: wheel presses, Stop and the potion now agree with the engine. Built, not judged (hand-off). Seven builders still running."
+  },
+  {
+   "time": "14:44",
+   "text": "You played the frozen build and found there are no movement controls. Confirmed: the engine has only a walk in before the pull, and your movement keys are unsaved game defaults the importer never saw. Written up as a new line for the next lead; nothing started."
+  },
+  {
+   "time": "14:47",
+   "text": "Goal corrected after you played the build: this is your character played as in the game, made better, not a rotation window at a stationary dummy. The lines that are ahead of the game are ahead on their slices only; the build as a whole is broken until you can move."
+  },
+  {
+   "time": "14:51",
+   "text": "Scope confirmed with you: one place, one boss, solo, full control of the character. Light boss mechanics (fire to move out of, a debuff to react to, a cast to interrupt) come after the first version works; the design now lists seven things that must hold so they can be added without a refactor."
+  },
+  {
+   "time": "15:03",
+   "text": "Setup round 4 finished and checked: a real talent tree with the game's locks and a line per talent. Built, not judged (hand-off). Six builders still running."
+  },
+  {
+   "time": "16:21",
+   "text": "Skeleton round 4 finished and checked: a taller frame is staged beside the product, unchanged joint list, live skeleton untouched. Built, not judged, not swapped in (hand-off). Five builders still running."
+  },
+  {
+   "time": "16:45",
+   "text": "Effects round 4 stopped cleanly for the hand-off with a closing report: built, passing its own tests, not judged. Four builders are finishing their wrap-up."
+  },
+  {
+   "time": "16:46",
+   "text": "Clips round 4 stopped cleanly for the hand-off with a closing report: 28 clips published and intact, eleven strikes re-authored, not judged. Three builders are finishing their wrap-up."
+  },
+  {
+   "time": "16:47",
+   "text": "Sound stopped cleanly for the hand-off with a closing report: the fight has original audio and passes its own tests, but a stall of the audio clock in one live run is unresolved and nobody has listened to it. Two builders are finishing their wrap-up."
+  },
+  {
+   "time": "16:47",
+   "text": "Lighting round 4 stopped cleanly for the hand-off with a closing report: changes are on disk and build, an unfinished blend was backed out, no picture of the final tree exists. One builder (armor) is finishing its wrap-up."
+  },
+  {
+   "time": "16:49",
+   "text": "Armor round 4 stopped cleanly for the hand-off with a closing report. All eight builders of this round have now stopped; no Codex process is running."
+  }
+ ]
+}

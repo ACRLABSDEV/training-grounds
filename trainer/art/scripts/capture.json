@@ -1,0 +1,11 @@
+[
+  {"do": "open", "query": "?duration=120"},
+  {"do": "start", "mode": "autopilot", "seed": 5},
+  {"do": "ff", "s": 8, "quiet": true},
+  {"do": "eval", "js": "document.getElementById('root').style.visibility='hidden'; 'hidden'"},
+  {"do": "shot", "path": "art/preview/b1_nohud_t8.png"},
+  {"do": "ff", "s": 0.4, "quiet": true},
+  {"do": "shot", "path": "art/preview/b2_nohud_t8_4.png"},
+  {"do": "ff", "s": 0.4, "quiet": true},
+  {"do": "shot", "path": "art/preview/b3_nohud_t8_8.png"}
+]

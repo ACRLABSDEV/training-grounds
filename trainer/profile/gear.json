@@ -1,0 +1,89 @@
+{
+  "gear": [
+    {
+      "slot": "head",
+      "id": 12640,
+      "enchant": 2543
+    },
+    {
+      "slot": "neck",
+      "id": 15411,
+      "enchant": 0
+    },
+    {
+      "slot": "shoulder",
+      "id": 226858,
+      "enchant": 0
+    },
+    {
+      "slot": "back",
+      "id": 272414,
+      "enchant": 0
+    },
+    {
+      "slot": "chest",
+      "id": 252484,
+      "enchant": 928
+    },
+    {
+      "slot": "wrist",
+      "id": 12936,
+      "enchant": 927
+    },
+    {
+      "slot": "hands",
+      "id": 226861,
+      "enchant": 927
+    },
+    {
+      "slot": "waist",
+      "id": 272403,
+      "enchant": 0
+    },
+    {
+      "slot": "legs",
+      "id": 226859,
+      "enchant": 2543
+    },
+    {
+      "slot": "feet",
+      "id": 226857,
+      "enchant": 0
+    },
+    {
+      "slot": "finger1",
+      "id": 272408,
+      "enchant": 0
+    },
+    {
+      "slot": "finger2",
+      "id": 19325,
+      "enchant": 0
+    },
+    {
+      "slot": "trinket1",
+      "id": 22321,
+      "enchant": 0
+    },
+    {
+      "slot": "trinket2",
+      "id": 19289,
+      "enchant": 0
+    },
+    {
+      "slot": "mainHand",
+      "id": 22384,
+      "enchant": 1900
+    },
+    {
+      "slot": "offHand",
+      "id": 19103,
+      "enchant": 1900
+    },
+    {
+      "slot": "ranged",
+      "id": 19107,
+      "enchant": 0
+    }
+  ]
+}

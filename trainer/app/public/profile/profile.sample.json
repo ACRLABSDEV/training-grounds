@@ -1,0 +1,848 @@
+{
+  "schema": 1,
+  "capturedAt": "",
+  "bankCapturedAt": null,
+  "character": {
+    "name": "Warrior",
+    "race": "Troll",
+    "level": 60,
+    "class": "Warrior"
+  },
+  "talents": {
+    "saved": {
+      "spec": "arms",
+      "nodes": []
+    },
+    "trainer": {
+      "string": "30303213002-050530045122100231",
+      "origin": "assumed-standard-fury"
+    }
+  },
+  "gear": {
+    "worn": [],
+    "trainer": []
+  },
+  "binds": [
+    {
+      "key": "1",
+      "command": "ACTIONBUTTON1",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "2",
+      "command": "ACTIONBUTTON2",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "3",
+      "command": "ACTIONBUTTON3",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "4",
+      "command": "ACTIONBUTTON4",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "5",
+      "command": "ACTIONBUTTON5",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "6",
+      "command": "ACTIONBUTTON6",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "7",
+      "command": "ACTIONBUTTON7",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "8",
+      "command": "ACTIONBUTTON8",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "9",
+      "command": "ACTIONBUTTON9",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "0",
+      "command": "ACTIONBUTTON10",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "-",
+      "command": "ACTIONBUTTON11",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "=",
+      "command": "ACTIONBUTTON12",
+      "paged": true,
+      "slot": null,
+      "origin": "client-default"
+    },
+    {
+      "key": "SHIFT-1",
+      "command": "MULTIACTIONBAR1BUTTON1",
+      "paged": false,
+      "slot": 61,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-2",
+      "command": "MULTIACTIONBAR1BUTTON2",
+      "paged": false,
+      "slot": 62,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-3",
+      "command": "MULTIACTIONBAR1BUTTON3",
+      "paged": false,
+      "slot": 63,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-4",
+      "command": "MULTIACTIONBAR1BUTTON4",
+      "paged": false,
+      "slot": 64,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-5",
+      "command": "MULTIACTIONBAR1BUTTON5",
+      "paged": false,
+      "slot": 65,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-6",
+      "command": "MULTIACTIONBAR1BUTTON6",
+      "paged": false,
+      "slot": 66,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-7",
+      "command": "MULTIACTIONBAR1BUTTON7",
+      "paged": false,
+      "slot": 67,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-8",
+      "command": "MULTIACTIONBAR1BUTTON8",
+      "paged": false,
+      "slot": 68,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-9",
+      "command": "MULTIACTIONBAR1BUTTON9",
+      "paged": false,
+      "slot": 69,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-0",
+      "command": "MULTIACTIONBAR1BUTTON10",
+      "paged": false,
+      "slot": 70,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT--",
+      "command": "MULTIACTIONBAR1BUTTON11",
+      "paged": false,
+      "slot": 71,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-=",
+      "command": "MULTIACTIONBAR1BUTTON12",
+      "paged": false,
+      "slot": 72,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-1",
+      "command": "MULTIACTIONBAR2BUTTON1",
+      "paged": false,
+      "slot": 49,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-2",
+      "command": "MULTIACTIONBAR2BUTTON2",
+      "paged": false,
+      "slot": 50,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-3",
+      "command": "MULTIACTIONBAR2BUTTON3",
+      "paged": false,
+      "slot": 51,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-4",
+      "command": "MULTIACTIONBAR2BUTTON4",
+      "paged": false,
+      "slot": 52,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-5",
+      "command": "MULTIACTIONBAR2BUTTON5",
+      "paged": false,
+      "slot": 53,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-6",
+      "command": "MULTIACTIONBAR2BUTTON6",
+      "paged": false,
+      "slot": 54,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-7",
+      "command": "MULTIACTIONBAR2BUTTON7",
+      "paged": false,
+      "slot": 55,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-8",
+      "command": "MULTIACTIONBAR2BUTTON8",
+      "paged": false,
+      "slot": 56,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-9",
+      "command": "MULTIACTIONBAR2BUTTON9",
+      "paged": false,
+      "slot": 57,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-0",
+      "command": "MULTIACTIONBAR2BUTTON10",
+      "paged": false,
+      "slot": 58,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META--",
+      "command": "MULTIACTIONBAR2BUTTON11",
+      "paged": false,
+      "slot": 59,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-=",
+      "command": "MULTIACTIONBAR2BUTTON12",
+      "paged": false,
+      "slot": 60,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-1",
+      "command": "MULTIACTIONBAR3BUTTON1",
+      "paged": false,
+      "slot": 25,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-2",
+      "command": "MULTIACTIONBAR3BUTTON2",
+      "paged": false,
+      "slot": 26,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-3",
+      "command": "MULTIACTIONBAR3BUTTON3",
+      "paged": false,
+      "slot": 27,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-4",
+      "command": "MULTIACTIONBAR3BUTTON4",
+      "paged": false,
+      "slot": 28,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-5",
+      "command": "MULTIACTIONBAR3BUTTON5",
+      "paged": false,
+      "slot": 29,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-6",
+      "command": "MULTIACTIONBAR3BUTTON6",
+      "paged": false,
+      "slot": 30,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-7",
+      "command": "MULTIACTIONBAR3BUTTON7",
+      "paged": false,
+      "slot": 31,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-8",
+      "command": "MULTIACTIONBAR3BUTTON8",
+      "paged": false,
+      "slot": 32,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-9",
+      "command": "MULTIACTIONBAR3BUTTON9",
+      "paged": false,
+      "slot": 33,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-0",
+      "command": "MULTIACTIONBAR3BUTTON10",
+      "paged": false,
+      "slot": 34,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT--",
+      "command": "MULTIACTIONBAR3BUTTON11",
+      "paged": false,
+      "slot": 35,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-=",
+      "command": "MULTIACTIONBAR3BUTTON12",
+      "paged": false,
+      "slot": 36,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-1",
+      "command": "MULTIACTIONBAR4BUTTON1",
+      "paged": false,
+      "slot": 37,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-2",
+      "command": "MULTIACTIONBAR4BUTTON2",
+      "paged": false,
+      "slot": 38,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-3",
+      "command": "MULTIACTIONBAR4BUTTON3",
+      "paged": false,
+      "slot": 39,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-4",
+      "command": "MULTIACTIONBAR4BUTTON4",
+      "paged": false,
+      "slot": 40,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-5",
+      "command": "MULTIACTIONBAR4BUTTON5",
+      "paged": false,
+      "slot": 41,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-6",
+      "command": "MULTIACTIONBAR4BUTTON6",
+      "paged": false,
+      "slot": 42,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-7",
+      "command": "MULTIACTIONBAR4BUTTON7",
+      "paged": false,
+      "slot": 43,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-8",
+      "command": "MULTIACTIONBAR4BUTTON8",
+      "paged": false,
+      "slot": 44,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-9",
+      "command": "MULTIACTIONBAR4BUTTON9",
+      "paged": false,
+      "slot": 45,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-0",
+      "command": "MULTIACTIONBAR4BUTTON10",
+      "paged": false,
+      "slot": 46,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META--",
+      "command": "MULTIACTIONBAR4BUTTON11",
+      "paged": false,
+      "slot": 47,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-=",
+      "command": "MULTIACTIONBAR4BUTTON12",
+      "paged": false,
+      "slot": 48,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "MOUSEWHEELUP",
+      "command": "MULTIACTIONBAR5BUTTON1",
+      "paged": false,
+      "slot": 145,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "MOUSEWHEELDOWN",
+      "command": "MULTIACTIONBAR5BUTTON2",
+      "paged": false,
+      "slot": 146,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-MOUSEWHEELUP",
+      "command": "MULTIACTIONBAR5BUTTON3",
+      "paged": false,
+      "slot": 147,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-MOUSEWHEELDOWN",
+      "command": "MULTIACTIONBAR5BUTTON4",
+      "paged": false,
+      "slot": 148,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "F",
+      "command": "MULTIACTIONBAR5BUTTON5",
+      "paged": false,
+      "slot": 149,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "G",
+      "command": "MULTIACTIONBAR5BUTTON6",
+      "paged": false,
+      "slot": 150,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "X",
+      "command": "MULTIACTIONBAR5BUTTON7",
+      "paged": false,
+      "slot": 151,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-MOUSEWHEELUP",
+      "command": "CAMERAZOOMOUT",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-MOUSEWHEELDOWN",
+      "command": "CAMERAZOOMIN",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    }
+  ],
+  "stancePages": {
+    "battle": 73,
+    "defensive": 85,
+    "berserker": 97
+  },
+  "slots": {
+    "97": {
+      "type": "spell",
+      "name": "Slam",
+      "id": null
+    },
+    "98": {
+      "type": "macro",
+      "name": "GapZ",
+      "id": null
+    },
+    "99": {
+      "type": "macro",
+      "name": "OPweave",
+      "id": null
+    },
+    "100": {
+      "type": "macro",
+      "name": "Whirlwind",
+      "id": null
+    },
+    "101": {
+      "type": "macro",
+      "name": "Strike",
+      "id": null
+    },
+    "102": {
+      "type": "macro",
+      "name": "ToRend",
+      "id": null
+    },
+    "103": {
+      "type": "macro",
+      "name": "Execute",
+      "id": null
+    },
+    "104": {
+      "type": "macro",
+      "name": "Sunder",
+      "id": null
+    },
+    "105": {
+      "type": "spell",
+      "name": "Berserker Rage",
+      "id": null
+    },
+    "106": {
+      "type": "spell",
+      "name": "Berserking",
+      "id": null
+    },
+    "107": {
+      "type": "spell",
+      "name": "Death Wish",
+      "id": null
+    },
+    "108": {
+      "type": "spell",
+      "name": "Recklessness",
+      "id": null
+    },
+    "73": {
+      "type": "spell",
+      "name": "Slam",
+      "id": null
+    },
+    "74": {
+      "type": "macro",
+      "name": "GapBD",
+      "id": null
+    },
+    "75": {
+      "type": "spell",
+      "name": "Overpower",
+      "id": null
+    },
+    "76": {
+      "type": "macro",
+      "name": "ToWhirl",
+      "id": null
+    },
+    "77": {
+      "type": "macro",
+      "name": "Strike",
+      "id": null
+    },
+    "78": {
+      "type": "spell",
+      "name": "Rend",
+      "id": null
+    },
+    "79": {
+      "type": "macro",
+      "name": "Execute",
+      "id": null
+    },
+    "80": {
+      "type": "macro",
+      "name": "Sunder",
+      "id": null
+    },
+    "81": {
+      "type": "spell",
+      "name": "Sweeping Strikes",
+      "id": null
+    },
+    "82": {
+      "type": "spell",
+      "name": "Berserking",
+      "id": null
+    },
+    "83": {
+      "type": "spell",
+      "name": "Death Wish",
+      "id": null
+    },
+    "84": {
+      "type": "spell",
+      "name": "Retaliation",
+      "id": null
+    },
+    "145": {
+      "type": "macro",
+      "name": "HeroicStrike",
+      "id": null
+    },
+    "146": {
+      "type": "macro",
+      "name": "Cleave",
+      "id": null
+    },
+    "147": {
+      "type": "spell",
+      "name": "Battle Shout",
+      "id": null
+    },
+    "148": {
+      "type": "spell",
+      "name": "Demoralizing Shout",
+      "id": null
+    },
+    "149": {
+      "type": "macro",
+      "name": "Kick",
+      "id": null
+    },
+    "150": {
+      "type": "macro",
+      "name": "FearBreak",
+      "id": null
+    },
+    "151": {
+      "type": "spell",
+      "name": "Bloodrage",
+      "id": null
+    },
+    "49": {
+      "type": "spell",
+      "name": "Battle Stance",
+      "id": null
+    },
+    "50": {
+      "type": "macro",
+      "name": "DefShield",
+      "id": null
+    },
+    "51": {
+      "type": "macro",
+      "name": "ZerkDual",
+      "id": null
+    },
+    "52": {
+      "type": "macro",
+      "name": "Trinket2",
+      "id": null
+    },
+    "53": {
+      "type": "macro",
+      "name": "Trinket1",
+      "id": null
+    }
+  },
+  "macros": {
+    "OPweave": {
+      "body": "#showtooltip Overpower\n/startattack\n/cast [stance:1] Overpower; Battle Stance"
+    },
+    "ToWhirl": {
+      "body": "#showtooltip Whirlwind\n/startattack\n/cast [stance:3] Whirlwind; Berserker Stance"
+    },
+    "Whirlwind": {
+      "body": "#showtooltip Whirlwind\n/startattack\n/cast Whirlwind"
+    },
+    "Strike": {
+      "body": "#showtooltip\n/startattack\n/cast Mortal Strike",
+      "trainerBody": "#showtooltip\n/startattack\n/cast Bloodthirst",
+      "trainerReason": "Fury layout"
+    },
+    "ToRend": {
+      "body": "#showtooltip Rend\n/startattack\n/cast [stance:1/2] Rend; Battle Stance"
+    },
+    "Execute": {
+      "body": "#showtooltip Execute\n/startattack\n/cast Execute"
+    },
+    "Sunder": {
+      "body": "#showtooltip Sunder Armor\n/startattack\n/cast Sunder Armor"
+    },
+    "GapBD": {
+      "body": "#showtooltip\n/startattack\n/cast [nocombat] Charge; Berserker Stance"
+    },
+    "GapZ": {
+      "body": "#showtooltip\n/startattack\n/cast Intercept"
+    },
+    "HeroicStrike": {
+      "body": "#showtooltip Heroic Strike\n/startattack\n/cast Heroic Strike"
+    },
+    "Kick": {
+      "body": "#showtooltip [stance:3] Pummel; [equipped:Shields] Shield Bash; Pummel\n/startattack\n/cast [stance:3] Pummel; [equipped:Shields] Shield Bash; Berserker Stance"
+    },
+    "FearBreak": {
+      "body": "#showtooltip Berserker Rage\n/cast [stance:3] Berserker Rage; Berserker Stance"
+    },
+    "ZerkDual": {
+      "body": "#showtooltip Berserker Stance\n/cast Berserker Stance\n/equipslot [noequipped:Two-Hand] 17 Frostbite"
+    },
+    "Trinket1": {
+      "body": "#showtooltip\n/use 13"
+    },
+    "Trinket2": {
+      "body": "#showtooltip\n/use 14"
+    }
+  },
+  "bars": [
+    {
+      "id": "main",
+      "firstSlot": null,
+      "buttons": 12,
+      "commandPrefix": "ACTIONBUTTON",
+      "visible": true,
+      "position": null
+    },
+    {
+      "id": "bottomLeft",
+      "firstSlot": 61,
+      "buttons": 12,
+      "commandPrefix": "MULTIACTIONBAR1BUTTON",
+      "visible": true,
+      "position": null
+    },
+    {
+      "id": "bottomRight",
+      "firstSlot": 49,
+      "buttons": 12,
+      "commandPrefix": "MULTIACTIONBAR2BUTTON",
+      "visible": true,
+      "position": null
+    },
+    {
+      "id": "right",
+      "firstSlot": 25,
+      "buttons": 12,
+      "commandPrefix": "MULTIACTIONBAR3BUTTON",
+      "visible": true,
+      "position": null
+    },
+    {
+      "id": "left",
+      "firstSlot": 37,
+      "buttons": 12,
+      "commandPrefix": "MULTIACTIONBAR4BUTTON",
+      "visible": true,
+      "position": null
+    },
+    {
+      "id": "bar5",
+      "firstSlot": 145,
+      "buttons": 12,
+      "commandPrefix": "MULTIACTIONBAR5BUTTON",
+      "visible": true,
+      "position": null
+    }
+  ],
+  "hud": {
+    "foreverWarriorHud": null,
+    "swingsmith": null
+  },
+  "client": {
+    "windowResolution": "2886x1624",
+    "uiScale": null,
+    "cvars": {
+      "countdownForCooldowns": "1",
+      "enableFloatingCombatText": "1"
+    }
+  },
+  "assumptions": [
+    {
+      "id": "talents",
+      "text": "Saved build is Arms.",
+      "usedInstead": "Standard dual-wield Fury",
+      "howToConfirm": "Capture Fury talents."
+    },
+    {
+      "id": "strike",
+      "text": "Strike originally casts Mortal Strike.",
+      "usedInstead": "Bloodthirst on key 5",
+      "howToConfirm": "Check the Fury layout."
+    },
+    {
+      "id": "bars",
+      "text": "Only changed binds were saved.",
+      "usedInstead": "Default number row pages by stance",
+      "howToConfirm": "Check action bar settings."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "gear",
+      "text": "No gear in the sample.",
+      "usedInstead": "Engine defaults",
+      "howToConfirm": "Import the character snapshot."
+    },
+    {
+      "id": "slots",
+      "text": "Defensive page, Reckless Swings slot and some macros are unknown.",
+      "usedInstead": "Missing actions left unassigned",
+      "howToConfirm": "Capture all pages in Fury."
+    },
+    {
+      "id": "placement",
+      "text": "Frame positions are unknown.",
+      "usedInstead": "Standard layout",
+      "howToConfirm": "Compare a combat screenshot."
+    }
+  ]
+}

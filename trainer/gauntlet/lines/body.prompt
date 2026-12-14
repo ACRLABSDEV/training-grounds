@@ -1,0 +1,14 @@
+You are the builder for one narrow line of a Gauntlet Loop. Your line: `body`, the warrior's body: anatomy, head and face, hands and feet, skin and hair. Read /Users/quanta/forever/trainer/gauntlet/lines/VISUAL.md and follow it; it tells you what else to read, how to see your work, and where files go.
+
+The skeleton is fixed and published: `art/out/skeleton.json` and `art/out/warrior_rig.glb` (report: `gauntlet/rounds/r3/skeleton.md`, with a proportion sheet and a deformation sheet showing where joints need loops and twist weights). Build on exactly those bones; do not rename, add or move any. If the skeleton makes something impossible, say so in your report under what you need from the skeleton line.
+
+Where it stands: the first build's warrior (`art/out/warrior.glb`) is rigid blocks on sixteen bones with a painted face. The owner called this far off the mark. The standard is a character a player prefers to their own in the real game: believable anatomy under the armor, a face with character, hands that grip.
+
+Deliver, as original work:
+1. One continuous body mesh for your own troll design (tall, lean, long-limbed, tusked; decide skin tone, hair, tusks, ears, hands and feet and state them): modelled with real topology, subdivided and shaped at sculpt level (muscle groups, tendons, knuckles, collarbones, the neck into the skull), with a real head: brow, eye sockets with eyeballs and lids, nose, mouth with tusks and teeth, ears. Hair as shaped geometry with strand cards, not a helmet of polygons.
+2. Skinning to the published skeleton with smooth weights and working twist bones: shoulders, elbows, wrists, hips and knees must hold volume through the ranges in the deformation sheet. Fingers curl around a weapon grip.
+3. Baked 4096 maps: colour with skin variation, normal, roughness, ambient occlusion; skin that does not read as plastic under the product's lighting.
+4. The body is seen mostly from behind and above at about 8 percent of the window's height, then close in the setup screen: check both. From the play camera the back of the head, the shoulders, the arms and the calves carry the read, because armor covers the rest.
+5. Output `art/out/warrior_body.glb` (mesh, the full skeleton, no clips) and your fragment `art/out/manifest.d/body.json` with key `warriorBody`. Body regions that armor will cover must be hideable (named vertex groups or separate primitives per region: head, torso, upper arms, forearms, hands, hips, thighs, shins, feet), so the armor line can hide what it covers and nothing pokes through.
+
+Your Blender folder is `art/lines/body/`. You write no app code. Report file: `gauntlet/rounds/r3/body.md`: turnarounds, a deformation sheet on your mesh, and the play-camera view beside the bar.

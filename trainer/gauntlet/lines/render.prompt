@@ -1,0 +1,14 @@
+You are the builder for one narrow line of a Gauntlet Loop. Your line: `render`, lighting, shadows, image quality and frame time. Read /Users/quanta/forever/trainer/gauntlet/lines/VISUAL.md and follow it; it tells you what else to read, how to see your work, and where files go. The scene was split into modules by the stage line: read /Users/quanta/forever/trainer/contracts/scene.ts and /Users/quanta/forever/trainer/gauntlet/rounds/r3/stage.md first. Your module is yours alone; do not edit another line's module, and use the capture hooks (`view`, `hud`, `freeze`, `pose`, `fire`, `stats`) through the capture service to look at your work.
+
+Your module: `app/src/scene/render.ts` (renderer settings, lights, shadows, environment light, post-processing), plus `app/src/scene/daylight.ts`.
+
+The bar is the image the owner sees in the real game (`gauntlet/bar/screens/live_*.jpg`, 3456x2234). Yours must be the better image at the same framing: the owner's window is 1728x1117 points on a high-density display, so the product must be sharp at 3456x2234 pixels.
+
+Deliver:
+1. Light with intent: one sun that agrees with the sky, soft sky fill, bounce from the ground, and contact shadows that ground the warrior's feet and the target's base. Shadows of the two fighters stay crisp and stable while they animate, with no shimmer or peter-panning.
+2. Image quality: correct colour management and a filmic tone map, ambient occlusion, anti-aliasing that holds thin shapes (weapon edges, straps, grass) at play distance, restrained bloom on true highlights only, depth and atmosphere in the distance, and a gentle grade. The fight area and the target must be the brightest, clearest part of the frame; the HUD must stay readable over every part of the image.
+3. Materials as their authors meant them: metals reflect the yard, skin does not read as plastic, cloth and leather stay matte. Read the body, armor, target and environment reports in `gauntlet/rounds/r3/` for what their materials need, and tell them in yours what you need from them.
+4. Frame time, measured with `window.__trainer.stats()` through the capture service at 3456x2234 (device scale 2 on a 1728x1117 viewport) during an autopilot fight: a steady 120 frames a second on the Apple M5 Max, never above 8.3 ms. If something costs too much, find the cheaper way to the same look, and publish budgets for the asset lines only if you must.
+5. Proof: the same named views (`play`, `warrior_close`, `target_close`, `yard_wide`, `ground`) before and after your work, and the play view beside the bar's captures, with the three worst remaining differences named.
+
+Report file: `gauntlet/rounds/r3/render.md`.

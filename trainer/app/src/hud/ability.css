@@ -1,0 +1,186 @@
+.hud :is(.action, .cue) .sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.hud .bar .action[data-state="cooling"] .picture,
+.hud .cluster .cue[data-state="cooling"] .picture {
+  filter: none;
+}
+.hud :is(.action, .cue)[data-state="stance"] .picture {
+  filter: saturate(0.72) brightness(0.38);
+}
+.hud :is(.action, .cue)[data-state="stance"]::after {
+  content: "";
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  width: 27%;
+  height: 23%;
+  background: #ffc176;
+  clip-path: polygon(
+    0 30%,
+    50% 0,
+    100% 30%,
+    100% 55%,
+    50% 25%,
+    0 55%,
+    0 75%,
+    50% 45%,
+    100% 75%,
+    100% 100%,
+    50% 70%,
+    0 100%
+  );
+}
+.hud :is(.action, .cue):is([data-state="unavailable"], [data-state="in_combat"]) .picture,
+.hud .cluster .cue:is([data-state="not modeled"], [data-state="unavailable"]) .picture {
+  filter: grayscale(1) brightness(0.38);
+}
+.hud :is(.action, .cue)[data-highlight] {
+  border-color: #fff9ae;
+  box-shadow:
+    0 0 0 1px #ffcf26,
+    0 0 0.75vh #f90;
+}
+.hud :is(.action, .cue)[data-highlight="advised"] {
+  border-color: #edfffc;
+  box-shadow:
+    0 0 0 2px #70ffde,
+    0 0 1vh #00dcad;
+}
+.hud .action[data-state="queued"],
+.hud .cue[data-state="queued"] {
+  border-color: #fff9c8;
+  box-shadow:
+    0 0 0 2px #ffd849,
+    0 0 0.9vh #ff9500;
+}
+.hud .cue .held {
+  position: absolute;
+  inset: auto 0 0;
+  background: #482807f5;
+  color: #ffed76;
+  font:
+    800 0.55em/1.25 "Geist Variable",
+    Arial,
+    sans-serif;
+  text-align: center;
+}
+.hud .windows {
+  display: flex;
+  gap: 0.4vw;
+  container-type: size;
+  white-space: nowrap;
+}
+.hud .window {
+  --accent: #ffcd62;
+  --shade: #83370b;
+  display: grid;
+  grid-template-columns: 94cqh 1fr auto;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  padding-right: 20cqh;
+  border: 1px solid var(--accent);
+  border-radius: 9cqh;
+  background: linear-gradient(100deg, var(--shade), #1c1114 75%);
+  box-shadow:
+    0 0 0 1px #160805,
+    inset 0 0 18cqh var(--shade),
+    0 0 22cqh var(--shade);
+  font:
+    800 min(1vw, 55cqh)/1 Arial,
+    sans-serif;
+  text-align: center;
+  color: #fffdef;
+}
+.hud .window[data-name="Execute"] {
+  --accent: #ff9c85;
+  --shade: #971b22;
+}
+.hud .window strong {
+  font: inherit;
+  text-transform: uppercase;
+}
+.hud .window .picture {
+  width: 90cqh;
+  height: 90cqh;
+  border-radius: 9cqh;
+}
+.hud .window b {
+  color: var(--accent);
+  font-size: 1.16em;
+  font-variant-numeric: tabular-nums;
+}
+.hud .cluster .heroic[data-state="unavailable"] {
+  border: max(1px, 0.12vh) solid #170f0caa;
+  box-shadow: inset 0 0 0.24vh #160d0a99;
+}
+.hud .heroic[data-pulse] {
+  animation: heroic-glow 1.75s ease-in-out infinite;
+}
+@keyframes heroic-glow {
+  from {
+    filter: brightness(0.84);
+    opacity: 0.78;
+  }
+  50% {
+    filter: brightness(1.45);
+    opacity: 1;
+  }
+  to {
+    filter: brightness(0.84);
+    opacity: 0.78;
+  }
+}
+.hud .bar .action[data-state="rage"] .picture,
+.hud .cluster .cue[data-state="rage"] .picture {
+  filter: grayscale(1) brightness(0.48) sepia(1) hue-rotate(185deg) saturate(4);
+}
+.hud :is(.action, .cue)[data-state="rage"]::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  top: 6%;
+  width: 17%;
+  height: 22%;
+  border-radius: 85% 0 70% 50%;
+  background: #77c9ff;
+  box-shadow: 0 0 2px #092442;
+  transform: rotate(-45deg);
+}
+.hud :is(.action, .cue)[data-state="out_of_range"] .picture {
+  filter: saturate(0.66) brightness(0.5);
+}
+.hud .action[data-range="out"] small {
+  color: #ff6458;
+  font-weight: 800;
+}
+.hud :is(.action, .cue)[data-range="out"]::after {
+  content: "";
+  position: absolute;
+  left: 7%;
+  top: 6%;
+  width: 28%;
+  height: 19%;
+  background: #ff6554;
+  clip-path: polygon(
+    0 50%,
+    39% 0,
+    39% 36%,
+    61% 36%,
+    61% 0,
+    100% 50%,
+    61% 100%,
+    61% 64%,
+    39% 64%,
+    39% 100%
+  );
+}
+.hud .session-time span {
+  color: #ffebc7;
+  font-size: 0.94em;
+}

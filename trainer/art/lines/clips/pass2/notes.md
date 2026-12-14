@@ -1,0 +1,1 @@
+The lower sweep and lighting now show the transfer. The high main-hand arc lands above the pad. Hand separation closes up near the spin contact and the axe falls short. The low cut passes ahead of the narrow base. Actual geometry test at the stage spacing missed the axe in Whirlwind and the mace in Hamstring. The stance recovery is slow relative to fight 1 f401.
