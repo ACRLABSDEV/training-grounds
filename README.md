@@ -1,5 +1,9 @@
 # Training Grounds
 
+https://github.com/user-attachments/assets/3b682ac9-9907-4a4b-8d94-b7d6b5de2a17
+
+*A 30-second tour. It starts muted, so turn the sound on. The "You" fight is a scripted example with deliberate mistakes, to show what the review catches.*
+
 A practice yard for Fury warriors in World of Warcraft: Forever. You fight a level 63 training dummy with real key binds and macros, on the same combat rules as the damage simulator in this repository. When the fight ends, you see your damage next to what a scripted rotation averages with the same gear, and which moments cost you the most.
 
 It runs on your own computer as a desktop window. It never connects to the game, reads a live session or sends key presses to it.
