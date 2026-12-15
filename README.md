@@ -6,7 +6,7 @@ It runs on your own computer as a desktop window. It never connects to the game,
 
 ## Play
 
-You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation). It was built and tested on a Mac with Node.js 26 and pnpm 12; Windows and Linux are untested. The download is about 180 MB, because the 3D art and the built combat engine are included.
+You need [Git](https://git-scm.com), [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation). It was built and tested on a Mac with Node.js 26 and pnpm 12; Windows and Linux are untested. The download is about 150 MB, because the 3D art and the built combat engine are included.
 
 ```sh
 git clone https://github.com/ACRLABSDEV/training-grounds.git
@@ -15,6 +15,8 @@ pnpm install
 pnpm build
 pnpm run app
 ```
+
+If `pnpm install` says some packages are awaiting approval, you can ignore it. The first `pnpm run app` may pause while it downloads Electron, the program that provides the window.
 
 On a Mac you can instead double-click `trainer/Play Fury.command`, which runs the same steps and opens the window.
 
