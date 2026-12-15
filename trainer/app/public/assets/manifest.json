@@ -424,7 +424,7 @@
       }
     },
     "warriorArmor": {
-      "bodySha256": "ec858a9836b25608784f3fc520815d254617a463d4b32d828da2bdceda2d82b6",
+      "bodySha256": "8bd9cae016908a30cbb7a4a7f9b25036165d15bbe3f8d5b19fa06c147ca15460",
       "bones": [
         "root",
         "hips",
@@ -501,15 +501,15 @@
         "toe_02_r",
         "toe_03_r"
       ],
-      "bytes": 23014024,
+      "bytes": 22739268,
       "fit": "warrior_body.glb",
       "objects": {
         "armor_back": 9532,
         "armor_chest": 10624,
         "armor_feet": 12449,
-        "armor_finger1": 716,
-        "armor_finger2": 716,
-        "armor_hands": 8019,
+        "armor_finger1": 184,
+        "armor_finger2": 184,
+        "armor_hands": 8696,
         "armor_head": 4710,
         "armor_legs": 9349,
         "armor_neck": 810,
@@ -529,7 +529,7 @@
         ]
       },
       "path": "warrior_armor.glb",
-      "sha256": "eb4efa6d734089ba689f36d320c20a4851e6af72cd4ec39f3e8a1617588a44f6",
+      "sha256": "7092a1ddea902b62d6a2e823d3893a9bbb1ee8e5cc1446068801449cc38ca367",
       "slots": {
         "back": {
           "hides": [],
@@ -716,7 +716,7 @@
           2048
         ]
       },
-      "triangles": 81313
+      "triangles": 80926
     },
     "warriorBody": {
       "bones": [
@@ -807,7 +807,7 @@
           -0.24664224684238434
         ]
       },
-      "bytes": 20590924,
+      "bytes": 25440600,
       "clipsSeconds": {},
       "objects": {
         "Reef_Claws": 1560,
@@ -818,14 +818,14 @@
         "Reef_Nails": 1408,
         "Reef_Strands": 3488,
         "Reef_feet": 13498,
-        "Reef_forearms": 6781,
+        "Reef_forearms": 6080,
         "Reef_hands": 21113,
         "Reef_head": 20050,
         "Reef_hips": 2344,
         "Reef_shins": 8259,
         "Reef_thighs": 7421,
         "Reef_torso": 6974,
-        "Reef_upperArms": 9560
+        "Reef_upperArms": 5920
       },
       "path": "warrior_body.glb",
       "regions": {
@@ -864,8 +864,20 @@
           "Reef_upperArms"
         ]
       },
-      "sha256": "ec858a9836b25608784f3fc520815d254617a463d4b32d828da2bdceda2d82b6",
+      "sha256": "8bd9cae016908a30cbb7a4a7f9b25036165d15bbe3f8d5b19fa06c147ca15460",
       "textures": {
+        "arm_color": [
+          1536,
+          768
+        ],
+        "arm_normal": [
+          1536,
+          768
+        ],
+        "arm_orm": [
+          1536,
+          768
+        ],
         "copper_filaments": [
           256,
           1024
@@ -883,7 +895,7 @@
           2048
         ]
       },
-      "triangles": 123300
+      "triangles": 118959
     },
     "warriorClips": {
       "bones": [
