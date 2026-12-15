@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Fury warrior damage simulator and pre-raid gear optimizer for World of Warcraft: Forever. `README.md` covers the commands, the layout and the engine. This file covers two things the code does not tell you: how to read the player's real character, and how Forever's Fury warrior differs from Classic.
+Fury warrior practice trainer for World of Warcraft: Forever, with the damage simulator and pre-raid gear optimizer it runs on. `README.md` covers the trainer and the layout, and `docs/simulator.md` covers the simulator's commands and engine. This file covers two things the code does not tell you: how to read the player's real character, and how Forever's Fury warrior differs from Classic.
 
 ## The character's real state: WoWState
 

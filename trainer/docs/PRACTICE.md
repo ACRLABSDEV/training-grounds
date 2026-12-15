@@ -15,7 +15,7 @@ cd trainer
 ./integrate.sh play
 ```
 
-The release launcher verifies the installed files and opens the local Electron window. A source checkout alone needs [local build inputs](#build-from-source). Keep the profile, release copies and exported session data local.
+The release launcher verifies the installed files and opens the local Electron window. In a fresh clone, `Play Fury.command` installs the app's packages, builds it from the art and engine in the repository, and opens it. Keep the profile, release copies and exported session data local.
 
 ## Check the setup
 
