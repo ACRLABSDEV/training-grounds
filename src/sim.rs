@@ -62,7 +62,7 @@ pub const SRC_NAMES: [&str; N_SRC] = [
     "Explosives",
 ];
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Outcome {
     Tick,
@@ -270,6 +270,18 @@ trait Recorder {
         false
     }
     fn auto_attacking(&self) -> bool {
+        true
+    }
+    fn in_front(&self, configured: bool) -> bool {
+        configured
+    }
+    fn drill(&self) -> Option<&live::drills::Drill> {
+        None
+    }
+    fn in_reach(&self, _: Command) -> bool {
+        true
+    }
+    fn extra_attack_in_range(&self) -> bool {
         true
     }
 }
@@ -709,7 +721,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         let crit_common = c.crit_pct();
         let aura_common = c.aura_crit_pct();
         let dual = p.dual_wield();
-        let in_front = p.opts.in_front;
+        let in_front = self.recorder.in_front(p.opts.in_front);
         let table = |skill_bonus: f64, hand_hit: f64, hand_crit: f64| -> HandTable {
             hand_table(&TableInput {
                 level_diff,
@@ -947,6 +959,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         self.tally.rage_gained += amount;
         self.tally.rage_wasted += self.rage + amount - new;
         self.rage = new;
+        if let Some(r) = self.recorder.trace() {
+            r.history.rage(new);
+        }
         self.react(true);
     }
 
@@ -1020,7 +1035,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
     #[inline]
     fn damage_event(&mut self, src: Src, amount: f64, outcome: Outcome) {
         if let Some(r) = self.recorder.trace() {
-            r.damage(self.t, src, amount, outcome);
+            r.damage(self.t, src, amount, outcome, self.rage);
         }
     }
 
@@ -1125,6 +1140,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             }
         }
         self.flush_extra();
+        if let Some(r) = self.recorder.trace() {
+            r.history.finish(self.rage);
+        }
         self.react(true);
     }
 
@@ -1139,6 +1157,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
                 self.next_swing(Command::Cleave, cost, source);
                 return;
             }
+            if let Some(r) = self.recorder.trace() {
+                r.history.failed_swing(self.t, self.rage);
+            }
         }
         if self.hs_queued {
             self.hs_queued = false;
@@ -1146,6 +1167,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             if self.rage >= cost {
                 self.next_swing(Command::HeroicStrike, cost, source);
                 return;
+            }
+            if let Some(r) = self.recorder.trace() {
+                r.history.failed_swing(self.t, self.rage);
             }
         }
         let src = if extra {
@@ -1187,6 +1211,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         spends_flurry: bool,
         source: usize,
     ) {
+        if let Some(r) = self.recorder.trace() {
+            r.history.attack_outcome(outcome);
+        }
         let p = self.p.clone();
         let landed = outcome.landed();
         let crit = outcome == Outcome::Crit;
@@ -1240,9 +1267,16 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             && self.rng.chance(WINDFURY_CHANCE)
         {
             self.windfury_ready = self.t + WINDFURY_ICD;
-            self.pending_extra.push((1, WINDFURY_AP, usize::MAX - 1));
+            self.enqueue_windfury();
         }
         self.roll_procs(hand, kind, outcome, source);
+    }
+
+    fn enqueue_windfury(&mut self) {
+        if let Some(r) = self.recorder.trace() {
+            r.history.windfury(self.t, self.rage);
+        }
+        self.pending_extra.push((1, WINDFURY_AP, usize::MAX - 1));
     }
 
     fn roll_procs(&mut self, hand: Hand, kind: u8, outcome: Outcome, source: usize) {
@@ -1276,7 +1310,14 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
                 self.proc_ready[i] = self.t + pr.icd;
             }
             self.tally.proc_count[i] += 1.0;
+            if let Some(r) = self.recorder.trace() {
+                r.history.gear_proc(self.t, i, &pr.name, hand, self.rage);
+            }
             self.perform(i, &pr.action, i);
+            if let Some(r) = self.recorder.trace() {
+                r.action_proc(self.t, i, self.spell_crit);
+                r.history.finish_proc();
+            }
         }
     }
 
@@ -1285,6 +1326,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             Action::Buff(idx) => self.activate(*idx),
             Action::Damage(d) => self.item_damage(slot, d),
             Action::ExtraAttack { count, bonus_ap } => {
+                if let Some(r) = self.recorder.trace() {
+                    r.history.defer();
+                }
                 self.pending_extra.push((*count, *bonus_ap, source))
             }
             Action::Rage(amount) => self.add_rage(*amount),
@@ -1300,7 +1344,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             Action::Explosive {
                 min, max, self_max, ..
             } => {
-                if !self.rng.chance(self.spell_miss) {
+                if !self.recorder.trace().is_some_and(|r| r.ground_miss)
+                    && !self.rng.chance(self.spell_miss)
+                {
                     let mut dmg = self.rng.range(*min, *max);
                     let crit = self.rng.chance(self.spell_crit);
                     if crit {
@@ -1316,6 +1362,17 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
                     );
                 } else {
                     self.damage_event(Src::Explosive, 0.0, Outcome::Miss);
+                }
+                if *self_max > 0.0
+                    && let Some(r) = self.recorder.trace()
+                {
+                    r.sapper_damage(
+                        self.t,
+                        self.stance,
+                        self.spell_crit,
+                        self.auras[self.p.builtin.death_wish].stacks > 0,
+                        self.auras[self.p.builtin.recklessness].stacks > 0,
+                    );
                 }
                 if *self_max > 0.0 && self.p.talents.enrage > 0 && self.rng.chance(0.25) {
                     self.activate(self.p.builtin.enrage);
@@ -1376,6 +1433,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         self.tally.proc_damage[slot] += dmg;
         if d.dot_ticks > 0 {
             if let Some(r) = self.recorder.trace() {
+                r.history.dot(slot);
                 let (name, _) = Self::item_effect(&self.p, slot);
                 r.effect(
                     self.t,
@@ -1416,6 +1474,9 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             self.dmg += dmg;
             self.tally.damage[Src::ItemProc as usize] += dmg;
             self.tally.proc_damage[slot] += dmg;
+            if let Some(r) = self.recorder.trace() {
+                r.history.tick(slot, self.t, dmg, name);
+            }
             self.damage_event(Src::ItemProc, dmg, Outcome::Tick);
             self.item_dot_ticks[slot] -= 1;
             if let Some(r) = self.recorder.trace()
@@ -1434,20 +1495,39 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
     }
 
     fn flush_extra(&mut self) {
+        if self.pending_extra.is_empty() {
+            return;
+        }
+        let previous = self.recorder.trace().map(|r| r.history.detach());
         let mut guard = 0;
         while let Some((count, bonus_ap, source)) = self.pending_extra.pop() {
             guard += 1;
             if guard > 16 {
                 self.pending_extra.clear();
+                if let Some(r) = self.recorder.trace() {
+                    r.history.clear_extras();
+                }
                 break;
             }
+            let parent = self.recorder.trace().and_then(|r| r.history.take_extra());
             for _ in 0..count {
+                if let Some(r) = self.recorder.trace() {
+                    r.history.extra(parent);
+                }
                 if source == usize::MAX - 1 {
                     self.windfury_hit(bonus_ap);
-                } else {
+                } else if self.recorder.extra_attack_in_range() {
                     self.main_hand_attack(true, source);
                 }
+                if let Some(r) = self.recorder.trace() {
+                    r.history.finish(self.rage);
+                }
             }
+        }
+        if let Some(previous) = previous
+            && let Some(r) = self.recorder.trace()
+        {
+            r.history.restore(previous);
         }
     }
 
@@ -1567,6 +1647,15 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
                 if outcome == Outcome::Crit {
                     r.cleave[2] += 1.0;
                 }
+                r.history.damage(
+                    self.t,
+                    "cleave",
+                    "Cleave",
+                    Some("main"),
+                    dmg,
+                    outcome,
+                    self.rage,
+                );
                 r.events.push(CombatEvent::Damage {
                     t: self.t,
                     source: "cleave",
@@ -1575,6 +1664,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
                     outcome,
                     hand: Some("main"),
                 });
+                r.action_hit(self.t, Src::HeroicStrike, dmg, outcome);
             }
         } else if outcome.landed() {
             self.record(Src::HeroicStrike, dmg, outcome);
@@ -1721,8 +1811,12 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             return;
         }
         self.in_rot = true;
+        let previous = self.recorder.trace().map(|r| r.history.detach());
         let mut guard = 0;
         while self.t >= self.cast_until && self.next_action() {
+            if let Some(r) = self.recorder.trace() {
+                r.history.finish(self.rage);
+            }
             guard += 1;
             if guard > 64 {
                 break;
@@ -1730,6 +1824,11 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
         self.in_rot = false;
         self.flush_extra();
+        if let Some(previous) = previous
+            && let Some(r) = self.recorder.trace()
+        {
+            r.history.restore(previous);
+        }
         if self.rot_at <= self.t {
             self.rot_at = (self.t + self.p.opts.reaction)
                 .max(self.gcd)
@@ -1745,6 +1844,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
     #[inline]
     fn cast_event(&mut self, command: Command) {
         if let Some(r) = self.recorder.trace() {
+            r.history.cast(self.t, command, self.rage);
             r.cast(self.t, command);
         }
     }
@@ -1755,10 +1855,22 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         let tal = &p.talents;
         let free = self.gcd_free();
         let berserker = self.stance == Stance::Berserker;
+        let drill = self.recorder.drill();
+        if drill.is_some_and(|d| d.pauses(t)) {
+            return false;
+        }
+        if self.stance != Stance::Battle
+            && self.stance_ready <= t
+            && drill.is_some_and(|d| d.holds_battle(t))
+        {
+            self.swap_stance(Stance::Battle);
+            return true;
+        }
+        let skip = |c| !self.recorder.in_reach(c) || drill.is_some_and(|d| d.skips(c, t));
 
         for i in 0..p.on_use.len() {
             let u = &p.on_use[i];
-            if self.use_ready[i] > t {
+            if self.use_ready[i] > t || skip(Command::Use(i)) {
                 continue;
             }
             if u.lock_group != LOCK_NONE && self.group_lock[u.lock_group] > t {
@@ -1780,6 +1892,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
 
         if p.opts.sunder_help
+            && !skip(Command::Sunder)
             && free
             && self.rage >= Command::Sunder.cost(&p)
             && self.visible_sunder_stacks() < 5
@@ -1789,6 +1902,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
 
         if tal.death_wish > 0
+            && !skip(Command::DeathWish)
             && free
             && self.death_wish_ready <= t
             && self.rage >= Command::DeathWish.cost(&p)
@@ -1799,6 +1913,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
 
         if p.opts.use_recklessness
+            && !skip(Command::Recklessness)
             && free
             && berserker
             && self.recklessness_ready <= t
@@ -1808,7 +1923,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             return true;
         }
 
-        if self.overpower_can_cast() && free {
+        if self.overpower_can_cast() && free && !skip(Command::Overpower) {
             if self.stance == Stance::Battle {
                 self.cast_overpower();
                 return true;
@@ -1823,7 +1938,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             }
         }
 
-        if self.in_execute() && free {
+        if self.in_execute() && free && !skip(Command::Execute) {
             let cost = Command::Execute.cost(&p);
             if self.rage >= cost {
                 self.cast_execute(cost);
@@ -1831,13 +1946,22 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             }
         }
 
-        if berserker && free && self.ww_ready <= t && self.rage >= Command::Whirlwind.cost(&self.p)
+        if berserker
+            && free
+            && self.ww_ready <= t
+            && self.rage >= Command::Whirlwind.cost(&self.p)
+            && !skip(Command::Whirlwind)
+            && !(drill.is_some_and(|d| d.bt_first(t))
+                && tal.bloodthirst > 0
+                && self.bt_ready <= t
+                && self.rage >= Command::Bloodthirst.cost(&p))
         {
             self.cast_whirlwind();
             return true;
         }
 
         if tal.bloodthirst > 0
+            && !skip(Command::Bloodthirst)
             && free
             && self.bt_ready <= t
             && self.rage >= Command::Bloodthirst.cost(&self.p)
@@ -1847,6 +1971,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
 
         if !self.hs_queued
+            && !skip(Command::HeroicStrike)
             && self.hs_pending == INF
             && self.hs_icd <= t
             && self.rage >= self.heroic_strike_cost()
@@ -1859,7 +1984,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             }
         }
 
-        if self.rend_can_cast() && free {
+        if self.rend_can_cast() && free && !skip(Command::Rend) {
             if self.stance == Stance::Battle {
                 self.cast_rend();
                 return true;
@@ -1873,6 +1998,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
 
         if self.stance == Stance::Battle
             && self.stance_ready <= t
+            && !skip(Command::Stance(Stance::Berserker))
             && !(self.overpower_can_cast() || self.rend_can_cast())
         {
             self.swap_stance(Stance::Berserker);
@@ -1880,6 +2006,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
 
         if p.opts.use_hamstring
+            && !skip(Command::Hamstring)
             && p.has_windfury
             && free
             && (self.delay_check() || !p.opts.hamstring_needs_delay_check)
@@ -1890,12 +2017,16 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             return true;
         }
 
-        if tal.reckless_swings > 0 && free && self.reckless_swings_ready <= t {
+        if tal.reckless_swings > 0
+            && free
+            && self.reckless_swings_ready <= t
+            && !skip(Command::RecklessSwings)
+        {
             self.cast_reckless_swings();
             return true;
         }
 
-        if self.bloodrage_ready <= t {
+        if self.bloodrage_ready <= t && !skip(Command::Bloodrage) {
             let remaining = self.remaining();
             let execute_cost = Command::Execute.cost(&p);
             let execute_push = self.in_execute()
@@ -1910,6 +2041,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
 
         if tal.improved_berserker_rage > 0
+            && !skip(Command::BerserkerRage)
             && free
             && berserker
             && self.berserker_rage_ready <= t
@@ -1920,6 +2052,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
         }
 
         if p.opts.own_battle_shout
+            && !skip(Command::BattleShout)
             && free
             && self.delay_check()
             && self.battle_shout_exp - t <= 10.0
@@ -1968,6 +2101,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             self.hs_pending = INF;
             if let Some(r) = self.recorder.trace() {
                 r.cleave_queued = false;
+                r.active_cast = Some((Command::Use(i), u.cast_time));
             }
             if self.rot_at < self.cast_until {
                 self.rot_at = self.cast_until;
@@ -2147,7 +2281,7 @@ impl<P: Deref<Target = Player> + Clone, R: Recorder> Engine<P, R> {
             let (probe, _) = self.yellow_outcome(Hand::Main, 0.0, 1.0, true);
             if probe.landed() && self.windfury_ready <= self.t && self.rng.chance(WINDFURY_CHANCE) {
                 self.windfury_ready = self.t + WINDFURY_ICD;
-                self.pending_extra.push((1, WINDFURY_AP, usize::MAX - 1));
+                self.enqueue_windfury();
             }
         }
         let extra = self.rage.min(MAX_RAGE - cost);
@@ -2252,6 +2386,7 @@ impl Command {
     #[inline]
     fn cost(self, p: &Player) -> f64 {
         match self {
+            Self::Reactive(a) => a.cost(p),
             Self::Intercept => 10.0,
             Self::Cleave => 20.0,
             Self::Bloodthirst => 30.0,
@@ -2268,6 +2403,7 @@ impl Command {
     #[inline]
     fn cooldown(self, p: &Player) -> f64 {
         match self {
+            Self::Reactive(a) => a.cooldown(p),
             Self::Charge => 15.0,
             Self::Intercept => 30.0 - 5.0 * p.talents.improved_intercept as f64,
             Self::Bloodthirst => 6.0,
@@ -2286,6 +2422,7 @@ impl Command {
 
     fn on_gcd(self, p: &Player) -> bool {
         match self {
+            Self::Reactive(a) => a.on_gcd(),
             Self::Charge | Self::Intercept | Self::Walk => false,
             Self::StartAttack | Self::StopAttack | Self::StopCasting => false,
             Self::Stance(_) | Self::Bloodrage | Self::HeroicStrike | Self::Cleave => false,
@@ -2296,6 +2433,7 @@ impl Command {
 
     fn required_stance(self) -> Option<Stance> {
         match self {
+            Self::Reactive(a) => a.required_stance(),
             Self::Intercept => Some(Stance::Berserker),
             Self::Whirlwind | Self::Recklessness | Self::BerserkerRage => Some(Stance::Berserker),
             Self::Overpower => Some(Stance::Battle),

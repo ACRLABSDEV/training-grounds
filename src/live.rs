@@ -3,7 +3,28 @@ use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
+#[path = "live/actions.rs"]
+pub mod actions;
+#[path = "live/drills.rs"]
+pub mod drills;
+#[path = "live/encounter.rs"]
+pub mod encounter;
+#[path = "live/history.rs"]
+mod history;
+pub use history::{CombatHistoryEntry, HistoryOutcome};
+#[path = "live/motion.rs"]
+mod motion;
+#[path = "live/settings.rs"]
+mod settings;
+#[path = "live/spatial.rs"]
+pub mod spatial;
+pub use spatial::MotionInput;
+use spatial::{ARRIVAL, RUN_SPEED as WALK_SPEED, Spatial};
+
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+const DASH_MIN: f64 = 8.0;
+const DASH_MAX: f64 = 25.0;
+const WHIRLWIND_RADIUS: f64 = 8.0;
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -20,6 +41,14 @@ pub enum DenyReason {
     Rage,
     Stance,
     OutOfRange,
+    WrongFacing,
+    Moving,
+    ShieldRequired,
+    TwoHanded,
+    Talent,
+    NeedsKill,
+    NeedsDefense,
+    Health,
     InCombat,
     Traveling,
     NoOnUse,
@@ -40,6 +69,8 @@ pub enum PressOutcome {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct PressResult {
+    #[serde(rename = "historyId", default, skip_serializing_if = "Option::is_none")]
+    pub history_id: Option<usize>,
     pub t: f64,
     pub command: String,
     pub outcome: PressOutcome,
@@ -47,6 +78,20 @@ pub struct PressResult {
     pub reason: Option<DenyReason>,
     #[serde(rename = "clearedSwing", skip_serializing_if = "Option::is_none")]
     pub cleared_swing: Option<String>,
+    #[serde(
+        rename = "clientOnly",
+        default,
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    pub client_only: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ground: Option<Ground>,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Ground {
+    pub x: f64,
+    pub z: f64,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -56,6 +101,41 @@ pub struct PressResult {
     rename_all_fields = "camelCase"
 )]
 pub enum CombatEvent {
+    #[serde(rename = "castStarted")]
+    CastStarted {
+        t: f64,
+        cast: encounter::CastView,
+    },
+    #[serde(rename = "castEnded")]
+    CastEnded {
+        t: f64,
+        cast: encounter::CastView,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        interrupted_by: Option<&'static str>,
+    },
+    #[serde(rename = "areaStarted")]
+    AreaStarted {
+        t: f64,
+        area: encounter::AreaView,
+    },
+    #[serde(rename = "areaEnded")]
+    AreaEnded {
+        t: f64,
+        area: encounter::AreaView,
+    },
+    Marker {
+        t: f64,
+        id: String,
+        reaction_at: f64,
+    },
+    Health {
+        t: f64,
+        actor_id: &'static str,
+        source: &'static str,
+        amount: f64,
+        current: f64,
+        max: f64,
+    },
     Damage {
         t: f64,
         source: &'static str,
@@ -113,6 +193,7 @@ const SOURCE_IDS: [&str; N_SRC] = [
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Command {
+    Reactive(actions::Reactive),
     Charge,
     Intercept,
     Walk,
@@ -149,12 +230,19 @@ pub struct CommandInfo {
     pub rage_cost: Option<f64>,
     pub stances: Option<Vec<Stance>>,
     pub cooldown: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_range: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_range: Option<f64>,
     #[serde(skip)]
     action: Command,
 }
 
 impl Command {
     fn melee(self) -> bool {
+        if let Self::Reactive(action) = self {
+            return action.melee();
+        }
         matches!(
             self,
             Self::Bloodthirst
@@ -169,6 +257,7 @@ impl Command {
 
     fn id(self) -> String {
         match self {
+            Self::Reactive(a) => a.id(),
             Self::Charge => "charge",
             Self::Intercept => "intercept",
             Self::Walk => "walk",
@@ -199,6 +288,9 @@ impl Command {
     }
 
     fn info(self, p: &Player) -> CommandInfo {
+        if let Self::Reactive(action) = self {
+            return action.info(p);
+        }
         let id = self.id();
         let name = match self {
             Self::Use(i) => p.on_use[i].name.clone(),
@@ -224,8 +316,11 @@ impl Command {
             Self::HeroicStrike | Self::Cleave => "attack",
             _ => "ability",
         };
+        let reach = self.reach(p);
         CommandInfo {
             id,
+            min_range: reach.and_then(|r| r.min),
+            max_range: reach.map(|r| r.max),
             spell_names: match self {
                 Self::StartAttack => vec![name.clone(), "startattack".into(), "Attack".into()],
                 Self::StopAttack => vec![name.clone(), "stopattack".into()],
@@ -278,6 +373,7 @@ pub fn commands(p: &Player) -> Vec<CommandInfo> {
     ]
     .into_iter()
     .chain((0..p.on_use.len()).map(Use))
+    .chain(actions::commands())
     .map(|c| c.info(p))
     .collect()
 }
@@ -288,6 +384,18 @@ fn target(def: &BuffDef) -> bool {
 
 #[derive(Clone, Default)]
 pub(super) struct Trace {
+    pub history: history::History,
+    drill: Option<drills::Drill>,
+    prep_casts: Option<Vec<PrepCast>>,
+    pub actions: actions::Actions,
+    pub active_cast: Option<(Command, f64)>,
+    speed_until: f64,
+    attack_blocked: bool,
+    pub moving: bool,
+    pub wrong_facing: bool,
+    pub ground_miss: bool,
+    whirlwind_blocked: bool,
+    in_front: bool,
     pub defensive: Option<usize>,
     pub berserker_rage: Option<usize>,
     pub cleave_queued: bool,
@@ -312,7 +420,23 @@ impl Recorder for Trace {
         self.manual
     }
     fn auto_attacking(&self) -> bool {
-        !self.attack_stopped
+        !self.attack_stopped && !self.attack_blocked && !self.actions.holding_swing()
+    }
+    fn extra_attack_in_range(&self) -> bool {
+        !self.attack_blocked
+    }
+    fn in_front(&self, _: bool) -> bool {
+        self.in_front
+    }
+    fn drill(&self) -> Option<&drills::Drill> {
+        self.drill.as_ref()
+    }
+    fn in_reach(&self, command: Command) -> bool {
+        match command {
+            Command::Whirlwind => !self.whirlwind_blocked,
+            c if c.melee() => !self.attack_blocked,
+            _ => true,
+        }
     }
 }
 
@@ -328,14 +452,32 @@ impl Trace {
             if c == Command::DeathWish {
                 self.death_wishes += 1;
             }
+            let queued = self.queued || matches!(c, Command::HeroicStrike | Command::Cleave);
+            if let Some(prep) = &mut self.prep_casts {
+                prep.push(PrepCast {
+                    t,
+                    command: c.id(),
+                    queued,
+                });
+            }
             self.events.push(CombatEvent::Cast {
                 t,
                 command: c.id(),
-                queued: self.queued || matches!(c, Command::HeroicStrike | Command::Cleave),
+                queued,
             });
+            self.apply_health_cost(t, c);
+            if c == Command::Bloodthirst {
+                let change = if self.speed_until > t {
+                    "refresh"
+                } else {
+                    "gain"
+                };
+                self.speed_until = t + 10.0;
+                self.effect(t, "bloodthirst", "Bloodthirst", "self", change);
+            }
         }
     }
-    pub fn damage(&mut self, t: f64, src: Src, amount: f64, outcome: Outcome) {
+    pub fn damage(&mut self, t: f64, src: Src, amount: f64, outcome: Outcome, rage: f64) {
         let hand = match src {
             Src::OhWhite | Src::WhirlwindOh => Some("off"),
             Src::MhWhite
@@ -345,6 +487,21 @@ impl Trace {
             | Src::HeroicStrike => Some("main"),
             _ => None,
         };
+        if src != Src::ItemProc || outcome != Outcome::Tick {
+            let attack_hand = match src {
+                Src::Bloodthirst | Src::Execute | Src::Overpower | Src::Hamstring => Some("main"),
+                _ => hand,
+            };
+            self.history.damage(
+                t,
+                SOURCE_IDS[src as usize],
+                SRC_NAMES[src as usize],
+                attack_hand,
+                amount,
+                outcome,
+                rage,
+            );
+        }
         self.events.push(CombatEvent::Damage {
             t,
             source: SOURCE_IDS[src as usize],
@@ -353,6 +510,7 @@ impl Trace {
             outcome,
             hand,
         });
+        self.action_hit(t, src, amount, outcome);
     }
     pub fn aura(&mut self, t: f64, i: usize, def: &BuffDef, change: &'static str) {
         self.events.push(CombatEvent::Aura {
@@ -362,6 +520,7 @@ impl Trace {
             on: if target(def) { "target" } else { "self" },
             change,
         });
+        self.action_aura(t, def, change);
     }
     pub fn effect(&mut self, t: f64, id: &str, name: &str, on: &'static str, change: &'static str) {
         self.events.push(CombatEvent::Aura {
@@ -479,6 +638,8 @@ pub struct GearEntry {
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct EncounterConfig {
+    #[serde(default)]
+    pub events: Vec<encounter::EncounterEvent>,
     pub duration: f64,
     pub variation: f64,
     pub execute_fraction: f64,
@@ -491,6 +652,8 @@ pub struct EncounterConfig {
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionConfig {
+    #[serde(default)]
+    pub prepull_rage: bool,
     pub queue_window_ms: f64,
     pub auto_prepull: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -537,6 +700,9 @@ impl TrainerConfig {
 
     pub fn available_commands(&self, player: &Player) -> Vec<CommandInfo> {
         let mut list = commands(player);
+        if !self.gear.iter().any(|item| item.id == 274444) {
+            list.retain(|command| command.id != "greater_insignia_of_the_horde");
+        }
         if self.vanguard()
             && let Some(c) = list.iter_mut().find(|c| c.action == Command::Charge)
         {
@@ -565,6 +731,7 @@ impl TrainerConfig {
             debuffs: settings.debuffs,
             consumables: settings.consumables,
             encounter: EncounterConfig {
+                events: Vec::new(),
                 duration: enc.duration,
                 variation: enc.variation,
                 execute_fraction: enc.execute_fraction,
@@ -574,6 +741,7 @@ impl TrainerConfig {
                 in_front: settings.opts.in_front,
             },
             session: SessionConfig {
+                prepull_rage: false,
                 queue_window_ms: 400.0,
                 auto_prepull: settings.opts.prepull,
                 starting_distance: None,
@@ -610,9 +778,7 @@ impl TrainerConfig {
         if e.target_level == 0 || e.target_level > i32::MAX as u32 || e.target_armor < 0.0 {
             return Err("invalid targetLevel or targetArmor".into());
         }
-        if self.rotation.reaction < 0.001 || !self.rotation.reaction.is_finite() {
-            return Err("rotation.reaction must be at least 0.001 seconds".into());
-        }
+        self.encounter.plan(self.rotation.reaction)?;
         if self.rotation.queue_delay < 0.0 || self.session.queue_window_ms < 0.0 {
             return Err("queueDelay and queueWindowMs must be nonnegative".into());
         }
@@ -652,29 +818,49 @@ impl TrainerConfig {
             ..Settings::default()
         };
         let mut player = build_player(&settings, &gear)?;
-        for entry in self
+        let mut trinkets = self
             .gear
             .iter()
             .filter(|g| matches!(g.slot.as_str(), "trinket1" | "trinket2"))
-        {
-            let Some(item) = crate::data::db().item(entry.id) else {
-                continue;
-            };
+            .filter_map(|entry| crate::data::db().item(entry.id))
+            .collect::<Vec<_>>();
+        trinkets.sort_by_key(|item| {
+            item.effects
+                .iter()
+                .any(|effect| effect.spell == Some(363881))
+        });
+        for item in trinkets {
             if player.on_use.iter().any(|u| u.name == item.name) {
+                continue;
+            }
+            let prefix = format!("{}:", item.name);
+            let limitation = match (item.id, mode) {
+                (274444, Mode::Manual) => Some(
+                    "Greater Insignia tracks its cooldown. The dummy applies no crowd control to remove.",
+                ),
+                (274444, Mode::Autopilot) => Some(
+                    "The script skips Greater Insignia because the dummy applies no crowd control.",
+                ),
+                (20130, Mode::Autopilot) => Some(
+                    "Diamond Flask is available as a manual heal. The script skips its unverified Strength effect.",
+                ),
+                _ => None,
+            };
+            if let Some(text) = limitation {
+                player.warnings.retain(|w| !w.starts_with(&prefix));
+                player.warnings.push(text.into());
                 continue;
             }
             for effect in &item.effects {
                 let (ap, duration, cooldown, shared, cast_time) = match effect.spell {
                     Some(25891) => (280.0, 20.0, 120.0, 20.0, 0.0),
                     Some(28777) => (260.0, 20.0, 120.0, 20.0, 0.0),
-                    Some(363881) => (0.0, 5.0, 360.0, 60.0, 5.0),
+                    Some(363881) if mode == Mode::Manual => (0.0, 5.0, 360.0, 60.0, 5.0),
                     _ => continue,
                 };
-                player
-                    .warnings
-                    .retain(|w| !w.starts_with(&format!("{}:", item.name)));
+                player.warnings.retain(|w| !w.starts_with(&prefix));
                 if cast_time > 0.0 {
-                    player.warnings.push("Diamond Flask models the channel and potion lockout. Healing and a possible Strength bonus are excluded.".into());
+                    player.warnings.push("Diamond Flask models five equal healing ticks. The 60-second potion lockout is a trainer assumption. Strength is excluded.".into());
                 }
                 let buff = player.add_buff(BuffDef {
                     name: item.name.clone(),
@@ -892,6 +1078,18 @@ pub struct CombatSample {
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Timeline {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub history: Vec<CombatHistoryEntry>,
+    #[serde(default)]
+    pub movement: Vec<MotionSample>,
+    #[serde(default)]
+    pub out_of_range: Vec<Interval>,
+    #[serde(default)]
+    pub wrong_facing: Vec<Interval>,
+    #[serde(default)]
+    pub in_front: Vec<Interval>,
+    #[serde(default)]
+    pub blocked_swings: Vec<Interval>,
     pub execute_at: f64,
     pub lanes: Vec<Lane>,
     pub samples: Vec<CombatSample>,
@@ -902,6 +1100,27 @@ pub struct Timeline {
     pub pull_at: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prep_presses: Vec<PressResult>,
+    #[serde(default)]
+    pub prep_casts: Vec<PrepCast>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct PrepCast {
+    pub t: f64,
+    pub command: String,
+    pub queued: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct MotionSample {
+    pub t: f64,
+    pub input: MotionInput,
+    #[serde(
+        rename = "beforePress",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub before_press: Option<usize>,
 }
 
 impl Timeline {
@@ -911,14 +1130,35 @@ impl Timeline {
         commands: &[CommandInfo],
         to: f64,
         advised: Option<Command>,
-        moving: bool,
+        contact: motion::Contact,
     ) {
+        if !contact.in_melee {
+            extend_interval(&mut self.out_of_range, s.t, to);
+        } else if !contact.facing {
+            extend_interval(&mut self.wrong_facing, s.t, to);
+        }
+        if contact.in_front {
+            extend_interval(&mut self.in_front, s.t, to);
+        }
+        if !s.recorder.attack_stopped
+            && s.recorder.attack_blocked
+            && !s.recorder.actions.holding_swing()
+        {
+            let due = s.t.max(s.mh_at.min(s.oh_at));
+            if due < to {
+                extend_interval(&mut self.blocked_swings, due, to);
+            }
+        }
         for (lane, info) in self.lanes.iter_mut().zip(commands) {
             if matches!(
                 info.action,
-                Command::Charge | Command::Intercept | Command::Walk
-                    | Command::StartAttack | Command::StopAttack | Command::StopCasting
-            ) || moving && info.action.melee()
+                Command::Charge
+                    | Command::Intercept
+                    | Command::Walk
+                    | Command::StartAttack
+                    | Command::StopAttack
+                    | Command::StopCasting
+            ) || contact.check(info.action, &s.p).is_err()
             {
                 continue;
             }
@@ -1008,8 +1248,10 @@ pub struct Swing {
     pub main: Timer,
     pub off: Option<Timer>,
 }
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct AuraView {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub setting: Option<&'static str>,
     pub id: String,
     pub name: String,
     pub remaining: Option<f64>,
@@ -1018,14 +1260,29 @@ pub struct AuraView {
 #[derive(Debug, Serialize)]
 pub struct CommandState {
     pub usable: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub queueable: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<DenyReason>,
+    #[serde(rename = "underlyingReason", skip_serializing_if = "Option::is_none")]
+    pub underlying_reason: Option<DenyReason>,
     pub cooldown: Timer,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot<'a> {
+    #[serde(flatten)]
+    pub world: encounter::WorldView,
+    pub player_health: actions::Health,
+    pub equipment: actions::Equipment,
+    pub in_melee: bool,
+    pub facing_target: bool,
+    pub in_front: bool,
+    pub moving: bool,
+    pub airborne: bool,
+    pub speed: f64,
+    pub turning: f64,
     pub phase: &'static str,
     pub elapsed: f64,
     pub distance: f64,
@@ -1048,6 +1305,7 @@ pub struct Snapshot<'a> {
     pub attack_power: f64,
     pub damage: f64,
     pub dps: f64,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub commands: BTreeMap<&'a str, CommandState>,
     pub auras: Vec<AuraView>,
     pub target_auras: Vec<AuraView>,
@@ -1057,8 +1315,18 @@ pub struct Snapshot<'a> {
 type LiveSim = Engine<Rc<Player>, Trace>;
 
 impl LiveSim {
+    fn next_live_event(&self) -> f64 {
+        let next = self.next_action_event();
+        if self.cast_until > self.t {
+            next.min(self.cast_until)
+        } else {
+            next
+        }
+    }
+
     fn ready_at(&self, c: Command) -> f64 {
         match c {
+            Command::Reactive(a) => self.reactive_ready(a),
             Command::Bloodthirst => self.bt_ready,
             Command::Whirlwind => self.ww_ready,
             Command::Overpower => self.op_ready,
@@ -1079,6 +1347,12 @@ impl LiveSim {
         if gcd > deadline {
             return Err(DenyReason::Gcd);
         }
+        self.check_requirements(c, deadline)?;
+        Ok(self.t.max(gcd).max(self.ready_at(c)))
+    }
+
+    fn check_requirements(&self, c: Command, deadline: f64) -> Result<(), DenyReason> {
+        self.check_reactive(c)?;
         if c.required_stance().is_some_and(|s| self.stance != s)
             || c == Command::Rend && self.stance == Stance::Berserker
             || matches!(c, Command::Execute | Command::Hamstring)
@@ -1112,7 +1386,7 @@ impl LiveSim {
         if self.rage < c.cost(&self.p) {
             return Err(DenyReason::Rage);
         }
-        Ok(self.t.max(gcd).max(ready))
+        Ok(())
     }
 
     fn start_attack(&mut self) {
@@ -1125,6 +1399,7 @@ impl LiveSim {
     }
 
     fn clear_swing(&mut self) -> Option<String> {
+        self.recorder.history.swing = None;
         let removed = if self.hs_queued || self.hs_pending.is_finite() {
             Some(Command::HeroicStrike.id())
         } else if self.recorder.cleave_queued {
@@ -1140,7 +1415,11 @@ impl LiveSim {
 
     fn manual_cast(&mut self, c: Command, queued: bool) {
         self.recorder.queued = queued;
+        if matches!(c, Command::HeroicStrike | Command::Cleave) {
+            self.recorder.history.swing = self.recorder.history.frame.press;
+        }
         match c {
+            Command::Reactive(a) => self.cast_reactive(a),
             Command::Walk | Command::Charge | Command::Intercept => unreachable!(),
             Command::StartAttack | Command::StopAttack | Command::StopCasting => unreachable!(),
             Command::Bloodthirst => self.cast_bloodthirst(),
@@ -1174,6 +1453,11 @@ impl LiveSim {
         copy.recorder = Trace {
             defensive: self.recorder.defensive,
             attack_stopped: self.recorder.attack_stopped,
+            attack_blocked: self.recorder.attack_blocked,
+            moving: self.recorder.moving,
+            wrong_facing: self.recorder.wrong_facing,
+            whirlwind_blocked: self.recorder.whirlwind_blocked,
+            in_front: self.recorder.in_front,
             advising: true,
             manual: true,
             ..Trace::default()
@@ -1219,6 +1503,7 @@ impl LiveSim {
         let mut own = Vec::new();
         let mut other = Vec::new();
         let view = |id: String, name: &str, expiry: f64, stacks: u32| AuraView {
+            setting: None,
             id,
             name: name.into(),
             remaining: expiry.is_finite().then_some((expiry - self.t).max(0.0)),
@@ -1288,13 +1573,25 @@ impl LiveSim {
                 1,
             ));
         }
+        if self.recorder.speed_until > self.t {
+            own.push(view(
+                "bloodthirst".into(),
+                "Bloodthirst",
+                self.recorder.speed_until,
+                1,
+            ));
+        }
+        self.action_auras(&mut own, &mut other);
         (own, other)
     }
 }
 
 struct QueuedPress {
+    origin: Option<usize>,
+    history_id: Option<usize>,
     command: Command,
     at: f64,
+    ground: Option<Ground>,
 }
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -1306,8 +1603,6 @@ pub struct Travel {
     pub kind: &'static str,
 }
 
-const ARRIVAL: f64 = 4.5;
-const WALK_SPEED: f64 = 7.0;
 const SCRIPT: [(f64, Command); 5] = [
     (0.0, Command::BerserkerRage),
     (1.5, Command::Bloodrage),
@@ -1317,6 +1612,7 @@ const SCRIPT: [(f64, Command); 5] = [
 ];
 
 pub struct LiveSession {
+    settings: std::cell::OnceCell<settings::Applied>,
     replaying: bool,
     sim: LiveSim,
     config: TrainerConfig,
@@ -1337,12 +1633,16 @@ pub struct LiveSession {
     direct: Option<Encounter>,
     script: usize,
     pull_at: f64,
-    distance: f64,
+    spatial: Spatial,
+    encounter: encounter::EncounterState,
+    pending_motion: Option<MotionInput>,
+    ranges: Vec<f64>,
     travel: Option<Travel>,
     decay_at: f64,
     dash_ready: [f64; 2],
     stun_end: f64,
-    intercept: Option<f64>,
+    stun_name: &'static str,
+    intercept: [f64; 3],
 }
 
 impl LiveSession {
@@ -1362,10 +1662,21 @@ impl LiveSession {
             ..BuffDef::default()
         });
         let commands = config.available_commands(&p);
+        let mut ranges = Vec::new();
+        for info in &commands {
+            for radius in [info.min_range, info.max_range].into_iter().flatten() {
+                if radius != spatial::MELEE && !ranges.contains(&radius) {
+                    ranges.push(radius);
+                }
+            }
+        }
+        let in_front = p.opts.in_front;
         let mut sim = Engine::create(
             Rc::new(p),
             seed,
             Trace {
+                history: history::History::live(),
+                in_front,
                 defensive: Some(defensive),
                 berserker_rage: Some(berserker_rage),
                 manual: mode == Mode::Manual,
@@ -1375,14 +1686,25 @@ impl LiveSession {
             },
         );
         sim.reset(&enc);
+        sim.init_actions(&config);
         sim.recorder.events.clear();
         let automatic = match mode {
             Mode::Manual => config.session.auto_prepull,
             Mode::Autopilot => config.rotation.prepull,
         };
         let mut session = Self {
+            settings: Default::default(),
             replaying: false,
-            distance: config.session.starting_distance.unwrap_or(ARRIVAL),
+            spatial: Spatial::new(
+                config.session.starting_distance.unwrap_or(ARRIVAL),
+                in_front,
+            ),
+            encounter: config
+                .encounter
+                .plan(config.rotation.reaction)?
+                .start(sim.end),
+            pending_motion: None,
+            ranges,
             direct: config.session.starting_distance.map(|_| enc),
             preparing: false,
             script: if automatic { 0 } else { SCRIPT.len() },
@@ -1391,7 +1713,8 @@ impl LiveSession {
             decay_at: INF,
             dash_ready: [-INF; 2],
             stun_end: -INF,
-            intercept: None,
+            stun_name: "Stunned",
+            intercept: [0.0; 3],
             timeline: Timeline {
                 execute_at: sim.exec_at,
                 lanes: commands
@@ -1422,11 +1745,16 @@ impl LiveSession {
         if session.direct.is_some() {
             session.prepare();
         }
+        session.sync_contact();
         Ok(session)
     }
 
     pub fn commands(&self) -> &[CommandInfo] {
         &self.commands
+    }
+
+    pub fn pull_elapsed(&self) -> f64 {
+        self.pull_at
     }
 
     fn shout_bonus(&self) -> f64 {
@@ -1436,10 +1764,12 @@ impl LiveSession {
 
     fn prepare(&mut self) {
         self.preparing = true;
+        self.sim.recorder.history.prep = true;
         let bonus = self.shout_bonus();
         let s = &mut self.sim;
         s.recorder.manual = true;
-        s.rage = if self.script == 0 {
+        s.recorder.prep_casts = Some(Vec::new());
+        s.rage = if self.script == 0 || self.config.session.prepull_rage {
             s.p.opts.starting_rage.clamp(0.0, MAX_RAGE)
         } else {
             0.0
@@ -1468,11 +1798,7 @@ impl LiveSession {
     }
 
     fn position(&self) -> f64 {
-        let Some(path) = self.travel else {
-            return self.distance;
-        };
-        let progress = ((self.pull_at + self.sim.t - path.start) / path.duration).clamp(0.0, 1.0);
-        path.from + (path.to - path.from) * progress
+        (self.spatial.distance() * 1e10).round() / 1e10
     }
 
     fn pull(&mut self) {
@@ -1484,7 +1810,14 @@ impl LiveSession {
         self.started = true;
         let s = &mut self.sim;
         self.pull_at = s.t;
+        s.recorder.history.pull(s.t);
         self.timeline.pull_at = Some(s.t);
+        self.timeline.prep_casts = s.recorder.prep_casts.take().unwrap_or_default();
+        for sample in &mut self.timeline.movement {
+            sample.t -= s.t;
+        }
+        s.rebase_actions(s.t);
+        s.recorder.actions.reset_tally();
         self.time_error = 0.0;
         if let Some(q) = &mut self.queued {
             q.at -= s.t;
@@ -1517,7 +1850,24 @@ impl LiveSession {
         }
         s.t = 0.0;
         let prep_uses = std::mem::take(&mut s.tally.use_count);
+        let utility = s.tally.utility_casts;
         s.tally = Tally::new(&s.p);
+        for (index, carries) in [
+            (0, s.active(s.p.builtin.reckless_swings)),
+            (1, s.bloodrage_ticks > 0),
+            (
+                2,
+                s.recorder.berserker_rage.is_some_and(|buff| s.active(buff)),
+            ),
+            (
+                8,
+                s.battle_shout_exp.is_finite() && s.battle_shout_exp > 0.0,
+            ),
+        ] {
+            if carries && utility[index] > 0.0 {
+                s.tally.utility_casts[index] = 1.0;
+            }
+        }
         for (i, u) in s.p.on_use.iter().enumerate() {
             if s.use_ready[i] > 0.0
                 && match u.action {
@@ -1555,15 +1905,23 @@ impl LiveSession {
             });
         }
         self.timeline.record(s, s.recorder.events.len());
+        self.sync_casts(None);
+        self.process_encounter();
         if self.travel.is_none() {
             self.arrive();
         }
     }
 
     fn arrive(&mut self) {
+        let speed = self.run_speed();
         let s = &mut self.sim;
         if let Some(path) = self.travel.take() {
-            self.distance = path.to;
+            self.spatial.travel(path.to, 0.0);
+            self.spatial.arrive();
+            if let Some(held) = self.pending_motion.take() {
+                self.spatial.advance(0.0, speed);
+                self.spatial.motion(held);
+            }
             if path.kind == "intercept" && s.p.target.level < 63 {
                 let (amount, outcome) = if s.rng.chance(s.spell_miss) {
                     (0.0, Outcome::Miss)
@@ -1574,11 +1932,23 @@ impl LiveSession {
                 };
                 if outcome.landed() {
                     self.stun_end = s.t + 3.0;
+                    self.stun_name = "Intercept Stun";
                     s.recorder
-                        .effect(s.t, "stun", "Intercept Stun", "target", "gain");
+                        .effect(s.t, "stun", self.stun_name, "target", "gain");
                 }
-                self.intercept = Some(amount);
+                self.intercept[0] += amount;
+                self.intercept[1] += 1.0;
+                self.intercept[2] += f64::from(outcome == Outcome::Crit);
                 s.dmg += amount;
+                s.recorder.history.damage(
+                    s.t,
+                    "intercept",
+                    "Intercept",
+                    None,
+                    amount,
+                    outcome,
+                    s.rage,
+                );
                 s.recorder.events.push(CombatEvent::Damage {
                     t: s.t,
                     source: "intercept",
@@ -1590,21 +1960,27 @@ impl LiveSession {
             }
         }
         s.recorder.manual = self.mode == Mode::Manual;
-        s.mh_at = s.t.max(s.cast_until);
-        s.oh_at = s.p.oh.as_ref().map_or(INF, |w| s.t + w.speed / 2.0);
-        s.rot_at = s.t.max(s.cast_until);
+        if !s.mh_at.is_finite() {
+            s.mh_at = s.t.max(s.cast_until);
+            s.oh_at = s.p.oh.as_ref().map_or(INF, |w| s.t + w.speed / 2.0);
+            s.rot_at = s.t.max(s.cast_until);
+        }
+        self.spatial.advance(0.0, speed);
+        self.sync_contact();
     }
 
     fn movement(&mut self, c: Command) {
         let from = self.position();
         let walk = c == Command::Walk;
         if walk && self.travel.is_some() {
-            self.distance = from;
             self.travel = None;
+            self.spatial.arrive();
+            self.sync_contact();
             self.sim.cast_event(c);
+            self.sim.recorder.history.finish(self.sim.rage);
             return;
         }
-        let speed = WALK_SPEED * if walk { 1.0 } else { 3.0 };
+        let speed = self.run_speed() * if walk { 1.0 } else { 3.0 };
         let duration = ((from - ARRIVAL) / speed * 1000.0).floor() / 1000.0;
         self.travel = (duration > 0.0).then_some(Travel {
             from,
@@ -1617,6 +1993,10 @@ impl LiveSession {
                 _ => "walk",
             },
         });
+        if self.travel.is_some() {
+            self.spatial.travel(from, (from - ARRIVAL) / duration);
+            self.sync_contact();
+        }
         if !walk || self.travel.is_none() {
             self.pull();
         }
@@ -1629,13 +2009,15 @@ impl LiveSession {
                 s.add_rage(15.0 + 3.0 * f64::from(s.p.talents.improved_charge));
                 if s.p.target.level < 63 {
                     self.stun_end = s.t + 1.0;
+                    self.stun_name = "Charge Stun";
                     s.recorder
-                        .effect(s.t, "stun", "Charge Stun", "target", "gain");
+                        .effect(s.t, "stun", self.stun_name, "target", "gain");
                 }
             } else {
                 s.rage -= c.cost(&s.p);
             }
         }
+        s.recorder.history.finish(s.rage);
         if self.started {
             self.timeline.record(s, start);
         }
@@ -1657,7 +2039,7 @@ impl LiveSession {
             }
         }
         match self.check_action(c, self.sim.t) {
-            Ok(_) => self.cast(c, false),
+            Ok(_) => self.cast(c, false, None),
             Err(reason) => self.deny(&c.id(), reason),
         }
     }
@@ -1679,8 +2061,19 @@ impl LiveSession {
                 .min(self.decay_at)
                 .min(self.queued.as_ref().map_or(INF, |q| q.at))
                 .min(self.sim.next_event())
+                .min(self.sim.next_live_event())
                 .min(self.sim.battle_shout_exp);
+            let (next, position) = self.forecast(next);
+            let approaching = self.spatial.active() && self.travel.is_none();
             self.sim.t = next;
+            if self.sim.cast_until == next {
+                self.sync_casts(None);
+            }
+            self.spatial = position;
+            self.sync_contact();
+            if self.sim.next_action_event() <= next {
+                self.sim.process_action_events();
+            }
             if self.sim.battle_shout_exp <= next {
                 self.expire_shout();
             }
@@ -1696,18 +2089,19 @@ impl LiveSession {
                 self.decay_at = if self.sim.rage > 0.0 { next + 1.0 } else { INF };
             }
             if next == arrival {
-                self.distance = ARRIVAL;
+                self.spatial.travel(ARRIVAL, 0.0);
+                self.spatial.arrive();
                 self.travel = None;
+                self.sync_contact();
+                self.pull();
+            } else if approaching && self.can_pull_on_contact() {
                 self.pull();
             } else if next == script_at {
                 let c = SCRIPT[self.script].1;
                 self.script += 1;
                 self.scripted_cast(c);
             } else if let Some(q) = self.queued.take_if(|q| q.at <= next) {
-                match self.check_action(q.command, next) {
-                    Ok(_) => self.cast(q.command, true),
-                    Err(reason) => self.deny(&q.command.id(), reason),
-                }
+                self.release_queue(q);
             } else if next == goal {
                 return 0.0;
             }
@@ -1741,10 +2135,13 @@ impl LiveSession {
             self.preparing = false;
             self.sim.rng = Rng::new(self.seed);
             self.sim.recorder.manual = self.mode == Mode::Manual;
+            self.sim.recorder.prep_casts = None;
+            self.sim.recorder.history.pull(0.0);
             self.sim.reset(&enc);
             self.sim.recorder.events.clear();
         }
-        self.distance = ARRIVAL;
+        self.spatial = Spatial::new(ARRIVAL, self.sim.p.opts.in_front);
+        self.sync_contact();
         self.started = true;
         let s = &mut self.sim;
         s.recorder.events.push(CombatEvent::Phase {
@@ -1754,6 +2151,8 @@ impl LiveSession {
         let start = s.recorder.events.len();
         s.prepull();
         s.t = 0.0;
+        s.rebase_actions(0.0);
+        s.apply_prepull_health();
         s.recorder.events.truncate(start);
         let (own, other) = s.aura_views();
         for (on, auras) in [("self", own), ("target", other)] {
@@ -1774,22 +2173,31 @@ impl LiveSession {
             });
         }
         self.timeline.record(s, s.recorder.events.len());
+        self.process_encounter();
+        let s = &mut self.sim;
         while s.next_event() <= 0.0 {
-            let start = s.recorder.events.len();
-            s.measured_step(&self.commands, &mut self.decisions);
-            self.timeline.record(s, start);
+            if self.replaying {
+                s.step();
+            } else {
+                let start = s.recorder.events.len();
+                s.measured_step(&self.commands, &mut self.decisions);
+                self.timeline.record(s, start);
+            }
         }
+        self.sync_casts(None);
     }
 
     pub fn skip_measurements(&mut self) {
         self.replaying = true;
+        self.sim.recorder.history = Default::default();
         self.timeline.lanes.clear();
     }
 
     pub fn ready_now(&self, id: &str) -> bool {
-        self.commands.iter().find(|c| c.id == id).is_some_and(|c|
+        self.commands.iter().find(|c| c.id == id).is_some_and(|c| {
             self.check_action(c.action, self.sim.t).is_ok()
-                && !(id == "heroic_strike" && self.sim.hs_queued))
+                && !(id == "heroic_strike" && self.sim.hs_queued)
+        })
     }
 
     pub fn advise(&self) -> Option<String> {
@@ -1799,7 +2207,12 @@ impl LiveSession {
         self.sim.advice_at(self.sim.t, false).map(Command::id)
     }
 
-    fn check_press(&self, c: Option<Command>, deadline: f64) -> Result<(Command, f64), DenyReason> {
+    fn check_press(
+        &self,
+        c: Option<Command>,
+        deadline: f64,
+        ground: Option<Ground>,
+    ) -> Result<(Command, f64), DenyReason> {
         if self.finished {
             return Err(DenyReason::FightOver);
         }
@@ -1810,10 +2223,31 @@ impl LiveSession {
         if self.mode == Mode::Autopilot {
             return Err(DenyReason::Unavailable);
         }
-        self.check_action(c, deadline)
+        self.check_action_at(c, deadline, ground)
     }
 
     fn check_action(&self, c: Command, deadline: f64) -> Result<(Command, f64), DenyReason> {
+        self.check_action_at(c, deadline, None)
+    }
+
+    fn check_action_at(
+        &self,
+        c: Command,
+        deadline: f64,
+        ground: Option<Ground>,
+    ) -> Result<(Command, f64), DenyReason> {
+        if let Some(point) = ground {
+            let reach = c
+                .reach(&self.sim.p)
+                .filter(|r| r.ground_radius.is_some())
+                .ok_or(DenyReason::Unavailable)?;
+            let player = self.spatial.player.position;
+            let distance = (point.x - player.x).hypot(point.z - player.z);
+            if !distance.is_finite() || distance > reach.max + 1e-10 || self.travel.is_some() {
+                return Err(DenyReason::OutOfRange);
+            }
+            return Ok((c, self.sim.cast_time(c, deadline)?));
+        }
         match c {
             Command::StartAttack | Command::StopAttack | Command::StopCasting => {
                 return Ok((c, self.sim.t));
@@ -1832,8 +2266,11 @@ impl LiveSession {
                 if self.travel.is_some_and(|p| p.kind != "walk") {
                     return Err(DenyReason::Traveling);
                 }
-                if !(8.0..=25.0).contains(&self.position()) {
+                if !(DASH_MIN..=DASH_MAX).contains(&self.position()) {
                     return Err(DenyReason::OutOfRange);
+                }
+                if !self.spatial.facing_target() {
+                    return Err(DenyReason::WrongFacing);
                 }
                 if self.dash_ready[usize::from(c == Command::Intercept)] > self.sim.t {
                     return Err(DenyReason::Cooldown);
@@ -1841,11 +2278,10 @@ impl LiveSession {
             }
             Command::Walk if self.started => return Err(DenyReason::InCombat),
             Command::Walk if self.travel.is_some() => return Ok((c, self.sim.t)),
-            _ if c.melee() && (self.position() > 5.0 || self.started && self.travel.is_some()) => {
-                return Err(DenyReason::OutOfRange);
-            }
-            Command::Execute if !self.started => return Err(DenyReason::Unavailable),
-            _ => {}
+            _ => self.contact().check(c, &self.sim.p)?,
+        }
+        if c == Command::Execute && !self.started {
+            return Err(DenyReason::Unavailable);
         }
         if c == Command::HeroicStrike && self.sim.hs_queued
             || c == Command::Cleave && self.sim.recorder.cleave_queued
@@ -1867,24 +2303,44 @@ impl LiveSession {
     }
 
     pub fn press(&mut self, id: &str) -> PressResult {
+        self.aim(id, None)
+    }
+
+    pub fn press_at(&mut self, id: &str, x: f64, z: f64) -> PressResult {
+        self.aim(id, Some(Ground { x, z }))
+    }
+
+    fn deadline(&self, c: Option<Command>) -> f64 {
+        let window = self.config.session.queue_window_ms / 1000.0;
+        if window > 0.0 && !matches!(c, Some(Command::HeroicStrike | Command::Cleave)) {
+            self.sim.t + window + 1e-12
+        } else {
+            self.sim.t
+        }
+    }
+
+    fn aim(&mut self, id: &str, ground: Option<Ground>) -> PressResult {
         self.direct = None;
         let t = self.sim.t;
+        let ordinal = self.timeline.prep_presses.len() + self.presses.len();
+        let history_id = 2 * ordinal + 1;
+        let origin = self
+            .sim
+            .recorder
+            .history
+            .press(history_id, t, id, self.sim.rage);
         let command = self
             .commands
             .iter()
             .find(|info| info.id == id)
             .map(|info| info.action);
-        let window = self.config.session.queue_window_ms / 1000.0;
-        let deadline =
-            if window > 0.0 && !matches!(command, Some(Command::HeroicStrike | Command::Cleave)) {
-                t + window + 1e-12
-            } else {
-                t
-            };
-        let checked = self.check_press(command, deadline);
+        let checked = self.check_press(command, self.deadline(command), ground);
         if let Ok((c, _)) = checked
-            && (c.melee() || matches!(c, Command::Charge | Command::Intercept
-                | Command::HeroicStrike | Command::Cleave))
+            && (c.melee()
+                || matches!(
+                    c,
+                    Command::Charge | Command::Intercept | Command::HeroicStrike | Command::Cleave
+                ))
         {
             self.sim.start_attack();
         }
@@ -1896,7 +2352,7 @@ impl LiveSession {
             }
             Ok((Command::StartAttack, _)) => {
                 self.sim.start_attack();
-                if self.preparing && self.position() <= 5.0 && self.travel.is_none() {
+                if self.can_pull_on_contact() {
                     self.pull();
                     self.sim.mh_at = self.sim.mh_at.max(self.sim.t.next_up());
                 }
@@ -1907,7 +2363,14 @@ impl LiveSession {
                 PressOutcome::Cast
             }
             Ok((Command::StopCasting, _)) => {
-                if self.config.session.stop_casting_clears_queue.unwrap_or(true) {
+                self.sim.cancel_slam();
+                self.sync_casts(Some("stop_casting"));
+                if self
+                    .config
+                    .session
+                    .stop_casting_clears_queue
+                    .unwrap_or(true)
+                {
                     cleared_swing = self.sim.clear_swing();
                 }
                 PressOutcome::Cast
@@ -1925,14 +2388,20 @@ impl LiveSession {
                 PressOutcome::Cast
             }
             Ok((command, at)) if at > t => {
-                self.queued = Some(QueuedPress { command, at });
+                self.queued = Some(QueuedPress {
+                    origin,
+                    history_id: Some(history_id),
+                    command,
+                    at,
+                    ground,
+                });
                 PressOutcome::Queued
             }
             Ok((c, _)) => {
                 if matches!(c, Command::HeroicStrike | Command::Cleave) {
                     cleared_swing = self.sim.clear_swing();
                 }
-                self.cast(c, false);
+                self.cast(c, false, ground);
                 if c.on_gcd(&self.sim.p) || self.sim.cast_until > t {
                     self.queued = None;
                 }
@@ -1944,33 +2413,77 @@ impl LiveSession {
             }
         };
         let result = PressResult {
+            history_id: Some(history_id),
+            client_only: false,
+            ground: ground.filter(|p| p.x.is_finite() && p.z.is_finite()),
             t: if self.started { self.sim.t } else { 0.0 },
             command: id.into(),
             outcome,
             reason: checked.err(),
             cleared_swing,
         };
-        if self.started { self.presses.push(result.clone()); }
-        else if self.preparing { self.timeline.prep_presses.push(PressResult { t, ..result.clone() }); }
+        self.sim
+            .recorder
+            .history
+            .pressed(origin, &result, self.sim.rage, self.started);
+        if self.started {
+            self.presses.push(result.clone());
+        } else if self.preparing {
+            self.timeline.prep_presses.push(PressResult {
+                t,
+                ..result.clone()
+            });
+        }
         result
     }
 
-    fn cast(&mut self, c: Command, queued: bool) {
+    fn release_queue(&mut self, q: QueuedPress) {
+        let c = q.command;
+        let t = self.sim.t;
+        if let Err(reason) = self.check_action_at(c, t, q.ground) {
+            self.sim
+                .recorder
+                .history
+                .release_denied(q.origin, t, reason, self.sim.rage);
+            if self.started {
+                self.timeline.denied_at_release.push(PressResult {
+                    history_id: q.history_id,
+                    client_only: false,
+                    ground: q.ground,
+                    t,
+                    command: c.id(),
+                    outcome: PressOutcome::Denied,
+                    reason: Some(reason),
+                    cleared_swing: None,
+                });
+            }
+            self.deny(&c.id(), reason);
+        } else {
+            self.sim.recorder.history.frame.press = q.origin;
+            self.cast(c, true, q.ground);
+        }
+    }
+
+    fn cast(&mut self, c: Command, queued: bool, ground: Option<Ground>) {
         if matches!(c, Command::Walk | Command::Charge | Command::Intercept) {
             self.movement(c);
             return;
         }
         let hostile = match c {
+            Command::Reactive(a) => a.hostile(),
             Command::Use(i) => matches!(
                 self.sim.p.on_use[i].action,
                 Action::Explosive { .. } | Action::Damage(_) | Action::ExtraAttack { .. }
             ),
             _ => c.melee(),
         };
-        if self.preparing && hostile {
-            if self.position() > 5.0 && self.travel.is_none() {
-                self.movement(Command::Walk);
-            }
+        let target = self.spatial.target.position;
+        let miss = ground
+            .zip(c.reach(&self.sim.p).and_then(|r| r.ground_radius))
+            .is_some_and(|(point, radius)| {
+                (point.x - target.x).hypot(point.z - target.z) > radius + 1e-10
+            });
+        if self.preparing && hostile && !miss {
             self.pull();
         }
         let bonus = self.shout_bonus();
@@ -1985,17 +2498,28 @@ impl LiveSession {
         let start = s.recorder.events.len();
         if c == Command::BattleShout
             && !s.battle_shout_exp.is_finite()
-            && self.config.session.starting_distance.is_some()
+            && (self.preparing || self.timeline.pull_at.is_some())
         {
             s.cur.bump(Add::Ap, bonus);
             s.refresh();
         }
         let before = s.rage;
+        s.recorder.ground_miss = miss;
         s.manual_cast(c, queued);
+        s.recorder.history.finish(s.rage);
+        s.recorder.ground_miss = false;
+        if let Some(source) = s.take_interrupt() {
+            self.encounter
+                .interrupt("target", s.t, source, &mut s.recorder.events);
+        }
         if self.started {
             self.timeline.record(s, start);
         } else if before < s.rage || c == Command::Bloodrage {
             self.reset_decay();
+        }
+        self.sync_casts(None);
+        if c == Command::Bloodthirst {
+            self.spatial.advance(0.0, self.run_speed());
         }
     }
 
@@ -2006,7 +2530,7 @@ impl LiveSession {
         self.finished = true;
         let s = &mut self.sim;
         if !self.started {
-            s.t = 0.0;
+            self.timeline.prep_casts = s.recorder.prep_casts.take().unwrap_or_default();
             s.tally = Tally::new(&s.p);
             s.recorder.death_wishes = 0;
             return;
@@ -2040,16 +2564,49 @@ impl LiveSession {
             return events;
         }
         let delta = seconds - self.time_error;
-        let goal = (self.sim.t + delta).min(self.sim.end);
+        let elapsed = self.pull_at + self.sim.t + seconds;
+        let requested = if seconds > 0.0 && elapsed == self.pull_at + self.sim.end {
+            self.sim.end
+        } else if let Some(path) = self.travel
+            && seconds > 0.0
+            && elapsed == path.start + path.duration
+        {
+            (path.start - self.pull_at) + path.duration
+        } else {
+            self.sim.t + delta
+        };
+        let goal = requested.max(self.sim.t).min(self.sim.end);
         self.time_error = (goal - self.sim.t) - delta;
         while self.sim.t < goal || self.sim.next_event() <= self.sim.t && self.sim.t < self.sim.end
         {
             let landing = self
                 .travel
                 .map_or(INF, |p| (p.start - self.pull_at) + p.duration);
-            let s = &mut self.sim;
+            let s = &self.sim;
             let event = s.next_event();
-            let mut next = goal.min(event).min(s.next_decision_boundary()).min(landing);
+            let mut next = goal
+                .min(event)
+                .min(landing)
+                .min(s.next_live_event())
+                .min(self.encounter.next());
+            if !self.replaying {
+                next = next.min(s.next_decision_boundary());
+                if self.mode == Mode::Manual {
+                    for info in &self.commands {
+                        if let Command::Reactive(action) = info.action {
+                            let ready = s.reactive_ready(action);
+                            if ready > s.t {
+                                next = next.min(ready);
+                            }
+                        }
+                    }
+                }
+            } else if s.battle_shout_exp > s.t {
+                next = next.min(s.battle_shout_exp);
+            }
+            if s.recorder.speed_until > s.t {
+                next = next.min(s.recorder.speed_until);
+            }
             if self.stun_end > s.t {
                 next = next.min(self.stun_end);
             }
@@ -2059,6 +2616,7 @@ impl LiveSession {
             if !s.in_execute() {
                 next = next.min(s.exec_at);
             }
+            let (next, position) = self.forecast(next);
             if !self.replaying && next > s.t {
                 let dt = next - s.t;
                 let advised = if s.gcd_free() {
@@ -2074,19 +2632,36 @@ impl LiveSession {
                 if let Some(c) = advised {
                     *self.idle_by_command.entry(c.id()).or_default() += dt;
                 }
+                let contact = self.contact();
                 self.timeline
-                    .measure(s, &self.commands, next, advised, self.travel.is_some());
+                    .measure(s, &self.commands, next, advised, contact);
             }
             let enter = !s.in_execute() && next >= s.exec_at;
             let fade = s.t < s.battle_shout_exp && next >= s.battle_shout_exp;
-            s.t = next;
+            let slow = s.t < s.recorder.speed_until && next >= s.recorder.speed_until;
+            self.sim.t = next;
+            if self.sim.cast_until == next {
+                self.sync_casts(None);
+            }
+            self.spatial = position;
+            self.sync_contact();
+            if next >= self.encounter.next() {
+                self.process_encounter();
+            }
+            if next >= self.sim.next_action_event() {
+                let start = self.sim.recorder.events.len();
+                self.sim.process_action_events();
+                if !self.replaying {
+                    self.timeline.record(&self.sim, start);
+                }
+            }
+            if slow {
+                self.finish_speed();
+            }
+            let s = &mut self.sim;
             if next == self.stun_end {
-                let name = if self.dash_ready[0].is_finite() {
-                    "Charge Stun"
-                } else {
-                    "Intercept Stun"
-                };
-                s.recorder.effect(next, "stun", name, "target", "fade");
+                s.recorder
+                    .effect(next, "stun", self.stun_name, "target", "fade");
                 self.stun_end = -INF;
             }
             if next >= s.end {
@@ -2100,7 +2675,7 @@ impl LiveSession {
                 });
             }
             if fade {
-                if self.config.session.starting_distance.is_some() {
+                if self.timeline.pull_at.is_some() {
                     self.expire_shout();
                 } else {
                     s.recorder
@@ -2111,25 +2686,20 @@ impl LiveSession {
                 self.arrive();
             }
             let s = &mut self.sim;
-            if next == event || next == landing {
-                let start = s.recorder.events.len();
-                s.measured_step(&self.commands, &mut self.decisions);
-                self.timeline.record(s, start);
+            if next == event || next == landing || s.next_event() <= next {
+                if self.replaying {
+                    s.step();
+                } else {
+                    let start = s.recorder.events.len();
+                    s.measured_step(&self.commands, &mut self.decisions);
+                    self.timeline.record(s, start);
+                }
+                if s.cast_until > s.t {
+                    self.sync_casts(None);
+                }
             }
             if let Some(q) = self.queued.take_if(|q| q.at <= next) {
-                let c = q.command;
-                if let Err(reason) = self.check_action(c, next) {
-                    self.timeline.denied_at_release.push(PressResult {
-                        t: next,
-                        command: c.id(),
-                        outcome: PressOutcome::Denied,
-                        reason: Some(reason),
-                        cleared_swing: None,
-                    });
-                    self.deny(&c.id(), reason);
-                } else {
-                    self.cast(c, true);
-                }
+                self.release_queue(q);
             }
             events.append(&mut self.sim.recorder.events);
         }
@@ -2138,6 +2708,14 @@ impl LiveSession {
     }
 
     pub fn snapshot(&self) -> Snapshot<'_> {
+        self.snapshot_view(true)
+    }
+
+    pub fn motion_frame(&self) -> Snapshot<'_> {
+        self.snapshot_view(false)
+    }
+
+    fn snapshot_view(&self, include_commands: bool) -> Snapshot<'_> {
         let s = &self.sim;
         let t = s.t;
         let timer = |at: f64, total: f64| Timer {
@@ -2148,12 +2726,16 @@ impl LiveSession {
             },
             total,
         };
-        let commands = self
-            .commands
+        let visible = if include_commands {
+            self.commands.as_slice()
+        } else {
+            &[]
+        };
+        let commands = visible
             .iter()
             .map(|info| {
                 let c = info.action;
-                let reason = self.check_press(Some(c), t).err();
+                let reason = self.check_press(Some(c), t, None).err();
                 let ready = match c {
                     Command::Charge => self.dash_ready[0],
                     Command::Intercept => self.dash_ready[1],
@@ -2163,15 +2745,26 @@ impl LiveSession {
                     info.id.as_str(),
                     CommandState {
                         usable: reason.is_none(),
+                        queueable: matches!(reason, Some(DenyReason::Gcd | DenyReason::Cooldown))
+                            && self
+                                .check_press(Some(c), self.deadline(Some(c)), None)
+                                .is_ok(),
                         reason,
+                        underlying_reason: if reason == Some(DenyReason::Gcd) {
+                            s.check_requirements(c, t).err()
+                        } else {
+                            None
+                        },
                         cooldown: timer(ready, info.cooldown.max(ready - t)),
                     },
                 )
             })
             .collect();
-        let (auras, mut target_auras) = s.aura_views();
+        let (mut auras, mut target_auras) = s.aura_views();
+        self.settings_auras(&mut auras, &mut target_auras);
         if self.stun_end > t {
             target_auras.push(AuraView {
+                setting: None,
                 id: "stun".into(),
                 name: "Stunned".into(),
                 remaining: Some(self.stun_end - t),
@@ -2179,6 +2772,16 @@ impl LiveSession {
             });
         }
         Snapshot {
+            world: self.world_view(&auras, &target_auras),
+            player_health: s.player_health(),
+            equipment: s.equipment(),
+            in_melee: self.spatial.in_melee(),
+            facing_target: self.spatial.facing_target(),
+            in_front: self.spatial.in_front(),
+            moving: self.spatial.moving(),
+            airborne: self.spatial.airborne(),
+            speed: self.run_speed(),
+            turning: self.spatial.player.turn,
             phase: if self.started { "fight" } else { "prepull" },
             elapsed: self.pull_at + t,
             distance: self.position(),
@@ -2199,12 +2802,12 @@ impl LiveSession {
                     .as_ref()
                     .map(|_| timer(s.oh_at, s.swing_duration(Hand::Off))),
             },
-            auto_attacking: s.recorder.auto_attacking(),
+            auto_attacking: !s.recorder.attack_stopped,
             heroic_strike_queued: s.hs_queued || s.hs_pending.is_finite(),
             cleave_queued: s.recorder.cleave_queued,
             overpower_window: (s.op_exp - t).max(0.0),
             in_execute: self.started && s.in_execute(),
-            target_health_pct: if self.started { 1.0 - t / s.end } else { 1.0 },
+            target_health_pct: self.target_health_pct(),
             attack_power: s.ap,
             damage: s.dmg,
             dps: if t > 0.0 { s.dmg / t } else { 0.0 },
@@ -2229,15 +2832,17 @@ impl LiveSession {
                 crits,
             });
         }
-        if let Some(damage) = self.intercept {
+        let [damage, count, crits] = self.intercept;
+        if count > 0.0 {
             tally.sources.push(SourceLine {
                 source: "intercept".into(),
                 label: "Intercept".into(),
                 damage,
-                count: 1.0,
-                crits: if damage > 65.0 { 1.0 } else { 0.0 },
+                count,
+                crits,
             });
         }
+        s.recorder.actions.add_tally(&mut tally);
         tally.utility.push(NamedCount {
             name: "Death Wish".into(),
             count: f64::from(s.recorder.death_wishes),
@@ -2262,7 +2867,10 @@ impl LiveSession {
             gcd_idle_seconds: self.idle,
             castable_idle_seconds: self.idle_by_command.values().sum::<f64>().min(self.idle),
             idle_by_command: self.idle_by_command.clone(),
-            timeline: Some(self.timeline.clone()),
+            timeline: Some(Timeline {
+                history: s.recorder.history.entries(),
+                ..self.timeline.clone()
+            }),
             overpower_windows: Windows {
                 opened: s.recorder.windows,
                 used: s.tally.count[Src::Overpower as usize] as u32,

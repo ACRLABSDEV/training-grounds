@@ -1,19 +1,27 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const trainerRoot = resolve(process.argv[2] ?? fileURLToPath(new URL("../trainer", import.meta.url)));
 const replayDir = resolve(process.argv[3] ?? trainerRoot + "/.target/rules/r4/replay");
-const engine = await import(trainerRoot + "/engine-wasm/pkg/forever_trainer_engine.js");
+const dist = process.env.GAUNTLET_DIST;
+const pkg = process.env.GAUNTLET_WASM || (dist ? resolve(dist, "engine") : resolve(trainerRoot, "engine-wasm/pkg"));
+const engine = await import(resolve(pkg, "forever_trainer_engine.js"));
 const read = path => readFileSync(resolve(trainerRoot, path));
 const rows = path => read(path).toString().trim().split("\n").map(JSON.parse);
-await engine.default({ module_or_path: read("engine-wasm/pkg/forever_trainer_engine_bg.wasm") });
-const profile = JSON.parse(read("profile/profile.json"));
+const wasm = read(resolve(pkg, "forever_trainer_engine_bg.wasm"));
+const wasmSha256 = createHash("sha256").update(wasm).digest("hex");
+await engine.default({ module_or_path: wasm });
+const profile = JSON.parse(read(process.env.GAUNTLET_PROFILE || resolve(dist || trainerRoot, "profile/profile.json")));
 const index = JSON.parse(read("gauntlet/bar/combat/index.json"));
 const config = JSON.parse(engine.default_config(profile.character.race));
-config.gear = profile.gear.trainer.filter(g => g.id).map(({ slot, id, enchant }) => ({ slot, id, enchant }));
+config.gear = (profile.gear.planned ?? profile.gear.trainer).filter(g => g.id).map(({ slot, id, enchant }) => ({ slot, id, enchant }));
+if (profile.ragePotion && "ragePotion" in config.consumables) config.consumables.ragePotion = profile.ragePotion;
+if (profile.itemCounts?.[config.consumables.dynamiteName] === 0) config.consumables.dynamite = false;
+assert.deepEqual(config.gear.filter(g => g.enchant === 2543).map(g => g.slot).sort(), ["head", "legs"]);
 config.talents = profile.talents.trainer.string;
 config.encounter.variation = config.rotation.startingRage = 0;
 config.session.autoPrepull = config.rotation.prepull = false;
@@ -26,25 +34,57 @@ const expected = {
   5: [[35.579, "berserker_stance", 35.588]],
 };
 
-function run(pull, presses, input, seed, inspect = false) {
+function run(pull, presses, input, seed, inspect = false, { exact = false, snapshots = "none" } = {}) {
   const session = new engine.Session(input, seed, "manual");
   session.start();
+  if (snapshots === "initial") session.snapshot();
   const events = [];
   let now = 0;
   for (const press of presses) {
     events.push(...JSON.parse(session.advance(press.t - now)));
     now = press.t;
-    const before = inspect && JSON.parse(session.snapshot());
+    const before = (inspect || snapshots === "each") && JSON.parse(session.snapshot());
     const result = JSON.parse(session.press(press.id));
     if (inspect && result.reason) {
       const { rage, stance, overpowerWindow, heroicStrikeQueued } = before;
       console.log(pull, press.t, press.id, result.reason, { rage, stance, overpowerWindow, heroicStrikeQueued });
     }
   }
-  events.push(...JSON.parse(session.advance(config.encounter.duration)));
+  events.push(...JSON.parse(session.advance(config.encounter.duration - (exact ? now : 0))));
   const report = JSON.parse(session.finish());
   session.free();
   return { report, events };
+}
+
+function checkDirectStart(presses, seed, expected, events) {
+  const trace = rows => rows.filter(e => e.kind === "damage").map(e => [e.t, e.source, e.amount, e.outcome]);
+  const reference = trace(events);
+  const cases = [];
+  for (const startingDistance of [null, 15]) {
+    const scoped = { ...config, session: { ...config.session, startingDistance } };
+    for (const exact of [false, true]) {
+      for (const snapshots of ["initial", "each", "none"]) {
+        const { report, events } = run(5, presses, JSON.stringify(scoped), seed, false, { exact, snapshots });
+        const damage = trace(events);
+        const difference = damage.findIndex((e, i) => e.some((v, j) => reference[i]?.[j] !== v));
+        cases.push({
+          startingDistance, exact, snapshots, seconds: report.tally.seconds, damage: report.tally.damage,
+          events: damage.length, firstDifference: difference,
+          afterShout: damage.find(([t]) => t > 180),
+        });
+      }
+    }
+  }
+  const proof = { wasmSha256, pull: 5, seed, presses: presses.length, directStart: true, cases };
+  writeFileSync(resolve(replayDir, "end-parity.json"), JSON.stringify(proof, null, 2) + "\n");
+  for (const observation of cases) {
+    assert.ok(observation.afterShout);
+    assert.equal(observation.firstDifference, -1, JSON.stringify(observation));
+    assert.equal(observation.events, reference.length);
+    assert.equal(observation.damage, expected.tally.damage);
+    assert.equal(observation.seconds, config.encounter.duration);
+  }
+  console.log("Direct start matched across distance, advance and snapshot controls", cases.length, wasmSha256);
 }
 
 function checkSwingRage(pull, trainer, events, samples) {
@@ -91,7 +131,7 @@ function sample(label, swings, isCrit) {
 
 for (const pull of [3, 4, 5]) {
   const seed = { 3: 61, 4: 68, 5: 75 }[pull];
-  execFileSync(process.execPath, [trainerRoot + "/gauntlet/tools/replay.mjs", trainerRoot, String(pull), replayDir, String(seed)], { stdio: "inherit" });
+  execFileSync(process.execPath, [trainerRoot + "/gauntlet/tools/replay.mjs", trainerRoot, String(pull), replayDir, String(seed), "plan", "--full-diagnostic"], { stdio: "inherit" });
   const path = replayDir + "/pull_" + pull;
   assert.deepEqual(read(path + "_game.jsonl"), read(`gauntlet/rounds/r3/verdicts/rules/fight_${pull}_${pull === 3 ? "B" : "A"}.jsonl`));
   const game = rows(path + "_game.jsonl");
@@ -102,7 +142,11 @@ for (const pull of [3, 4, 5]) {
   config.encounter.duration = index[pull - 1].seconds;
   const { report, events } = run(pull, presses, JSON.stringify(config), seed, true);
   const resultAt = t => report.presses[presses.findIndex(p => p.t === t)];
-  assert.equal(report.tally.damage, JSON.parse(read(path + "_analysis.json")).tally.damage);
+  const replay = JSON.parse(read(path + "_analysis.json"));
+  assert.equal(replay.provenance.wasmSha256, wasmSha256);
+  assert.deepEqual(replay.config, config);
+  assert.equal(report.tally.damage, replay.tally.damage);
+  if (pull === 5 && "startingDistance" in config.session) checkDirectStart(presses, seed, report, events);
   checkSwingRage(pull, trainer, events, report.timeline.samples);
   const casts = events.filter(e => e.kind === "cast");
   if (pull === 4) {
