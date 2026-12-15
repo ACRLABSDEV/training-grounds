@@ -16,7 +16,6 @@ art/lines/**
 .runs/
 node_modules/
 dist/
-pkg/
 target/
 !art/lines/target/
 art/lines/target/proof/
@@ -25,6 +24,7 @@ __pycache__/
 *.blend
 *.blend1
 *.glb
+!app/public/assets/*.glb
 *.npz
 *.wav
 *.mp4
@@ -39,6 +39,3 @@ frozen/
 .eyes/
 art/out/
 art/next/
-app/public/assets/
-app/public/engine/
-app/public/profile/profile.json

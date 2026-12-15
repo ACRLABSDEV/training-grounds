@@ -1,0 +1,2622 @@
+{
+  "schema": 1,
+  "capturedAt": "2026-12-14 20:04:23",
+  "bankCapturedAt": "2026-12-14 19:29:18",
+  "character": {
+    "name": "Quanta",
+    "race": "Troll",
+    "class": "Warrior",
+    "level": 60
+  },
+  "talents": {
+    "saved": {
+      "spec": "fury",
+      "nodes": [
+        {
+          "name": "Death Wish",
+          "rank": 1,
+          "maxRanks": 1
+        },
+        {
+          "name": "Flurry",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
+          "name": "Bloodthirst",
+          "rank": 1,
+          "maxRanks": 1
+        },
+        {
+          "name": "Enrage",
+          "rank": 4,
+          "maxRanks": 5
+        },
+        {
+          "name": "Improved Execute",
+          "rank": 2,
+          "maxRanks": 2
+        },
+        {
+          "name": "Dual Wield Specialization",
+          "rank": 5,
+          "maxRanks": 5
+        },
+        {
+          "name": "Unbridled Wrath",
+          "rank": 5,
+          "maxRanks": 5
+        },
+        {
+          "name": "Cruelty",
+          "rank": 5,
+          "maxRanks": 5
+        },
+        {
+          "name": "Impale",
+          "rank": 2,
+          "maxRanks": 2
+        },
+        {
+          "name": "Deep Wounds",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
+          "name": "Anger Management",
+          "rank": 1,
+          "maxRanks": 1
+        },
+        {
+          "name": "Improved Overpower",
+          "rank": 2,
+          "maxRanks": 2
+        },
+        {
+          "name": "Furious Precision",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
+          "name": "Improved Tactical Mastery",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
+          "name": "Improved Rend",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
+          "name": "Improved Heroic Strike",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
+          "name": "Improved Whirlwind",
+          "rank": 2,
+          "maxRanks": 2
+        },
+        {
+          "name": "Improved Berserker Rage",
+          "rank": 2,
+          "maxRanks": 2
+        },
+        {
+          "name": "Reckless Swings",
+          "rank": 1,
+          "maxRanks": 1
+        }
+      ]
+    },
+    "trainer": {
+      "string": "30303213002-050530045122100231",
+      "origin": "saved"
+    }
+  },
+  "gear": {
+    "worn": [
+      {
+        "slot": "head",
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "enchant": 2543,
+        "origin": "worn"
+      },
+      {
+        "slot": "neck",
+        "id": 22150,
+        "name": "Beads of Ogre Might",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "shoulder",
+        "id": 226858,
+        "name": "Spaulders of Heroism",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "shirt",
+        "id": 270334,
+        "name": "Sweat-Stained Shirt",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "chest",
+        "id": 272479,
+        "name": "Premier Mortarplate Armor",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "waist",
+        "id": 272403,
+        "name": "Valiant's Waistguard",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "legs",
+        "id": 226859,
+        "name": "Legplates of Heroism",
+        "enchant": 2543,
+        "origin": "worn"
+      },
+      {
+        "slot": "feet",
+        "id": 226857,
+        "name": "Battleboots of Heroism",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "wrist",
+        "id": 12936,
+        "name": "Battleborn Armbraces",
+        "enchant": 927,
+        "origin": "worn"
+      },
+      {
+        "slot": "hands",
+        "id": 226861,
+        "name": "Gauntlets of Heroism",
+        "enchant": 927,
+        "origin": "worn"
+      },
+      {
+        "slot": "finger1",
+        "id": 272408,
+        "name": "Cutthroat's Signet",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "finger2",
+        "id": 19325,
+        "name": "Don Julio's Band",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "trinket1",
+        "id": 274444,
+        "name": "Greater Insignia of the Horde",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "trinket2",
+        "id": 20130,
+        "name": "Diamond Flask",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "back",
+        "id": 272414,
+        "name": "Howler's Furs",
+        "enchant": 0,
+        "origin": "worn"
+      },
+      {
+        "slot": "mainHand",
+        "id": 22384,
+        "name": "Persuader",
+        "enchant": 1900,
+        "origin": "worn"
+      },
+      {
+        "slot": "offHand",
+        "id": 19103,
+        "name": "Frostbite",
+        "enchant": 1900,
+        "origin": "worn"
+      },
+      {
+        "slot": "ranged",
+        "id": 19107,
+        "name": "Bloodseeker",
+        "enchant": 0,
+        "origin": "worn"
+      }
+    ],
+    "trainer": [
+      {
+        "slot": "head",
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "enchant": 2543,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "neck",
+        "id": 22150,
+        "name": "Beads of Ogre Might",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "shoulder",
+        "id": 226858,
+        "name": "Spaulders of Heroism",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "back",
+        "id": 272414,
+        "name": "Howler's Furs",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "chest",
+        "id": 272479,
+        "name": "Premier Mortarplate Armor",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "wrist",
+        "id": 12936,
+        "name": "Battleborn Armbraces",
+        "enchant": 927,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "hands",
+        "id": 226861,
+        "name": "Gauntlets of Heroism",
+        "enchant": 927,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "waist",
+        "id": 272403,
+        "name": "Valiant's Waistguard",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "legs",
+        "id": 226859,
+        "name": "Legplates of Heroism",
+        "enchant": 2543,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "feet",
+        "id": 226857,
+        "name": "Battleboots of Heroism",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "finger1",
+        "id": 272408,
+        "name": "Cutthroat's Signet",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "finger2",
+        "id": 19325,
+        "name": "Don Julio's Band",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "trinket1",
+        "id": 274444,
+        "name": "Greater Insignia of the Horde",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "trinket2",
+        "id": 20130,
+        "name": "Diamond Flask",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "mainHand",
+        "id": 22384,
+        "name": "Persuader",
+        "enchant": 1900,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "offHand",
+        "id": 19103,
+        "name": "Frostbite",
+        "enchant": 1900,
+        "origin": "worn",
+        "source": "equipment"
+      },
+      {
+        "slot": "ranged",
+        "id": 19107,
+        "name": "Bloodseeker",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
+      }
+    ],
+    "planned": [
+      {
+        "slot": "head",
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "enchant": 2543,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "neck",
+        "id": 15411,
+        "name": "Mark of Fordring",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "shoulder",
+        "id": 226858,
+        "name": "Spaulders of Heroism",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "back",
+        "id": 272414,
+        "name": "Howler's Furs",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "chest",
+        "id": 252484,
+        "name": "Timbermaw Tunic",
+        "enchant": 928,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "wrist",
+        "id": 12936,
+        "name": "Battleborn Armbraces",
+        "enchant": 927,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "hands",
+        "id": 226861,
+        "name": "Gauntlets of Heroism",
+        "enchant": 927,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "waist",
+        "id": 272403,
+        "name": "Valiant's Waistguard",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "legs",
+        "id": 226859,
+        "name": "Legplates of Heroism",
+        "enchant": 2543,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "feet",
+        "id": 226857,
+        "name": "Battleboots of Heroism",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "finger1",
+        "id": 272408,
+        "name": "Cutthroat's Signet",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "finger2",
+        "id": 19325,
+        "name": "Don Julio's Band",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "trinket1",
+        "id": 22321,
+        "name": "Heart of Wyrmthalak",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "trinket2",
+        "id": 19289,
+        "name": "Darkmoon Card: Maelstrom",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "mainHand",
+        "id": 22384,
+        "name": "Persuader",
+        "enchant": 1900,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "offHand",
+        "id": 19103,
+        "name": "Frostbite",
+        "enchant": 1900,
+        "origin": "off-hand-macro",
+        "source": "equipment"
+      },
+      {
+        "slot": "ranged",
+        "id": 19107,
+        "name": "Bloodseeker",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      }
+    ],
+    "previous": {
+      "capturedAt": "2026-12-14 18:47:38",
+      "worn": [
+        {
+          "slot": "head",
+          "id": 16731,
+          "name": "Helm of Valor",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "neck",
+          "id": 22150,
+          "name": "Beads of Ogre Might",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "shoulder",
+          "id": 226858,
+          "name": "Spaulders of Heroism",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "back",
+          "id": 272414,
+          "name": "Howler's Furs",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "chest",
+          "id": 272479,
+          "name": "Premier Mortarplate Armor",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "wrist",
+          "id": 12936,
+          "name": "Battleborn Armbraces",
+          "enchant": 927,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "hands",
+          "id": 226861,
+          "name": "Gauntlets of Heroism",
+          "enchant": 927,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "waist",
+          "id": 272403,
+          "name": "Valiant's Waistguard",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "legs",
+          "id": 226859,
+          "name": "Legplates of Heroism",
+          "enchant": 2543,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "feet",
+          "id": 226857,
+          "name": "Battleboots of Heroism",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "finger1",
+          "id": 272408,
+          "name": "Cutthroat's Signet",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "finger2",
+          "id": 19325,
+          "name": "Don Julio's Band",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "trinket1",
+          "id": 274444,
+          "name": "Greater Insignia of the Horde",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "trinket2",
+          "id": 20130,
+          "name": "Diamond Flask",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "mainHand",
+          "id": 22384,
+          "name": "Persuader",
+          "enchant": 1900,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "offHand",
+          "id": 19103,
+          "name": "Frostbite",
+          "enchant": 1900,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "ranged",
+          "id": 19107,
+          "name": "Bloodseeker",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        }
+      ]
+    }
+  },
+  "binds": [
+    {
+      "key": "BUTTON3",
+      "command": "TOGGLEPINGLISTENER",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "X",
+      "command": "MULTIACTIONBAR5BUTTON7",
+      "slot": 151,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "Z",
+      "command": "NONE",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "NUMLOCK",
+      "command": "NONE",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "CTRL-F1",
+      "command": "NONE",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "CTRL-F2",
+      "command": "NONE",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "CTRL-F3",
+      "command": "NONE",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-1",
+      "command": "MULTIACTIONBAR1BUTTON1",
+      "slot": 61,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-2",
+      "command": "MULTIACTIONBAR1BUTTON2",
+      "slot": 62,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-3",
+      "command": "MULTIACTIONBAR1BUTTON3",
+      "slot": 63,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-4",
+      "command": "MULTIACTIONBAR1BUTTON4",
+      "slot": 64,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-5",
+      "command": "MULTIACTIONBAR1BUTTON5",
+      "slot": 65,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-6",
+      "command": "MULTIACTIONBAR1BUTTON6",
+      "slot": 66,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-MOUSEWHEELUP",
+      "command": "CAMERAZOOMOUT",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-MOUSEWHEELDOWN",
+      "command": "CAMERAZOOMIN",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "G",
+      "command": "MULTIACTIONBAR5BUTTON6",
+      "slot": 150,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "F",
+      "command": "MULTIACTIONBAR5BUTTON5",
+      "slot": 149,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-Z",
+      "command": "NONE",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "MOUSEWHEELUP",
+      "command": "MULTIACTIONBAR5BUTTON1",
+      "slot": 145,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "MOUSEWHEELDOWN",
+      "command": "MULTIACTIONBAR5BUTTON2",
+      "slot": 146,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "`",
+      "command": "TOGGLEAUTORUN",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-1",
+      "command": "MULTIACTIONBAR2BUTTON1",
+      "slot": 49,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-2",
+      "command": "MULTIACTIONBAR2BUTTON2",
+      "slot": 50,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-8",
+      "command": "MULTIACTIONBAR1BUTTON8",
+      "slot": 68,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT--",
+      "command": "MULTIACTIONBAR1BUTTON11",
+      "slot": 71,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-4",
+      "command": "MULTIACTIONBAR2BUTTON4",
+      "slot": 52,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-5",
+      "command": "MULTIACTIONBAR2BUTTON5",
+      "slot": 53,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-3",
+      "command": "MULTIACTIONBAR2BUTTON3",
+      "slot": 51,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-7",
+      "command": "MULTIACTIONBAR1BUTTON7",
+      "slot": 67,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-9",
+      "command": "MULTIACTIONBAR1BUTTON9",
+      "slot": 69,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-0",
+      "command": "MULTIACTIONBAR1BUTTON10",
+      "slot": 70,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-=",
+      "command": "MULTIACTIONBAR1BUTTON12",
+      "slot": 72,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-8",
+      "command": "MULTIACTIONBAR2BUTTON8",
+      "slot": 56,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-7",
+      "command": "MULTIACTIONBAR2BUTTON7",
+      "slot": 55,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-6",
+      "command": "MULTIACTIONBAR2BUTTON6",
+      "slot": 54,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-0",
+      "command": "MULTIACTIONBAR2BUTTON10",
+      "slot": 58,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META--",
+      "command": "MULTIACTIONBAR2BUTTON11",
+      "slot": 59,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-=",
+      "command": "MULTIACTIONBAR2BUTTON12",
+      "slot": 60,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-9",
+      "command": "MULTIACTIONBAR2BUTTON9",
+      "slot": 57,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-1",
+      "command": "MULTIACTIONBAR4BUTTON1",
+      "slot": 37,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-2",
+      "command": "MULTIACTIONBAR4BUTTON2",
+      "slot": 38,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-3",
+      "command": "MULTIACTIONBAR4BUTTON3",
+      "slot": 39,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-4",
+      "command": "MULTIACTIONBAR4BUTTON4",
+      "slot": 40,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-5",
+      "command": "MULTIACTIONBAR4BUTTON5",
+      "slot": 41,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-6",
+      "command": "MULTIACTIONBAR4BUTTON6",
+      "slot": 42,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-7",
+      "command": "MULTIACTIONBAR4BUTTON7",
+      "slot": 43,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-8",
+      "command": "MULTIACTIONBAR4BUTTON8",
+      "slot": 44,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-9",
+      "command": "MULTIACTIONBAR4BUTTON9",
+      "slot": 45,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-0",
+      "command": "MULTIACTIONBAR4BUTTON10",
+      "slot": 46,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META--",
+      "command": "MULTIACTIONBAR4BUTTON11",
+      "slot": 47,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-META-=",
+      "command": "MULTIACTIONBAR4BUTTON12",
+      "slot": 48,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-1",
+      "command": "MULTIACTIONBAR3BUTTON1",
+      "slot": 25,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-2",
+      "command": "MULTIACTIONBAR3BUTTON2",
+      "slot": 26,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-3",
+      "command": "MULTIACTIONBAR3BUTTON3",
+      "slot": 27,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-6",
+      "command": "MULTIACTIONBAR3BUTTON6",
+      "slot": 30,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-9",
+      "command": "MULTIACTIONBAR3BUTTON9",
+      "slot": 33,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-0",
+      "command": "MULTIACTIONBAR3BUTTON10",
+      "slot": 34,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT--",
+      "command": "MULTIACTIONBAR3BUTTON11",
+      "slot": 35,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-=",
+      "command": "MULTIACTIONBAR3BUTTON12",
+      "slot": 36,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-MOUSEWHEELUP",
+      "command": "MULTIACTIONBAR5BUTTON3",
+      "slot": 147,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-MOUSEWHEELDOWN",
+      "command": "MULTIACTIONBAR5BUTTON4",
+      "slot": 148,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-Z",
+      "command": "NONE",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "SHIFT-BUTTON3",
+      "command": "PINGATTACK",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "META-BUTTON3",
+      "command": "PINGWARNING",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-4",
+      "command": "MULTIACTIONBAR3BUTTON4",
+      "slot": 28,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-5",
+      "command": "MULTIACTIONBAR3BUTTON5",
+      "slot": 29,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-7",
+      "command": "MULTIACTIONBAR3BUTTON7",
+      "slot": 31,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-8",
+      "command": "MULTIACTIONBAR3BUTTON8",
+      "slot": 32,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-MOUSEWHEELDOWN",
+      "command": "TARGETNEARESTENEMY",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-MOUSEWHEELUP",
+      "command": "TARGETNEARESTENEMYPLAYER",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "ALT-BUTTON3",
+      "command": "INTERACTTARGET",
+      "slot": null,
+      "paged": false,
+      "origin": "bindings-file"
+    },
+    {
+      "key": "1",
+      "command": "ACTIONBUTTON1",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "2",
+      "command": "ACTIONBUTTON2",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "3",
+      "command": "ACTIONBUTTON3",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "4",
+      "command": "ACTIONBUTTON4",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "5",
+      "command": "ACTIONBUTTON5",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "6",
+      "command": "ACTIONBUTTON6",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "7",
+      "command": "ACTIONBUTTON7",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "8",
+      "command": "ACTIONBUTTON8",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "9",
+      "command": "ACTIONBUTTON9",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "0",
+      "command": "ACTIONBUTTON10",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "-",
+      "command": "ACTIONBUTTON11",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "=",
+      "command": "ACTIONBUTTON12",
+      "slot": null,
+      "paged": true,
+      "origin": "client-default"
+    },
+    {
+      "key": "Q",
+      "command": "TURNLEFT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
+    },
+    {
+      "key": "E",
+      "command": "TURNRIGHT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
+    },
+    {
+      "key": "A",
+      "command": "STRAFELEFT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
+    },
+    {
+      "key": "D",
+      "command": "STRAFERIGHT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
+    }
+  ],
+  "stancePages": {
+    "battle": 73,
+    "defensive": 85,
+    "berserker": 97
+  },
+  "slots": {
+    "1": {
+      "type": "spell",
+      "name": "Attack",
+      "id": 6603
+    },
+    "2": {
+      "type": "spell",
+      "name": "Heroic Strike",
+      "id": 11567
+    },
+    "3": {
+      "type": "spell",
+      "name": "Shoot Bow",
+      "id": 2480
+    },
+    "4": {
+      "type": "spell",
+      "name": "Shoot Gun",
+      "id": 7918
+    },
+    "5": {
+      "type": "spell",
+      "name": "Shoot Crossbow",
+      "id": 7919
+    },
+    "10": {
+      "type": "spell",
+      "name": "Berserking",
+      "id": 20554
+    },
+    "11": {
+      "type": "spell",
+      "name": "Rapid Regeneration",
+      "id": 1260270
+    },
+    "12": {
+      "type": "item",
+      "name": "Tough Jerky",
+      "id": 117
+    },
+    "25": {
+      "type": "item",
+      "name": "Swiftness Potion",
+      "id": 2459
+    },
+    "26": {
+      "type": "item",
+      "name": "Free Action Potion",
+      "id": 5634
+    },
+    "27": {
+      "type": "macro",
+      "name": "boom",
+      "id": 3
+    },
+    "28": {
+      "type": "item",
+      "name": "Greater Stoneshield Potion",
+      "id": 13455
+    },
+    "29": {
+      "type": "item",
+      "name": "Major Frenzy Potion",
+      "id": 250943
+    },
+    "30": {
+      "type": "item",
+      "name": "Limited Invulnerability Potion",
+      "id": 3387
+    },
+    "31": {
+      "type": "macro",
+      "name": "Gadget",
+      "id": 11
+    },
+    "32": {
+      "type": "macro",
+      "name": "Helm",
+      "id": 16
+    },
+    "33": {
+      "type": "macro",
+      "name": "LipTaunt",
+      "id": 1161
+    },
+    "34": {
+      "type": "macro",
+      "name": "Cross",
+      "id": 5
+    },
+    "35": {
+      "type": "macro",
+      "name": "Skull",
+      "id": 33
+    },
+    "36": {
+      "type": "item",
+      "name": "Greater Fire Protection Potion",
+      "id": 13457
+    },
+    "37": {
+      "type": "spell",
+      "name": "Rapid Regeneration",
+      "id": 1260270
+    },
+    "38": {
+      "type": "mount",
+      "name": "Mount 38",
+      "id": 38
+    },
+    "39": {
+      "type": "macro",
+      "name": "FindMob",
+      "id": 10
+    },
+    "40": {
+      "type": "macro",
+      "name": "SetDamage",
+      "id": 28
+    },
+    "41": {
+      "type": "macro",
+      "name": "SetTank",
+      "id": 31
+    },
+    "42": {
+      "type": "item",
+      "name": "Deep Fried Plantains",
+      "id": 8953
+    },
+    "43": {
+      "type": "macro",
+      "name": "SetResist",
+      "id": 30
+    },
+    "44": {
+      "type": "macro",
+      "name": "SetPvP",
+      "id": 29
+    },
+    "47": {
+      "type": "item",
+      "name": "Hearthstone",
+      "id": 6948
+    },
+    "49": {
+      "type": "spell",
+      "name": "Battle Stance",
+      "id": 2457
+    },
+    "50": {
+      "type": "macro",
+      "name": "DefShield",
+      "id": 71
+    },
+    "51": {
+      "type": "macro",
+      "name": "ZerkDual",
+      "id": 2458
+    },
+    "52": {
+      "type": "macro",
+      "name": "Trinket2",
+      "id": 51
+    },
+    "53": {
+      "type": "macro",
+      "name": "Trinket1",
+      "id": 52
+    },
+    "54": {
+      "type": "macro",
+      "name": "Slam",
+      "id": 11605
+    },
+    "55": {
+      "type": "macro",
+      "name": "Stone",
+      "id": 36
+    },
+    "56": {
+      "type": "macro",
+      "name": "HealPot",
+      "id": 15
+    },
+    "57": {
+      "type": "spell",
+      "name": "Challenging Shout",
+      "id": 1161
+    },
+    "58": {
+      "type": "macro",
+      "name": "Bandage",
+      "id": 2
+    },
+    "59": {
+      "type": "macro",
+      "name": "DisarmAny",
+      "id": 676
+    },
+    "60": {
+      "type": "spell",
+      "name": "Find Minerals",
+      "id": 2580
+    },
+    "61": {
+      "type": "item",
+      "name": "Great Rage Potion",
+      "id": 5633
+    },
+    "62": {
+      "type": "spell",
+      "name": "Shoot Crossbow",
+      "id": 7919
+    },
+    "63": {
+      "type": "item",
+      "name": "Goblin Sapper Charge",
+      "id": 10646
+    },
+    "64": {
+      "type": "macro",
+      "name": "VictoryRush",
+      "id": 402927
+    },
+    "65": {
+      "type": "macro",
+      "name": "ToHam",
+      "id": 7373
+    },
+    "66": {
+      "type": "spell",
+      "name": "Last Stand",
+      "id": 12975
+    },
+    "67": {
+      "type": "macro",
+      "name": "IntimShout",
+      "id": 5246
+    },
+    "68": {
+      "type": "macro",
+      "name": "Grenade",
+      "id": 14
+    },
+    "69": {
+      "type": "macro",
+      "name": "Mock",
+      "id": 20560
+    },
+    "70": {
+      "type": "macro",
+      "name": "ToClap",
+      "id": 11581
+    },
+    "71": {
+      "type": "spell",
+      "name": "Piercing Howl",
+      "id": 12323
+    },
+    "72": {
+      "type": "macro",
+      "name": "Stop",
+      "id": 37
+    },
+    "73": {
+      "type": "spell",
+      "name": "Reckless Swings",
+      "id": 1329555
+    },
+    "74": {
+      "type": "macro",
+      "name": "GapBD",
+      "id": 11578
+    },
+    "75": {
+      "type": "macro",
+      "name": "Overpower",
+      "id": 11585
+    },
+    "76": {
+      "type": "macro",
+      "name": "ToWhirl",
+      "id": 1680
+    },
+    "77": {
+      "type": "macro",
+      "name": "Strike",
+      "id": 23894
+    },
+    "78": {
+      "type": "macro",
+      "name": "Rend",
+      "id": 11574
+    },
+    "79": {
+      "type": "macro",
+      "name": "Execute",
+      "id": 20662
+    },
+    "80": {
+      "type": "macro",
+      "name": "Sunder",
+      "id": 11597
+    },
+    "81": {
+      "type": "macro",
+      "name": "FearBreak",
+      "id": 18499
+    },
+    "82": {
+      "type": "spell",
+      "name": "Berserking",
+      "id": 20554
+    },
+    "83": {
+      "type": "spell",
+      "name": "Death Wish",
+      "id": 12328
+    },
+    "84": {
+      "type": "spell",
+      "name": "Retaliation",
+      "id": 20230
+    },
+    "85": {
+      "type": "spell",
+      "name": "Reckless Swings",
+      "id": 1329555
+    },
+    "86": {
+      "type": "macro",
+      "name": "GapBD",
+      "id": 11578
+    },
+    "87": {
+      "type": "macro",
+      "name": "ThunderClap",
+      "id": 11581
+    },
+    "88": {
+      "type": "macro",
+      "name": "Revenge",
+      "id": 11601
+    },
+    "89": {
+      "type": "macro",
+      "name": "Strike",
+      "id": 23894
+    },
+    "90": {
+      "type": "spell",
+      "name": "Shield Block",
+      "id": 2565
+    },
+    "91": {
+      "type": "macro",
+      "name": "Rend",
+      "id": 11574
+    },
+    "92": {
+      "type": "macro",
+      "name": "Sunder",
+      "id": 11597
+    },
+    "93": {
+      "type": "macro",
+      "name": "Taunt",
+      "id": 355
+    },
+    "94": {
+      "type": "spell",
+      "name": "Berserking",
+      "id": 20554
+    },
+    "95": {
+      "type": "spell",
+      "name": "Death Wish",
+      "id": 12328
+    },
+    "96": {
+      "type": "spell",
+      "name": "Shield Wall",
+      "id": 871
+    },
+    "97": {
+      "type": "spell",
+      "name": "Reckless Swings",
+      "id": 1329555
+    },
+    "98": {
+      "type": "macro",
+      "name": "GapZ",
+      "id": 20617
+    },
+    "99": {
+      "type": "macro",
+      "name": "OPweave",
+      "id": 11585
+    },
+    "100": {
+      "type": "macro",
+      "name": "Whirlwind",
+      "id": 1680
+    },
+    "101": {
+      "type": "macro",
+      "name": "Strike",
+      "id": 23894
+    },
+    "102": {
+      "type": "macro",
+      "name": "ToRend",
+      "id": 11574
+    },
+    "103": {
+      "type": "macro",
+      "name": "Execute",
+      "id": 20662
+    },
+    "104": {
+      "type": "macro",
+      "name": "Sunder",
+      "id": 11597
+    },
+    "105": {
+      "type": "spell",
+      "name": "Berserker Rage",
+      "id": 18499
+    },
+    "106": {
+      "type": "spell",
+      "name": "Berserking",
+      "id": 20554
+    },
+    "107": {
+      "type": "spell",
+      "name": "Death Wish",
+      "id": 12328
+    },
+    "108": {
+      "type": "spell",
+      "name": "Recklessness",
+      "id": 1719
+    },
+    "109": {
+      "type": "spell",
+      "name": "Attack",
+      "id": 6603
+    },
+    "145": {
+      "type": "macro",
+      "name": "HeroicStrike",
+      "id": 11567
+    },
+    "146": {
+      "type": "macro",
+      "name": "Cleave",
+      "id": 20569
+    },
+    "147": {
+      "type": "spell",
+      "name": "Battle Shout",
+      "id": 11551
+    },
+    "148": {
+      "type": "spell",
+      "name": "Demoralizing Shout",
+      "id": 11556
+    },
+    "149": {
+      "type": "macro",
+      "name": "Kick",
+      "id": 6554
+    },
+    "150": {
+      "type": "macro",
+      "name": "FearBreak",
+      "id": 18499
+    },
+    "151": {
+      "type": "spell",
+      "name": "Bloodrage",
+      "id": 2687
+    }
+  },
+  "macros": {
+    "attack": {
+      "body": "#showtooltip Attack\n/startattack\n"
+    },
+    "Bandage": {
+      "body": "#showtooltip\n/use [@player] Heavy Runecloth Bandage\n"
+    },
+    "boom": {
+      "body": "#showtooltip Dense Dynamite\n/use [@cursor] Dense Dynamite\n",
+      "trainerBody": "#showtooltip SAF-T Clever Dynamite\n/use [@cursor] SAF-T Clever Dynamite\n",
+      "trainerReason": "Slot 27 uses Dense Dynamite."
+    },
+    "Cleave": {
+      "body": "#showtooltip Cleave\n/startattack\n/cast Cleave\n"
+    },
+    "Cross": {
+      "body": "/tm [@mouseover,harm,nodead][] 7\n"
+    },
+    "DefShield": {
+      "body": "#showtooltip Defensive Stance\n/cast Defensive Stance\n/equipslot [noequipped:Two-Hand/Two-Handed Axes/Two-Handed Maces/Two-Handed Swords/Polearms/Staves] 17 The Immovable Object\n"
+    },
+    "DisarmAny": {
+      "body": "#showtooltip Disarm\n/startattack\n/cast [stance:2] Disarm; Defensive Stance\n"
+    },
+    "Execute": {
+      "body": "#showtooltip Execute\n/startattack\n/cast Execute\n"
+    },
+    "FearBreak": {
+      "body": "#showtooltip Berserker Rage\n/cast [stance:3] Berserker Rage; Berserker Stance\n"
+    },
+    "FindMob": {
+      "body": "/target <mob name>\n/cleartarget [dead]\n"
+    },
+    "Gadget": {
+      "body": "#showtooltip\n/use 6\n/use 15\n"
+    },
+    "GapBD": {
+      "body": "#showtooltip\n/startattack\n/cast [nocombat] Charge; Berserker Stance\n"
+    },
+    "GapZ": {
+      "body": "#showtooltip\n/startattack\n/cast Intercept\n"
+    },
+    "Grenade": {
+      "body": "#showtooltip\n/use [@cursor] Thorium Grenade\n"
+    },
+    "HealPot": {
+      "body": "#showtooltip\n/use Major Healing Potion\n"
+    },
+    "Helm": {
+      "body": "#showtooltip\n/use 1\n"
+    },
+    "HeroicStrike": {
+      "body": "#showtooltip Heroic Strike\n/startattack\n/cast Heroic Strike\n"
+    },
+    "IntimShout": {
+      "body": "#showtooltip Intimidating Shout\n/cast Intimidating Shout\n/stopattack\n"
+    },
+    "Kick": {
+      "body": "#showtooltip [stance:3] Pummel; [equipped:Shields] Shield Bash; Pummel\n/startattack\n/cast [stance:3] Pummel; [equipped:Shields] Shield Bash; Berserker Stance\n"
+    },
+    "LipTaunt": {
+      "body": "#showtooltip Challenging Shout\n/use Limited Invulnerability Potion\n/cast Challenging Shout\n"
+    },
+    "Mock": {
+      "body": "#showtooltip Mocking Blow\n/startattack\n/cast [stance:1] Mocking Blow; Battle Stance\n"
+    },
+    "OPweave": {
+      "body": "#showtooltip Overpower\n/startattack\n/cast [stance:1] Overpower; Battle Stance\n"
+    },
+    "Overpower": {
+      "body": "#showtooltip Overpower\n/startattack\n/cast Overpower\n"
+    },
+    "Rend": {
+      "body": "#showtooltip Rend\n/startattack\n/cast Rend\n"
+    },
+    "revenge": {
+      "body": "#showtooltip Revenge\n/startattack\n/cast Revenge\n/cast Shield Block\n"
+    },
+    "Revenge": {
+      "body": "#showtooltip Revenge\n/startattack\n/cast Revenge\n"
+    },
+    "RS_MACRO": {
+      "body": ""
+    },
+    "SetDamage": {
+      "body": "/itemrack equip Damage\n"
+    },
+    "SetPvP": {
+      "body": "/itemrack equip PvP\n"
+    },
+    "SetResist": {
+      "body": "/itemrack equip Resist\n"
+    },
+    "SetTank": {
+      "body": "/itemrack equip Tank\n"
+    },
+    "shield": {
+      "body": "/castsequence reset=2 Shield Slam, Revenge\n/cast Shield Block\n"
+    },
+    "Skull": {
+      "body": "/tm [@mouseover,harm,nodead][] 8\n"
+    },
+    "Slam": {
+      "body": "#showtooltip Slam\n/startattack\n/cast Slam\n"
+    },
+    "StanceCD": {
+      "body": "#showtooltip\n/cast [stance:1] Retaliation; [stance:2] Shield Wall; [stance:3] Recklessness\n"
+    },
+    "Stone": {
+      "body": "#showtooltip\n/use Major Healthstone\n/use Whipper Root Tuber\n"
+    },
+    "Stop": {
+      "body": "/stopattack\n/stopcasting\n"
+    },
+    "Strike": {
+      "body": "#showtooltip\n/startattack\n/cast Bloodthirst\n"
+    },
+    "sunder": {
+      "body": "#showtooltip Sunder Armor\n/startattack\n/cast [harm] Sunder Armor\n"
+    },
+    "Sunder": {
+      "body": "#showtooltip Sunder Armor\n/startattack\n/cast Sunder Armor\n"
+    },
+    "Taunt": {
+      "body": "#showtooltip Taunt\n/cast [@mouseover,harm,nodead][] Taunt\n"
+    },
+    "ThunderClap": {
+      "body": "#showtooltip Thunder Clap\n/startattack\n/cast Thunder Clap\n"
+    },
+    "ToClap": {
+      "body": "#showtooltip Thunder Clap\n/startattack\n/cast [stance:1/2] Thunder Clap; Battle Stance\n"
+    },
+    "ToHam": {
+      "body": "#showtooltip Hamstring\n/startattack\n/cast [stance:1/3] Hamstring; Battle Stance\n"
+    },
+    "ToRend": {
+      "body": "#showtooltip Rend\n/startattack\n/cast [stance:1/2] Rend; Battle Stance\n"
+    },
+    "ToSpear": {
+      "body": "#showtooltip Spearing Strike\n/startattack\n/cast [stance:1] Spearing Strike; Battle Stance\n"
+    },
+    "ToWhirl": {
+      "body": "#showtooltip Whirlwind\n/startattack\n/cast [stance:3] Whirlwind; Berserker Stance\n"
+    },
+    "Trinket1": {
+      "body": "#showtooltip\n/use 13\n"
+    },
+    "Trinket2": {
+      "body": "#showtooltip\n/use 14\n"
+    },
+    "ursula": {
+      "body": "/target blackthorne courier\n"
+    },
+    "VictoryRush": {
+      "body": "#showtooltip Victory Rush\n/startattack\n/cast Victory Rush\n"
+    },
+    "Whirlwind": {
+      "body": "#showtooltip Whirlwind\n/startattack\n/cast Whirlwind\n"
+    },
+    "ZerkDual": {
+      "body": "#showtooltip Berserker Stance\n/cast Berserker Stance\n/equipslot [noequipped:Two-Hand/Two-Handed Axes/Two-Handed Maces/Two-Handed Swords/Polearms/Staves] 17 Frostbite\n"
+    },
+    "zug": {
+      "body": "#showtooltip\n/cast [nocombat,stance:1/2] Charge; [combat,stance:3] Intercept; [nocombat] Defensive Stance; Berserker Stance\n"
+    }
+  },
+  "bars": [
+    {
+      "id": "main",
+      "firstSlot": null,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "ACTIONBUTTON"
+    },
+    {
+      "id": "bottomLeft",
+      "firstSlot": 61,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "MULTIACTIONBAR1BUTTON"
+    },
+    {
+      "id": "bottomRight",
+      "firstSlot": 49,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "MULTIACTIONBAR2BUTTON"
+    },
+    {
+      "id": "right",
+      "firstSlot": 25,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "MULTIACTIONBAR3BUTTON"
+    },
+    {
+      "id": "left",
+      "firstSlot": 37,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "MULTIACTIONBAR4BUTTON"
+    },
+    {
+      "id": "bar5",
+      "firstSlot": 145,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "MULTIACTIONBAR5BUTTON"
+    },
+    {
+      "id": "bar6",
+      "firstSlot": 157,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "MULTIACTIONBAR6BUTTON"
+    },
+    {
+      "id": "bar7",
+      "firstSlot": 169,
+      "buttons": 12,
+      "visible": null,
+      "position": null,
+      "commandPrefix": "MULTIACTIONBAR7BUTTON"
+    }
+  ],
+  "hud": {
+    "foreverWarriorHud": {
+      "editArrows": true,
+      "swingQueueColors": true,
+      "glowDisabled": {
+        "Hamstring": true,
+        "DemoralizingShout": true
+      },
+      "showRageBar": true,
+      "barHeight": 20,
+      "slots": {
+        "row4": [
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None"
+        ],
+        "row3": [
+          "Bloodthirst",
+          "Whirlwind",
+          "HeroicStrike",
+          "Cleave",
+          "Execute",
+          "Interrupt",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None"
+        ],
+        "row2": [
+          "SunderArmor",
+          "DemoralizingShout",
+          "Hamstring",
+          "Rend",
+          "BattleShout",
+          "Flurry",
+          "Enrage",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None"
+        ],
+        "row6": [
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None"
+        ],
+        "row5": [
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None"
+        ],
+        "row1": [
+          "RecklessSwings",
+          "Bloodrage",
+          "Intercept",
+          "BerserkerRage",
+          "DeathWish",
+          "Recklessness",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None",
+          "None"
+        ]
+      },
+      "cdmShowGameBars": true,
+      "specLayouts": {},
+      "visOutOfCombat": "show",
+      "partPoints": {
+        "rage": {
+          "y": -51,
+          "x": 0
+        },
+        "swing": {
+          "y": -63.50003051757813,
+          "x": 0
+        },
+        "row3": {
+          "y": -18.00003051757813,
+          "x": 0
+        },
+        "row2": {
+          "y": 24.99993896484375,
+          "x": 0
+        },
+        "shout": {
+          "y": 99.99996948242188,
+          "x": 0
+        },
+        "offswing": {
+          "y": -68.50006103515625,
+          "x": 0
+        },
+        "row1": {
+          "y": 58.99993896484375,
+          "x": 0
+        }
+      },
+      "swingColor": {
+        "r": 0.42,
+        "g": 0.78,
+        "b": 0.98
+      },
+      "subRows": {},
+      "floatRows": 1,
+      "openConfig": false,
+      "stanceLayouts": {},
+      "enabled": true,
+      "rageBorderStyle": "thin",
+      "gridSize": 32,
+      "debuffShowCooldown": {},
+      "specLayoutShown": 0,
+      "barSpacing": 0,
+      "oorPoint": {
+        "y": -80,
+        "relPoint": "TOP",
+        "point": "TOP",
+        "x": 0
+      },
+      "ohSwingColor": {
+        "r": 0.32,
+        "g": 0.62,
+        "b": 0.85
+      },
+      "glowWhenReady": {},
+      "barWidth": 240,
+      "swingMatchBarWidth": true,
+      "glowPerAbilityMigrated": true,
+      "offhandBarDefaultOn": true,
+      "scale": 1,
+      "showShoutReminder": true,
+      "rowGaps": {},
+      "swingShowTimer": false,
+      "barAfterRow": -1,
+      "showKeybinds": false,
+      "hudTooltips": false,
+      "glowCombatOnly": true,
+      "barMatchIconsWidth": true,
+      "fontAlerts": "default",
+      "iconSize": 40,
+      "onlyShowWarrior": true,
+      "iconBorderStyle": "tooltip",
+      "showOffhandSwing": true,
+      "shoutCombatOnly": true,
+      "barPosition": "BELOW",
+      "floatFadeAlpha": 0.35,
+      "visElse": "fade",
+      "swingTexture": "flat",
+      "showOutOfRange": true,
+      "editCenterSnap": true,
+      "floatEnabled": false,
+      "opPopupPoint": {
+        "y": 110,
+        "relPoint": "CENTER",
+        "point": "CENTER",
+        "x": 0
+      },
+      "queueIconSize": 0,
+      "iconsPerRow": 6,
+      "floatMode": "slots",
+      "stanceLayoutsEnabled": false,
+      "floatBuffList": {},
+      "hudTooltipsNoCombat": true,
+      "ohSwingHeight": 5,
+      "oorCombatOnly": true,
+      "queueIconPos": {
+        "y": 0,
+        "x": 2
+      },
+      "popupExecute": true,
+      "popupStanceOnly": false,
+      "hideCdTextInCombat": false,
+      "timerFormat": "seconds",
+      "editSnap": false,
+      "visWhen": "combat",
+      "visMountHide": true,
+      "floatSlots": {},
+      "floatVisibility": "fade",
+      "visNoTarget": "show",
+      "fontIcons": "default",
+      "showQueueIcon": true,
+      "iconBorderColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "swingCleaveColor": {
+        "r": 0.2,
+        "g": 0.9,
+        "b": 0.2
+      },
+      "rageTint": true,
+      "glowSpeed": 0.2,
+      "ohShowTimer": false,
+      "editGrid": true,
+      "floatOnlyActive": false,
+      "oorScale": 1,
+      "fontBars": "default",
+      "swingWidth": 240,
+      "partAttach": {
+        "offswing": {
+          "y": 1,
+          "relPoint": "BOTTOM",
+          "to": "swing",
+          "x": 0,
+          "point": "TOP"
+        }
+      },
+      "point": {
+        "y": -200,
+        "relPoint": "CENTER",
+        "point": "CENTER",
+        "x": 0
+      },
+      "showSwingTimer": true,
+      "popupRevenge": false,
+      "sunderNoRaidReminder": true,
+      "visMounted": "show",
+      "floatPoint": {
+        "y": -220,
+        "relPoint": "CENTER",
+        "point": "CENTER",
+        "x": 0
+      },
+      "swingHeight": 7,
+      "swingHSColor": {
+        "r": 1,
+        "g": 0.82,
+        "b": 0
+      },
+      "floatSpacing": 2,
+      "shoutNoRaidReminder": false,
+      "floatBuffOnlyChosen": false,
+      "rageBorderColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "timerTenths": false,
+      "floatBuffFilter": "mine",
+      "stanceIconPos": {
+        "y": 0,
+        "x": -2
+      },
+      "animatedGlow": true,
+      "opPopupScale": 1,
+      "readyFx": {},
+      "showDebuffTrackers": true,
+      "stanceIconSize": 0,
+      "rowIconGaps": {},
+      "floatCols": 4,
+      "specLayoutsEnabled": false,
+      "numRows": 3,
+      "showOverpowerPopup": true,
+      "swingBorderColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "locked": true,
+      "showShoutTimerAlways": true,
+      "floatHiddenBuffs": {},
+      "rowIconCounts": [
+        6,
+        7
+      ],
+      "swingBorderStyle": "thin",
+      "showStanceIcon": false,
+      "floatIconSize": 36,
+      "rowIconSizes": [
+        24,
+        30,
+        40
+      ],
+      "rageTexture": "flat",
+      "editPartSnap": true,
+      "visFadeAlpha": 0.15
+    },
+    "swingsmith": {
+      "sounds": {
+        "onSwing": "none",
+        "onQueue": "none",
+        "channel": "Master",
+        "onLand": "none",
+        "onReady": "none",
+        "readyLead": 0.3,
+        "onRageReady": "none"
+      },
+      "swing": {
+        "showGlow": true,
+        "queueTint": true,
+        "point": [
+          "CENTER",
+          "CENTER",
+          0,
+          -170
+        ],
+        "rangeFade": true,
+        "showSpark": true,
+        "showLabel": true,
+        "spacing": 5,
+        "locked": true,
+        "theme": "forged",
+        "enabled": false,
+        "width": 240,
+        "showTime": true,
+        "onlyActive": true,
+        "offHand": true,
+        "ranged": false,
+        "height": 16,
+        "queueColor": [
+          1,
+          0.25,
+          0.1,
+          1
+        ],
+        "visibility": "combat",
+        "mainHand": true
+      },
+      "options": {
+        "lastTab": "glow"
+      },
+      "indicator": {
+        "enabled": true,
+        "landFlash": true,
+        "color": [
+          1,
+          0.55,
+          0.1,
+          1
+        ],
+        "rounding": 0,
+        "classColor": false,
+        "style": "ember",
+        "speed": 1,
+        "autoDetect": true,
+        "hideBlizzardHighlight": true,
+        "size": 1
+      },
+      "spells": {
+        "CLEAVE": {
+          "enabled": true
+        },
+        "MAUL": {
+          "enabled": true
+        },
+        "RAPTOR_STRIKE": {
+          "enabled": true
+        },
+        "HEROIC_STRIKE": {
+          "enabled": true
+        }
+      },
+      "playerIcon": {
+        "placed": true,
+        "showName": false,
+        "point": [
+          "CENTER",
+          "CENTER",
+          160,
+          -210
+        ],
+        "enabled": true,
+        "alpha": 1,
+        "size": 44
+      },
+      "ready": {
+        "outline": {
+          "enabled": true,
+          "secondCustom": false,
+          "animation": "glow",
+          "second": false,
+          "threshold": 40,
+          "glowDefault": true,
+          "thickness": 3,
+          "secondColor": [
+            1,
+            0.82,
+            0.2
+          ],
+          "showTrack": true,
+          "fullGlow": true,
+          "theme": "runeforged",
+          "size": 125
+        },
+        "ability": "auto",
+        "hideWhileQueued": false,
+        "visibility": "combat",
+        "enabled": true
+      }
+    }
+  },
+  "client": {
+    "windowResolution": "764x430",
+    "uiScale": null,
+    "cvars": {
+      "countdownForCooldowns": "1",
+      "enableFloatingCombatText": "1",
+      "cameraDistanceMaxZoomFactor": "2.6",
+      "nameplateShowEnemies": "1"
+    }
+  },
+  "assumptions": [
+    {
+      "id": "consumable-27",
+      "text": "Slot 27 uses Dense Dynamite.",
+      "usedInstead": "The trainer maps this button to SAF-T Clever Dynamite. Enable it in Setup for practice stock. The macro keeps @cursor targeting.",
+      "howToConfirm": "Compare the bar with the consumables in Setup."
+    },
+    {
+      "id": "repeat-heroic-strike",
+      "text": "The wheel can send several presses. The combat log shows hits, not individual presses.",
+      "usedInstead": "Repeating Heroic Strike keeps one strike queued.",
+      "howToConfirm": "With enough rage, scroll up twice before one swing and check the queued highlight."
+    },
+    {
+      "id": "replace-queued-attack",
+      "text": "The reference simulator rejects a second queued attack.",
+      "usedInstead": "Keep the first attack. Use Stop before switching.",
+      "howToConfirm": "With at least 20 rage, scroll up then down before a swing. Test the reverse order too."
+    },
+    {
+      "id": "stop-attack",
+      "text": "Stop runs /stopattack then /stopcasting. The wheel macros start attacking again.",
+      "usedInstead": "Stop turns off auto attack and clears Heroic Strike or Cleave. An accepted melee ability restarts attacks.",
+      "howToConfirm": "Press Shift+= with a strike queued. Check the highlight and both swings, then try a bare melee ability."
+    },
+    {
+      "id": "approach",
+      "text": "Pull 1 has 505 ms between Charge and the first swing. The logs omit distance.",
+      "usedInstead": "Start 15 yards away. Run at 7 yards per second. Dash at triple run speed to 4.5 yards.",
+      "howToConfirm": "Compare another opening Charge from a measured distance and adjust Starting distance."
+    },
+    {
+      "id": "rage-decay",
+      "text": "The reference omits out-of-combat decay. Pull 4 shows Bloodrage ticking before contact.",
+      "usedInstead": "Pause decay during Bloodrage. After 3 seconds plus 1 per Lingering Rage rank, lose 1 rage each second.",
+      "howToConfirm": "Record rage after Bloodrage ends outside combat, with and without Lingering Rage."
+    },
+    {
+      "id": "melee-contact",
+      "text": "You confirmed you can run through the stationary dummy in combat. The logs omit facing and melee reach.",
+      "usedInstead": "Swing within 5 yards with the target in the forward 180°. Hold overdue swings until contact returns.",
+      "howToConfirm": "Compare the first swing after stepping back into range or turning back toward the target."
+    },
+    {
+      "id": "movement-controls",
+      "text": "Mouse controls and any missing movement keys use trainer defaults.",
+      "usedInstead": "W moves forward. S moves back. Space jumps. Left drag orbits the camera. Right drag steers. Hold both buttons to run. Holding the right mouse button makes turn keys strafe.",
+      "howToConfirm": "Check these movement defaults against your in-game controls."
+    },
+    {
+      "id": "repeat-cleave",
+      "text": "The logs do not show individual wheel steps for Cleave.",
+      "usedInstead": "By default, repeated wheel steps keep Cleave queued. A second key press toggles it off.",
+      "howToConfirm": "With enough rage, scroll down twice before one swing and check the queued highlight."
+    },
+    {
+      "id": "practice-stock",
+      "text": "Bag counts come from your last snapshot and exclude bank and equipped items.",
+      "usedInstead": "Setup can supply practice items separately. Other named consumables need stock in your bags.",
+      "howToConfirm": "Compare your bags with the snapshot after a refresh. Practice never consumes your items."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "name-38",
+      "text": "Saved slot 38 has no name.",
+      "usedInstead": "Mount 38",
+      "howToConfirm": "Check the slot in game."
+    },
+    {
+      "id": "layout",
+      "text": "Cannot verify Edit Mode scale, rows and visibility. Relative anchors include MultiBarBottomLeft, MultiBarBottomRight, MultiBarRight, StanceBar.",
+      "usedInstead": "Leave positions and visibility null for the standard layout.",
+      "howToConfirm": "Compare with an in-combat screenshot."
+    },
+    {
+      "id": "client-uiScale",
+      "text": "uiScale is absent from the saved settings.",
+      "usedInstead": "Leave unset in the profile.",
+      "howToConfirm": "Check the in-game setting."
+    },
+    {
+      "id": "client-SpellQueueWindow",
+      "text": "SpellQueueWindow is absent from the saved settings.",
+      "usedInstead": "Leave unset in the profile.",
+      "howToConfirm": "Check the in-game setting."
+    },
+    {
+      "id": "client-ActionButtonUseKeyDown",
+      "text": "ActionButtonUseKeyDown is absent from the saved settings.",
+      "usedInstead": "Leave unset in the profile.",
+      "howToConfirm": "Check the in-game setting."
+    },
+    {
+      "id": "sim-40",
+      "text": "Note: Greater Insignia of the Horde: special effect not reviewed, treated as having none (PvP Trinket (438273))",
+      "usedInstead": "This warning applies to the stationary simulator.",
+      "howToConfirm": "Check the active setup for practice effects."
+    },
+    {
+      "id": "sim-41",
+      "text": "Note: Diamond Flask: not modelled (CHUG! 363881 is a 5 s channel (the wearer cannot attack while channelling) healing 224 per second. The row also carries A_DUMMY 20 and links row 1318070 \"Diamond Flask\": +20 Strength for 60 s, presumably granted by the chug; when exactly is not stated.)",
+      "usedInstead": "This warning applies to the stationary simulator.",
+      "howToConfirm": "Check the active setup for practice effects."
+    },
+    {
+      "id": "repeat-heroic-strike",
+      "text": "Does a second Heroic Strike press cancel the first?",
+      "usedInstead": "Repeating Heroic Strike keeps one strike queued.",
+      "howToConfirm": "With enough rage, scroll up twice before one swing and check the queued highlight."
+    },
+    {
+      "id": "replace-queued-attack",
+      "text": "Does Cleave replace Heroic Strike, and does the reverse work?",
+      "usedInstead": "Keep the first attack. Use Stop before switching.",
+      "howToConfirm": "With at least 20 rage, scroll up then down before a swing. Test the reverse order too."
+    },
+    {
+      "id": "stop-attack",
+      "text": "Does Stop clear the queued strike as well as stop both automatic swings?",
+      "usedInstead": "Stop turns off auto attack and clears Heroic Strike or Cleave. An accepted melee ability restarts attacks.",
+      "howToConfirm": "Press Shift+= with a strike queued. Check the highlight and both swings, then try a bare melee ability."
+    }
+  ],
+  "ragePotion": "great",
+  "itemCounts": {
+    "Deep Fried Plantains": 0,
+    "Dense Dynamite": 0,
+    "Free Action Potion": 0,
+    "Frostbite": 0,
+    "Goblin Sapper Charge": 0,
+    "Great Rage Potion": 8,
+    "Greater Fire Protection Potion": 0,
+    "Greater Stoneshield Potion": 0,
+    "Hearthstone": 1,
+    "Heavy Runecloth Bandage": 0,
+    "Limited Invulnerability Potion": 0,
+    "Major Frenzy Potion": 0,
+    "Major Healing Potion": 0,
+    "Major Healthstone": 0,
+    "SAF-T Clever Dynamite": 0,
+    "Swiftness Potion": 0,
+    "The Immovable Object": 1,
+    "Thorium Grenade": 0,
+    "Tough Jerky": 0,
+    "Whipper Root Tuber": 0
+  },
+  "savedSpells": [
+    "Attack",
+    "Battle Shout",
+    "Battle Stance",
+    "Berserker Rage",
+    "Berserker Stance",
+    "Berserking",
+    "Bloodrage",
+    "Bloodthirst",
+    "Challenging Shout",
+    "Charge",
+    "Cleave",
+    "Death Wish",
+    "Defensive Stance",
+    "Demoralizing Shout",
+    "Disarm",
+    "Execute",
+    "Hamstring",
+    "Heroic Strike",
+    "Intercept",
+    "Intimidating Shout",
+    "Mocking Blow",
+    "Overpower",
+    "Pummel",
+    "Rapid Regeneration",
+    "Reckless Swings",
+    "Recklessness",
+    "Rend",
+    "Retaliation",
+    "Revenge",
+    "Shield Bash",
+    "Shield Block",
+    "Shield Wall",
+    "Shoot Bow",
+    "Shoot Crossbow",
+    "Shoot Gun",
+    "Slam",
+    "Sunder Armor",
+    "Taunt",
+    "Thunder Clap",
+    "Victory Rush",
+    "Whirlwind"
+  ]
+}

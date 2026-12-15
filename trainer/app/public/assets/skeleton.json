@@ -1,0 +1,1435 @@
+{
+  "version": 1,
+  "units": "meters",
+  "up": "+Y",
+  "forward": "+Z",
+  "left": "+X",
+  "height": 2.686635,
+  "restPose": "Relaxed A-pose, palms inward, thumbs forward, knees soft, feet turned out. Sole Y=0. Crown excludes hair.",
+  "space": "All points and socket basis vectors are absolute in rest model space. Suffixes are anatomical. Blender (x,-z,y), EditBone.roll in radians after conversion. Parent without connecting. Bone local +Y runs head to tail.",
+  "socketSpace": "Bind to socket.bone at position in rest model space, then follow its rest-relative transform. Hand sockets follow weapon pivots. Forward is the long axis out of the grip.",
+  "twist": "Parallel half-length children. Drive local Y with a share of axial rotation. They never carry the next joint.",
+  "fixed": "Tusks follow head. No independent tusk joints.",
+  "proportions": {
+    "height": 2.686635,
+    "shoulderJointSpan": 0.559224,
+    "hipJointSpan": 0.26102,
+    "ankleSpan": 0.62756,
+    "hipHeight": 1.48747,
+    "shoulderHeight": 2.225328,
+    "headBaseForwardOfHips": 0.2674,
+    "handLength": 0.409,
+    "footLength": 0.54,
+    "fingersPerHand": 3,
+    "thumbsPerHand": 1,
+    "toesPerFoot": 3,
+    "segmentsPerFinger": 3,
+    "upper_armLength": 0.5785722,
+    "forearmLength": 0.5782976,
+    "thighLength": 0.7059921,
+    "shinLength": 0.7176984,
+    "headScaleFromR3": 0.795,
+    "chestWidthScaleFromR3": 0.88,
+    "pelvisWidthScaleFromR3": 0.842,
+    "waistWidthScaleFromR3": 0.835,
+    "trunkDepthScaleFromR3": 0.9,
+    "spineScaleFromR3": 1.08,
+    "armLengthScaleFromR3": 1.23,
+    "legLengthScaleFromR3": 1.23,
+    "chinToCrownTarget": 0.30409,
+    "helmetRiseBudget": 0.04299
+  },
+  "sockets": {
+    "back": {
+      "bone": "spine_04",
+      "position": [
+        0,
+        2.11107,
+        -0.20122
+      ],
+      "forward": [
+        0,
+        0,
+        -1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    "head_top": {
+      "bone": "head",
+      "position": [
+        0.0,
+        2.686635,
+        0.22583
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    "hand_l": {
+      "bone": "weapon_l",
+      "position": [
+        0.771452,
+        1.083878,
+        0.246214
+      ],
+      "forward": [
+        0,
+        0.28,
+        0.96
+      ],
+      "up": [
+        0,
+        0.96,
+        -0.28
+      ]
+    },
+    "hip_l": {
+      "bone": "hips",
+      "position": [
+        0.222078,
+        1.58403,
+        -0.04334
+      ],
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    },
+    "hand_r": {
+      "bone": "weapon_r",
+      "position": [
+        -0.771452,
+        1.083878,
+        0.246214
+      ],
+      "forward": [
+        0,
+        0.28,
+        0.96
+      ],
+      "up": [
+        0,
+        0.96,
+        -0.28
+      ]
+    },
+    "hip_r": {
+      "bone": "hips",
+      "position": [
+        -0.222078,
+        1.58403,
+        -0.04334
+      ],
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "head": [
+        0,
+        0,
+        0
+      ],
+      "tail": [
+        0,
+        0.2,
+        0
+      ],
+      "roll": 0.0,
+      "role": "motion"
+    },
+    {
+      "name": "hips",
+      "parent": "root",
+      "head": [
+        0,
+        1.49547,
+        -0.06224
+      ],
+      "tail": [
+        0.0,
+        1.65963,
+        -0.03848
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "spine_01",
+      "parent": "hips",
+      "head": [
+        0.0,
+        1.65963,
+        -0.03848
+      ],
+      "tail": [
+        0.0,
+        1.81407,
+        -0.01796
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "head": [
+        0.0,
+        1.81407,
+        -0.01796
+      ],
+      "tail": [
+        0.0,
+        1.98147,
+        -0.03524
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "spine_03",
+      "parent": "spine_02",
+      "head": [
+        0.0,
+        1.98147,
+        -0.03524
+      ],
+      "tail": [
+        0.0,
+        2.14779,
+        -0.02012
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "spine_04",
+      "parent": "spine_03",
+      "head": [
+        0.0,
+        2.14779,
+        -0.02012
+      ],
+      "tail": [
+        0.0,
+        2.30655,
+        0.05116
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "neck",
+      "parent": "spine_04",
+      "head": [
+        0.0,
+        2.30655,
+        0.05116
+      ],
+      "tail": [
+        0.0,
+        2.46165,
+        0.20516
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "head": [
+        0.0,
+        2.46165,
+        0.20516
+      ],
+      "tail": [
+        0.0,
+        2.686635,
+        0.22583
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "head": [
+        0.0,
+        2.49504,
+        0.248885
+      ],
+      "tail": [
+        0.0,
+        2.41395,
+        0.36734
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "braid_01",
+      "parent": "head",
+      "head": [
+        0.0,
+        2.619855,
+        0.155075
+      ],
+      "tail": [
+        0.0,
+        2.56029,
+        -0.024665
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "braid_02",
+      "parent": "braid_01",
+      "head": [
+        0.0,
+        2.56029,
+        -0.024665
+      ],
+      "tail": [
+        0.0,
+        2.390955,
+        -0.16844
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "braid_03",
+      "parent": "braid_02",
+      "head": [
+        0.0,
+        2.390955,
+        -0.16844
+      ],
+      "tail": [
+        0.0,
+        2.187975,
+        -0.2531
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "braid_04",
+      "parent": "braid_03",
+      "head": [
+        0.0,
+        2.187975,
+        -0.2531
+      ],
+      "tail": [
+        0.0,
+        1.967655,
+        -0.27758
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "tabard_01",
+      "parent": "hips",
+      "head": [
+        0,
+        1.63479,
+        0.11866
+      ],
+      "tail": [
+        0.0,
+        1.45439,
+        0.16376
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "tabard_02",
+      "parent": "tabard_01",
+      "head": [
+        0.0,
+        1.45439,
+        0.16376
+      ],
+      "tail": [
+        0.0,
+        1.26959,
+        0.20556
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "tabard_03",
+      "parent": "tabard_02",
+      "head": [
+        0.0,
+        1.26959,
+        0.20556
+      ],
+      "tail": [
+        0.0,
+        1.07599,
+        0.24846
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "clavicle_l",
+      "parent": "spine_04",
+      "head": [
+        0.035383,
+        2.22015,
+        0.09688
+      ],
+      "tail": [
+        0.279612,
+        2.225328,
+        0.052004
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "upper_arm_l",
+      "parent": "clavicle_l",
+      "head": [
+        0.279612,
+        2.225328,
+        0.052004
+      ],
+      "tail": [
+        0.551442,
+        1.716108,
+        0.012644
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "upper_arm_twist_l",
+      "parent": "upper_arm_l",
+      "head": [
+        0.415527,
+        1.970718,
+        0.032324
+      ],
+      "tail": [
+        0.551442,
+        1.716108,
+        0.012644
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "forearm_l",
+      "parent": "upper_arm_l",
+      "head": [
+        0.551442,
+        1.716108,
+        0.012644
+      ],
+      "tail": [
+        0.781452,
+        1.222878,
+        0.208214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "forearm_twist_l",
+      "parent": "forearm_l",
+      "head": [
+        0.666447,
+        1.469493,
+        0.110429
+      ],
+      "tail": [
+        0.781452,
+        1.222878,
+        0.208214
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "hand_l",
+      "parent": "forearm_l",
+      "head": [
+        0.781452,
+        1.222878,
+        0.208214
+      ],
+      "tail": [
+        0.846452,
+        1.042878,
+        0.265214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "pauldron_l",
+      "parent": "clavicle_l",
+      "head": [
+        0.221791,
+        2.284012,
+        0.026977
+      ],
+      "tail": [
+        0.392665,
+        2.23741,
+        0.040785
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "weapon_l",
+      "parent": "hand_l",
+      "head": [
+        0.771452,
+        1.083878,
+        0.246214
+      ],
+      "tail": [
+        0.771452,
+        1.167878,
+        0.534214
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "thumb_01_l",
+      "parent": "hand_l",
+      "head": [
+        0.780452,
+        1.167878,
+        0.268214
+      ],
+      "tail": [
+        0.732452,
+        1.120878,
+        0.328214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thumb_02_l",
+      "parent": "thumb_01_l",
+      "head": [
+        0.732452,
+        1.120878,
+        0.328214
+      ],
+      "tail": [
+        0.707452,
+        1.059878,
+        0.354214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thumb_03_l",
+      "parent": "thumb_02_l",
+      "head": [
+        0.707452,
+        1.059878,
+        0.354214
+      ],
+      "tail": [
+        0.696452,
+        1.006878,
+        0.349214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "index_01_l",
+      "parent": "hand_l",
+      "head": [
+        0.846452,
+        1.061358,
+        0.331214
+      ],
+      "tail": [
+        0.866192,
+        0.979578,
+        0.363574
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "index_02_l",
+      "parent": "index_01_l",
+      "head": [
+        0.866192,
+        0.979578,
+        0.363574
+      ],
+      "tail": [
+        0.864312,
+        0.916598,
+        0.388314
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "index_03_l",
+      "parent": "index_02_l",
+      "head": [
+        0.864312,
+        0.916598,
+        0.388314
+      ],
+      "tail": [
+        0.843632,
+        0.870538,
+        0.405714
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "middle_01_l",
+      "parent": "hand_l",
+      "head": [
+        0.846452,
+        1.042878,
+        0.265214
+      ],
+      "tail": [
+        0.867452,
+        0.955878,
+        0.291214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "middle_02_l",
+      "parent": "middle_01_l",
+      "head": [
+        0.867452,
+        0.955878,
+        0.291214
+      ],
+      "tail": [
+        0.865452,
+        0.888878,
+        0.311214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "middle_03_l",
+      "parent": "middle_02_l",
+      "head": [
+        0.865452,
+        0.888878,
+        0.311214
+      ],
+      "tail": [
+        0.843452,
+        0.839878,
+        0.326214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "ring_01_l",
+      "parent": "hand_l",
+      "head": [
+        0.846452,
+        1.024398,
+        0.199214
+      ],
+      "tail": [
+        0.864512,
+        0.949578,
+        0.213654
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "ring_02_l",
+      "parent": "ring_01_l",
+      "head": [
+        0.864512,
+        0.949578,
+        0.213654
+      ],
+      "tail": [
+        0.862792,
+        0.891958,
+        0.224914
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "ring_03_l",
+      "parent": "ring_02_l",
+      "head": [
+        0.862792,
+        0.891958,
+        0.224914
+      ],
+      "tail": [
+        0.843872,
+        0.849818,
+        0.234514
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thigh_l",
+      "parent": "hips",
+      "head": [
+        0.13051,
+        1.48747,
+        -0.05624
+      ],
+      "tail": [
+        0.23506,
+        0.82327,
+        0.15901
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thigh_twist_l",
+      "parent": "thigh_l",
+      "head": [
+        0.182785,
+        1.15537,
+        0.051385
+      ],
+      "tail": [
+        0.23506,
+        0.82327,
+        0.15901
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "shin_l",
+      "parent": "thigh_l",
+      "head": [
+        0.23506,
+        0.82327,
+        0.15901
+      ],
+      "tail": [
+        0.31378,
+        0.148,
+        -0.071
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "shin_twist_l",
+      "parent": "shin_l",
+      "head": [
+        0.27442,
+        0.485635,
+        0.044005
+      ],
+      "tail": [
+        0.31378,
+        0.148,
+        -0.071
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "foot_l",
+      "parent": "shin_l",
+      "head": [
+        0.31378,
+        0.148,
+        -0.071
+      ],
+      "tail": [
+        0.36278,
+        0.069,
+        0.172
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toes_l",
+      "parent": "foot_l",
+      "head": [
+        0.36278,
+        0.069,
+        0.172
+      ],
+      "tail": [
+        0.38978,
+        0.051,
+        0.328
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toe_01_l",
+      "parent": "toes_l",
+      "head": [
+        0.29178,
+        0.062,
+        0.193
+      ],
+      "tail": [
+        0.29678,
+        0.047,
+        0.353
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toe_02_l",
+      "parent": "toes_l",
+      "head": [
+        0.36378,
+        0.062,
+        0.181
+      ],
+      "tail": [
+        0.39378,
+        0.047,
+        0.344
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toe_03_l",
+      "parent": "toes_l",
+      "head": [
+        0.43478,
+        0.062,
+        0.159
+      ],
+      "tail": [
+        0.47978,
+        0.047,
+        0.301
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "clavicle_r",
+      "parent": "spine_04",
+      "head": [
+        -0.035383,
+        2.22015,
+        0.09688
+      ],
+      "tail": [
+        -0.279612,
+        2.225328,
+        0.052004
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "upper_arm_r",
+      "parent": "clavicle_r",
+      "head": [
+        -0.279612,
+        2.225328,
+        0.052004
+      ],
+      "tail": [
+        -0.551442,
+        1.716108,
+        0.012644
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "upper_arm_twist_r",
+      "parent": "upper_arm_r",
+      "head": [
+        -0.415527,
+        1.970718,
+        0.032324
+      ],
+      "tail": [
+        -0.551442,
+        1.716108,
+        0.012644
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "forearm_r",
+      "parent": "upper_arm_r",
+      "head": [
+        -0.551442,
+        1.716108,
+        0.012644
+      ],
+      "tail": [
+        -0.781452,
+        1.222878,
+        0.208214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "forearm_twist_r",
+      "parent": "forearm_r",
+      "head": [
+        -0.666447,
+        1.469493,
+        0.110429
+      ],
+      "tail": [
+        -0.781452,
+        1.222878,
+        0.208214
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "hand_r",
+      "parent": "forearm_r",
+      "head": [
+        -0.781452,
+        1.222878,
+        0.208214
+      ],
+      "tail": [
+        -0.846452,
+        1.042878,
+        0.265214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "pauldron_r",
+      "parent": "clavicle_r",
+      "head": [
+        -0.221791,
+        2.284012,
+        0.026977
+      ],
+      "tail": [
+        -0.392665,
+        2.23741,
+        0.040785
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "weapon_r",
+      "parent": "hand_r",
+      "head": [
+        -0.771452,
+        1.083878,
+        0.246214
+      ],
+      "tail": [
+        -0.771452,
+        1.167878,
+        0.534214
+      ],
+      "roll": 0.0,
+      "role": "secondary"
+    },
+    {
+      "name": "thumb_01_r",
+      "parent": "hand_r",
+      "head": [
+        -0.780452,
+        1.167878,
+        0.268214
+      ],
+      "tail": [
+        -0.732452,
+        1.120878,
+        0.328214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thumb_02_r",
+      "parent": "thumb_01_r",
+      "head": [
+        -0.732452,
+        1.120878,
+        0.328214
+      ],
+      "tail": [
+        -0.707452,
+        1.059878,
+        0.354214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thumb_03_r",
+      "parent": "thumb_02_r",
+      "head": [
+        -0.707452,
+        1.059878,
+        0.354214
+      ],
+      "tail": [
+        -0.696452,
+        1.006878,
+        0.349214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "index_01_r",
+      "parent": "hand_r",
+      "head": [
+        -0.846452,
+        1.061358,
+        0.331214
+      ],
+      "tail": [
+        -0.866192,
+        0.979578,
+        0.363574
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "index_02_r",
+      "parent": "index_01_r",
+      "head": [
+        -0.866192,
+        0.979578,
+        0.363574
+      ],
+      "tail": [
+        -0.864312,
+        0.916598,
+        0.388314
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "index_03_r",
+      "parent": "index_02_r",
+      "head": [
+        -0.864312,
+        0.916598,
+        0.388314
+      ],
+      "tail": [
+        -0.843632,
+        0.870538,
+        0.405714
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "middle_01_r",
+      "parent": "hand_r",
+      "head": [
+        -0.846452,
+        1.042878,
+        0.265214
+      ],
+      "tail": [
+        -0.867452,
+        0.955878,
+        0.291214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "middle_02_r",
+      "parent": "middle_01_r",
+      "head": [
+        -0.867452,
+        0.955878,
+        0.291214
+      ],
+      "tail": [
+        -0.865452,
+        0.888878,
+        0.311214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "middle_03_r",
+      "parent": "middle_02_r",
+      "head": [
+        -0.865452,
+        0.888878,
+        0.311214
+      ],
+      "tail": [
+        -0.843452,
+        0.839878,
+        0.326214
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "ring_01_r",
+      "parent": "hand_r",
+      "head": [
+        -0.846452,
+        1.024398,
+        0.199214
+      ],
+      "tail": [
+        -0.864512,
+        0.949578,
+        0.213654
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "ring_02_r",
+      "parent": "ring_01_r",
+      "head": [
+        -0.864512,
+        0.949578,
+        0.213654
+      ],
+      "tail": [
+        -0.862792,
+        0.891958,
+        0.224914
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "ring_03_r",
+      "parent": "ring_02_r",
+      "head": [
+        -0.862792,
+        0.891958,
+        0.224914
+      ],
+      "tail": [
+        -0.843872,
+        0.849818,
+        0.234514
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thigh_r",
+      "parent": "hips",
+      "head": [
+        -0.13051,
+        1.48747,
+        -0.05624
+      ],
+      "tail": [
+        -0.23506,
+        0.82327,
+        0.15901
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "thigh_twist_r",
+      "parent": "thigh_r",
+      "head": [
+        -0.182785,
+        1.15537,
+        0.051385
+      ],
+      "tail": [
+        -0.23506,
+        0.82327,
+        0.15901
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "shin_r",
+      "parent": "thigh_r",
+      "head": [
+        -0.23506,
+        0.82327,
+        0.15901
+      ],
+      "tail": [
+        -0.31378,
+        0.148,
+        -0.071
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "shin_twist_r",
+      "parent": "shin_r",
+      "head": [
+        -0.27442,
+        0.485635,
+        0.044005
+      ],
+      "tail": [
+        -0.31378,
+        0.148,
+        -0.071
+      ],
+      "roll": 0.0,
+      "role": "twist"
+    },
+    {
+      "name": "foot_r",
+      "parent": "shin_r",
+      "head": [
+        -0.31378,
+        0.148,
+        -0.071
+      ],
+      "tail": [
+        -0.36278,
+        0.069,
+        0.172
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toes_r",
+      "parent": "foot_r",
+      "head": [
+        -0.36278,
+        0.069,
+        0.172
+      ],
+      "tail": [
+        -0.38978,
+        0.051,
+        0.328
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toe_01_r",
+      "parent": "toes_r",
+      "head": [
+        -0.29178,
+        0.062,
+        0.193
+      ],
+      "tail": [
+        -0.29678,
+        0.047,
+        0.353
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toe_02_r",
+      "parent": "toes_r",
+      "head": [
+        -0.36378,
+        0.062,
+        0.181
+      ],
+      "tail": [
+        -0.39378,
+        0.047,
+        0.344
+      ],
+      "roll": 0.0,
+      "role": "body"
+    },
+    {
+      "name": "toe_03_r",
+      "parent": "toes_r",
+      "head": [
+        -0.43478,
+        0.062,
+        0.159
+      ],
+      "tail": [
+        -0.47978,
+        0.047,
+        0.301
+      ],
+      "roll": 0.0,
+      "role": "body"
+    }
+  ],
+  "ranges": {
+    "units": "degrees",
+    "space": "Rest model axes. Use right-handed rotations on column vectors. Append the listed rotations to the parent deformation. X tips the trunk forward. For legs X is the X term in Rz Ry Rx after the ankle solve.",
+    "scope": "Tested examples from rest on the bare proxy. Guard and deep poses lean 35 and 46 degrees. Isolated excursions were tested separately. These are neither hard limits nor an animation.",
+    "joints": {
+      "hips": {
+        "guardX": 7,
+        "deepX": 10,
+        "note": "Pitch from the pelvis. Shift it back 170 to 223 mm and down 71 to 118 mm. Solve the legs to fixed ankle goals."
+      },
+      "spine_01": {
+        "guardX": 6,
+        "deepX": 8,
+        "note": "Keep the belt line coupled to the pelvis."
+      },
+      "spine_02": {
+        "guardX": 7,
+        "deepX": 9,
+        "note": "Share the bend with both adjacent lumbar rings."
+      },
+      "spine_03": {
+        "guardX": 8,
+        "deepX": 10,
+        "note": "Carry the whole rib cage. Keep the armpit fold free."
+      },
+      "spine_04": {
+        "guardX": 7,
+        "deepX": 9,
+        "note": "Finish the arc here. Add 5 degrees of negative Y after pitch for the left lead."
+      },
+      "neck": {
+        "guardX": -20,
+        "deepX": -26,
+        "note": "Undo the chest yaw with positive Y of 5 degrees before extension. Keep the throat open."
+      },
+      "head": {
+        "guardX": -15,
+        "deepX": -20,
+        "note": "Complete the counter-pitch to hold the gaze level. The tusks are rigid to this joint."
+      },
+      "clavicle_l": {
+        "guardAndDeepYZ": [
+          -16,
+          -1
+        ],
+        "isolatedLiftZ": 20,
+        "note": "Protract before moving the humerus. The plate follows the clavicle."
+      },
+      "upper_arm_l": {
+        "guardX": -43,
+        "deepX": -54,
+        "guardAndDeepZ": 5,
+        "isolatedRaiseZ": 105,
+        "note": "Cancel the trunk pitch to hang the arm forward. Keep the elbow away from the ribs."
+      },
+      "thigh_l": {
+        "guardX": -25.37,
+        "deepX": -34.13,
+        "isolatedFlexionX": -92,
+        "note": "IK hip flexion, including pelvic compensation. Keep the opposite adductor free."
+      },
+      "shin_l": {
+        "guardX": 5.68,
+        "deepX": 11.39,
+        "isolatedFlexionX": 92,
+        "note": "IK knee rotation beyond the soft bend in the bind pose."
+      },
+      "clavicle_r": {
+        "guardAndDeepYZ": [
+          11,
+          5
+        ],
+        "isolatedLiftZ": -20,
+        "note": "Protract before moving the humerus. The plate follows the clavicle."
+      },
+      "upper_arm_r": {
+        "guardX": -36,
+        "deepX": -47,
+        "guardAndDeepZ": -6,
+        "isolatedRaiseZ": -105,
+        "note": "Cancel the trunk pitch to hang the arm forward. Keep the elbow away from the ribs."
+      },
+      "thigh_r": {
+        "guardX": -10.59,
+        "deepX": -20.08,
+        "isolatedFlexionX": -92,
+        "note": "IK hip flexion, including pelvic compensation. Keep the opposite adductor free."
+      },
+      "shin_r": {
+        "guardX": 13.78,
+        "deepX": 21.88,
+        "isolatedFlexionX": 92,
+        "note": "IK knee rotation beyond the soft bend in the bind pose."
+      }
+    },
+    "secondary": "Carry the braid at 53%, 16%, -25% and -10% of the trunk pitch in sequence from the root. Recheck clearance with armor."
+  }
+}

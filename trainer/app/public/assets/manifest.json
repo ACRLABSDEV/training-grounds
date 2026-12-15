@@ -1,0 +1,6367 @@
+{
+  "assets": {
+    "dummy_boss": {
+      "bones": [
+        "crossbeam",
+        "foot",
+        "sack",
+        "sway"
+      ],
+      "boundsMeters": {
+        "max": [
+          1.70223,
+          3.20514,
+          0.70711
+        ],
+        "min": [
+          -1.67025,
+          0,
+          -0.70711
+        ]
+      },
+      "bytes": 7908312,
+      "clipsSeconds": {
+        "hit_heavy": 0.8,
+        "hit_light": 0.5,
+        "idle": 2.6,
+        "spin": 1
+      },
+      "objects": {
+        "Rook": 23816
+      },
+      "path": "dummy_boss.glb",
+      "sha256": "1aa734b600662cf82af1c767e1988faabf905d09b7fd09e7e8dba69554a5854e",
+      "textures": {
+        "forge_color": [
+          1152,
+          1152
+        ],
+        "forge_normal": [
+          1152,
+          1152
+        ],
+        "forge_orm": [
+          1152,
+          1152
+        ]
+      },
+      "triangles": 23816
+    },
+    "horizon": {
+      "bones": [],
+      "boundsMeters": {
+        "max": [
+          210.97899,
+          214.0,
+          210.97899
+        ],
+        "min": [
+          -210.97899,
+          -32.69748,
+          -210.97899
+        ]
+      },
+      "bytes": 15855000,
+      "clipsSeconds": {},
+      "objects": {
+        "Tarn0": 3108,
+        "Tarn1": 3108,
+        "Tarn2": 3108,
+        "Tarn3": 3108
+      },
+      "path": "horizon.glb",
+      "sha256": "557d4ffb9018661a8b2cc0c49f2cfa7841eb6f4c7e8a5db424de55ee1952b239",
+      "textures": {
+        "Tarn0": [
+          2048,
+          2048
+        ],
+        "Tarn1": [
+          2048,
+          2048
+        ],
+        "Tarn2": [
+          2048,
+          2048
+        ],
+        "Tarn3": [
+          2048,
+          2048
+        ]
+      },
+      "triangles": 12432
+    },
+    "skeleton": {
+      "bones": [
+        "root",
+        "hips",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "clavicle_l",
+        "pauldron_l",
+        "upper_arm_l",
+        "forearm_l",
+        "forearm_twist_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "weapon_l",
+        "upper_arm_twist_l",
+        "clavicle_r",
+        "pauldron_r",
+        "upper_arm_r",
+        "forearm_r",
+        "forearm_twist_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "weapon_r",
+        "upper_arm_twist_r",
+        "neck",
+        "head",
+        "braid_01",
+        "braid_02",
+        "braid_03",
+        "braid_04",
+        "jaw",
+        "tabard_01",
+        "tabard_02",
+        "tabard_03",
+        "thigh_l",
+        "shin_l",
+        "foot_l",
+        "toes_l",
+        "toe_01_l",
+        "toe_02_l",
+        "toe_03_l",
+        "shin_twist_l",
+        "thigh_twist_l",
+        "thigh_r",
+        "shin_r",
+        "foot_r",
+        "toes_r",
+        "toe_01_r",
+        "toe_02_r",
+        "toe_03_r",
+        "shin_twist_r",
+        "thigh_twist_r"
+      ],
+      "bytes": 25827,
+      "height": 2.686635,
+      "path": "skeleton.json",
+      "sha256": "5976e9242f243e3f227b3751927a8cde1d4f63d94d301e8c53f763c51112d1af",
+      "sockets": {
+        "back": {
+          "bone": "spine_04",
+          "forward": [
+            0,
+            0,
+            -1
+          ],
+          "position": [
+            0,
+            2.11107,
+            -0.20122
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        "hand_l": {
+          "bone": "weapon_l",
+          "forward": [
+            0,
+            0.28,
+            0.96
+          ],
+          "position": [
+            0.771452,
+            1.083878,
+            0.246214
+          ],
+          "up": [
+            0,
+            0.96,
+            -0.28
+          ]
+        },
+        "hand_r": {
+          "bone": "weapon_r",
+          "forward": [
+            0,
+            0.28,
+            0.96
+          ],
+          "position": [
+            -0.771452,
+            1.083878,
+            0.246214
+          ],
+          "up": [
+            0,
+            0.96,
+            -0.28
+          ]
+        },
+        "head_top": {
+          "bone": "head",
+          "forward": [
+            0,
+            0,
+            1
+          ],
+          "position": [
+            0.0,
+            2.686635,
+            0.22583
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        "hip_l": {
+          "bone": "hips",
+          "forward": [
+            1,
+            0,
+            0
+          ],
+          "position": [
+            0.222078,
+            1.58403,
+            -0.04334
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        "hip_r": {
+          "bone": "hips",
+          "forward": [
+            -1,
+            0,
+            0
+          ],
+          "position": [
+            -0.222078,
+            1.58403,
+            -0.04334
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "target": {
+      "anchors": [
+        "numbers",
+        "nameplate",
+        "impact_l",
+        "impact_r",
+        "impact_c",
+        "debuff"
+      ],
+      "bones": [
+        "plinth",
+        "bearing",
+        "rock",
+        "yoke",
+        "chain_l",
+        "bob_l",
+        "chain_r",
+        "bob_r",
+        "mask",
+        "shard_l",
+        "shard_r",
+        "pad",
+        "dent_l",
+        "dent_r",
+        "strap_l",
+        "fray_l",
+        "strap_r",
+        "fray_r"
+      ],
+      "boundsMeters": {
+        "max": [
+          1.50368,
+          3.40942,
+          0.83863
+        ],
+        "min": [
+          -1.50368,
+          0.0,
+          -0.83863
+        ]
+      },
+      "bytes": 20658972,
+      "clipsSeconds": {
+        "beaten": 0.5,
+        "defeated": 1.6,
+        "dodge": 0.533333,
+        "execute": 0.6,
+        "glance": 0.233333,
+        "hit_crit": 0.6,
+        "hit_heavy": 0.5,
+        "hit_light_l": 0.333333,
+        "hit_light_r": 0.4,
+        "hit_spin": 0.566667,
+        "idle": 6.0,
+        "reset": 0.8
+      },
+      "fps": 30,
+      "path": "target.glb",
+      "sha256": "1a9e8cf707f00fc8cf2c5ecd3800c1f290cf2daf975fbdbed3e8bd61523afd75",
+      "textures": {
+        "bell_color": [
+          2048,
+          2048
+        ],
+        "bell_normal": [
+          2048,
+          2048
+        ],
+        "bell_orm": [
+          2048,
+          2048
+        ]
+      },
+      "triangles": 81508
+    },
+    "warrior": {
+      "bones": [
+        "arm_l",
+        "arm_r",
+        "boot_l",
+        "boot_r",
+        "forearm_l",
+        "forearm_r",
+        "hand_l",
+        "hand_r",
+        "head",
+        "hips",
+        "pivot",
+        "shin_l",
+        "shin_r",
+        "spine",
+        "thigh_l",
+        "thigh_r"
+      ],
+      "boundsMeters": {
+        "max": [
+          0.55207,
+          2.12239,
+          0.51807
+        ],
+        "min": [
+          -0.55207,
+          0,
+          -0.33261
+        ]
+      },
+      "bytes": 8401144,
+      "clipsSeconds": {
+        "attack_mh": 0.5,
+        "attack_oh": 0.5,
+        "idle_combat": 2,
+        "shout": 1.1,
+        "strike_heavy": 0.766667,
+        "whirlwind": 0.933333
+      },
+      "objects": {
+        "Kestrel": 29044
+      },
+      "path": "warrior.glb",
+      "sha256": "10b3cf71ef226be444bdd0382e000b8caf1c0fdbfb5127216d9a0127783c4158",
+      "textures": {
+        "forge_color": [
+          1152,
+          1152
+        ],
+        "forge_normal": [
+          1152,
+          1152
+        ],
+        "forge_orm": [
+          1152,
+          1152
+        ]
+      },
+      "triangles": 29044,
+      "weaponBones": {
+        "main": "hand_r",
+        "off": "hand_l"
+      }
+    },
+    "warriorArmor": {
+      "bodySha256": "ec858a9836b25608784f3fc520815d254617a463d4b32d828da2bdceda2d82b6",
+      "bones": [
+        "root",
+        "hips",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "neck",
+        "head",
+        "jaw",
+        "braid_01",
+        "braid_02",
+        "braid_03",
+        "braid_04",
+        "tabard_01",
+        "tabard_02",
+        "tabard_03",
+        "clavicle_l",
+        "upper_arm_l",
+        "upper_arm_twist_l",
+        "forearm_l",
+        "forearm_twist_l",
+        "hand_l",
+        "pauldron_l",
+        "weapon_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "thigh_l",
+        "thigh_twist_l",
+        "shin_l",
+        "shin_twist_l",
+        "foot_l",
+        "toes_l",
+        "toe_01_l",
+        "toe_02_l",
+        "toe_03_l",
+        "clavicle_r",
+        "upper_arm_r",
+        "upper_arm_twist_r",
+        "forearm_r",
+        "forearm_twist_r",
+        "hand_r",
+        "pauldron_r",
+        "weapon_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "thigh_r",
+        "thigh_twist_r",
+        "shin_r",
+        "shin_twist_r",
+        "foot_r",
+        "toes_r",
+        "toe_01_r",
+        "toe_02_r",
+        "toe_03_r"
+      ],
+      "bytes": 23014024,
+      "fit": "warrior_body.glb",
+      "objects": {
+        "armor_back": 9532,
+        "armor_chest": 10624,
+        "armor_feet": 12449,
+        "armor_finger1": 716,
+        "armor_finger2": 716,
+        "armor_hands": 8019,
+        "armor_head": 4710,
+        "armor_legs": 9349,
+        "armor_neck": 810,
+        "armor_shoulder": 13656,
+        "armor_trinket1": 304,
+        "armor_trinket2": 368,
+        "armor_waist": 4810,
+        "armor_wrist": 5250
+      },
+      "packing": {
+        "base": "sRGB multiplied by linear COLOR_0",
+        "normal": "tangent +Y",
+        "orm": [
+          "ambientOcclusion",
+          "roughness",
+          "metalness"
+        ]
+      },
+      "path": "warrior_armor.glb",
+      "sha256": "eb4efa6d734089ba689f36d320c20a4851e6af72cd4ec39f3e8a1617588a44f6",
+      "slots": {
+        "back": {
+          "hides": [],
+          "id": 272414,
+          "itemType": "cloth",
+          "mesh": "armor_back",
+          "name": "Howler's Furs",
+          "quality": "rare"
+        },
+        "chest": {
+          "hides": [
+            "torso"
+          ],
+          "id": 272479,
+          "itemType": "plate",
+          "mesh": "armor_chest",
+          "name": "Premier Mortarplate Armor",
+          "quality": "rare"
+        },
+        "feet": {
+          "hides": [
+            "shins",
+            "feet"
+          ],
+          "id": 226857,
+          "itemType": "plate",
+          "mesh": "armor_feet",
+          "name": "Battleboots of Heroism",
+          "quality": "epic"
+        },
+        "finger1": {
+          "hides": [],
+          "id": 272408,
+          "itemType": "finger",
+          "mesh": "armor_finger1",
+          "name": "Cutthroat's Signet",
+          "quality": "rare"
+        },
+        "finger2": {
+          "hides": [],
+          "id": 19325,
+          "itemType": "finger",
+          "mesh": "armor_finger2",
+          "name": "Don Julio's Band",
+          "quality": "epic"
+        },
+        "hands": {
+          "hides": [
+            "hands"
+          ],
+          "id": 226861,
+          "itemType": "plate",
+          "mesh": "armor_hands",
+          "name": "Gauntlets of Heroism",
+          "quality": "epic"
+        },
+        "head": {
+          "hides": [],
+          "id": 12640,
+          "itemType": "plate",
+          "mesh": "armor_head",
+          "name": "Lionheart Helm",
+          "quality": "epic"
+        },
+        "legs": {
+          "hides": [
+            "hips",
+            "thighs"
+          ],
+          "id": 226859,
+          "itemType": "plate",
+          "mesh": "armor_legs",
+          "name": "Legplates of Heroism",
+          "quality": "rare"
+        },
+        "neck": {
+          "hides": [],
+          "id": 22150,
+          "itemType": "neck",
+          "mesh": "armor_neck",
+          "name": "Beads of Ogre Might",
+          "quality": "rare"
+        },
+        "shoulder": {
+          "hides": [],
+          "id": 226858,
+          "itemType": "plate",
+          "mesh": "armor_shoulder",
+          "name": "Spaulders of Heroism",
+          "quality": "rare"
+        },
+        "trinket1": {
+          "hides": [],
+          "id": 274444,
+          "itemType": "trinket",
+          "mesh": "armor_trinket1",
+          "name": "Greater Insignia of the Horde",
+          "quality": "rare"
+        },
+        "trinket2": {
+          "hides": [],
+          "id": 20130,
+          "itemType": "trinket",
+          "mesh": "armor_trinket2",
+          "name": "Diamond Flask",
+          "quality": "rare"
+        },
+        "waist": {
+          "hides": [],
+          "id": 272403,
+          "itemType": "plate",
+          "mesh": "armor_waist",
+          "name": "Valiant's Waistguard",
+          "quality": "epic"
+        },
+        "wrist": {
+          "hides": [],
+          "id": 12936,
+          "itemType": "plate",
+          "mesh": "armor_wrist",
+          "name": "Battleborn Armbraces",
+          "quality": "rare"
+        }
+      },
+      "textures": {
+        "brass_base": [
+          2048,
+          2048
+        ],
+        "brass_normal": [
+          2048,
+          2048
+        ],
+        "brass_orm": [
+          2048,
+          2048
+        ],
+        "cloth_base": [
+          2048,
+          2048
+        ],
+        "cloth_normal": [
+          2048,
+          2048
+        ],
+        "cloth_orm": [
+          2048,
+          2048
+        ],
+        "leather_base": [
+          2048,
+          2048
+        ],
+        "leather_normal": [
+          2048,
+          2048
+        ],
+        "leather_orm": [
+          2048,
+          2048
+        ],
+        "steel_base": [
+          2048,
+          2048
+        ],
+        "steel_normal": [
+          2048,
+          2048
+        ],
+        "steel_orm": [
+          2048,
+          2048
+        ],
+        "wood_base": [
+          2048,
+          2048
+        ],
+        "wood_normal": [
+          2048,
+          2048
+        ],
+        "wood_orm": [
+          2048,
+          2048
+        ]
+      },
+      "triangles": 81313
+    },
+    "warriorBody": {
+      "bones": [
+        "root",
+        "hips",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "clavicle_l",
+        "pauldron_l",
+        "upper_arm_l",
+        "forearm_l",
+        "forearm_twist_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "weapon_l",
+        "upper_arm_twist_l",
+        "clavicle_r",
+        "pauldron_r",
+        "upper_arm_r",
+        "forearm_r",
+        "forearm_twist_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "weapon_r",
+        "upper_arm_twist_r",
+        "neck",
+        "head",
+        "braid_01",
+        "braid_02",
+        "braid_03",
+        "braid_04",
+        "jaw",
+        "tabard_01",
+        "tabard_02",
+        "tabard_03",
+        "thigh_l",
+        "shin_l",
+        "foot_l",
+        "toes_l",
+        "toe_01_l",
+        "toe_02_l",
+        "toe_03_l",
+        "shin_twist_l",
+        "thigh_twist_l",
+        "thigh_r",
+        "shin_r",
+        "foot_r",
+        "toes_r",
+        "toe_01_r",
+        "toe_02_r",
+        "toe_03_r",
+        "shin_twist_r",
+        "thigh_twist_r"
+      ],
+      "boundsMeters": {
+        "max": [
+          0.9008150100708008,
+          2.854778528213501,
+          0.564858078956604
+        ],
+        "min": [
+          -0.9008150100708008,
+          1.687783992565528e-06,
+          -0.24664224684238434
+        ]
+      },
+      "bytes": 20590924,
+      "clipsSeconds": {},
+      "objects": {
+        "Reef_Claws": 1560,
+        "Reef_Crest": 11864,
+        "Reef_Features": 2004,
+        "Reef_Gaze": 2168,
+        "Reef_Ivory": 4808,
+        "Reef_Nails": 1408,
+        "Reef_Strands": 3488,
+        "Reef_feet": 13498,
+        "Reef_forearms": 6781,
+        "Reef_hands": 21113,
+        "Reef_head": 20050,
+        "Reef_hips": 2344,
+        "Reef_shins": 8259,
+        "Reef_thighs": 7421,
+        "Reef_torso": 6974,
+        "Reef_upperArms": 9560
+      },
+      "path": "warrior_body.glb",
+      "regions": {
+        "feet": [
+          "Reef_feet",
+          "Reef_Claws"
+        ],
+        "forearms": [
+          "Reef_forearms"
+        ],
+        "hands": [
+          "Reef_hands",
+          "Reef_Nails"
+        ],
+        "head": [
+          "Reef_head",
+          "Reef_Gaze",
+          "Reef_Ivory",
+          "Reef_Features",
+          "Reef_Crest",
+          "Reef_Strands"
+        ],
+        "hips": [
+          "Reef_hips"
+        ],
+        "shins": [
+          "Reef_shins"
+        ],
+        "thighs": [
+          "Reef_thighs"
+        ],
+        "torso": [
+          "Reef_torso"
+        ],
+        "upperArms": [
+          "Reef_upperArms"
+        ]
+      },
+      "sha256": "ec858a9836b25608784f3fc520815d254617a463d4b32d828da2bdceda2d82b6",
+      "textures": {
+        "copper_filaments": [
+          256,
+          1024
+        ],
+        "lagoon_color": [
+          4096,
+          4096
+        ],
+        "lagoon_normal": [
+          2048,
+          2048
+        ],
+        "lagoon_orm": [
+          2048,
+          2048
+        ]
+      },
+      "triangles": 123300
+    },
+    "warriorClips": {
+      "bones": [
+        "root",
+        "hips",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "neck",
+        "head",
+        "jaw",
+        "braid_01",
+        "braid_02",
+        "braid_03",
+        "braid_04",
+        "tabard_01",
+        "tabard_02",
+        "tabard_03",
+        "clavicle_l",
+        "upper_arm_l",
+        "upper_arm_twist_l",
+        "forearm_l",
+        "forearm_twist_l",
+        "hand_l",
+        "pauldron_l",
+        "weapon_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "thigh_l",
+        "thigh_twist_l",
+        "shin_l",
+        "shin_twist_l",
+        "foot_l",
+        "toes_l",
+        "toe_01_l",
+        "toe_02_l",
+        "toe_03_l",
+        "clavicle_r",
+        "upper_arm_r",
+        "upper_arm_twist_r",
+        "forearm_r",
+        "forearm_twist_r",
+        "hand_r",
+        "pauldron_r",
+        "weapon_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "thigh_r",
+        "thigh_twist_r",
+        "shin_r",
+        "shin_twist_r",
+        "foot_r",
+        "toes_r",
+        "toe_01_r",
+        "toe_02_r",
+        "toe_03_r"
+      ],
+      "bytes": 2866672,
+      "clips": {
+        "attack_mh": {
+          "event": {
+            "hand": "main",
+            "kind": "damage",
+            "source": "mh_white"
+          },
+          "fps": 30,
+          "group": "attack_mh",
+          "layer": "swing",
+          "length": 0.8333333333333334,
+          "loop": false,
+          "markers": {
+            "contact": 0.43333333333333335,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.43333333333333335,
+              0.8333333333333334
+            ],
+            "trail_end": 0.5666666666666667,
+            "trail_start": 0.3
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8333333333333334
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.3
+              ],
+              [
+                0.43333333333333335,
+                0.6
+              ],
+              [
+                0.8333333333333334,
+                0.8333333333333334
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "mh_white",
+            "windfury",
+            "extra_attack"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "attack_mh_2": {
+          "event": {
+            "hand": "main",
+            "kind": "damage",
+            "source": "mh_white"
+          },
+          "fps": 30,
+          "group": "attack_mh",
+          "layer": "swing",
+          "length": 0.8,
+          "loop": false,
+          "markers": {
+            "contact": 0.4,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.4,
+              0.8
+            ],
+            "trail_end": 0.5333333333333333,
+            "trail_start": 0.3
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.26666666666666666
+              ],
+              [
+                0.4,
+                0.5666666666666667
+              ],
+              [
+                0.8,
+                0.8
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "mh_white",
+            "windfury",
+            "extra_attack"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "attack_mh_3": {
+          "event": {
+            "hand": "main",
+            "kind": "damage",
+            "source": "mh_white"
+          },
+          "fps": 30,
+          "group": "attack_mh",
+          "layer": "swing",
+          "length": 0.8333333333333334,
+          "loop": false,
+          "markers": {
+            "contact": 0.4666666666666667,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.4666666666666667,
+              0.8333333333333334
+            ],
+            "trail_end": 0.6,
+            "trail_start": 0.3333333333333333
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8333333333333334
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.3333333333333333
+              ],
+              [
+                0.4666666666666667,
+                0.6333333333333333
+              ],
+              [
+                0.8333333333333334,
+                0.8333333333333334
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "mh_white",
+            "windfury",
+            "extra_attack"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "attack_oh": {
+          "event": {
+            "hand": "off",
+            "kind": "damage",
+            "source": "oh_white"
+          },
+          "fps": 30,
+          "group": "attack_oh",
+          "layer": "swing",
+          "length": 0.8,
+          "loop": false,
+          "markers": {
+            "contact": 0.4,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.4,
+              0.8
+            ],
+            "trail_end": 0.5333333333333333,
+            "trail_start": 0.3
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.26666666666666666
+              ],
+              [
+                0.4,
+                0.5666666666666667
+              ],
+              [
+                0.8,
+                0.8
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "oh_white"
+          ],
+          "trailHands": [
+            "l"
+          ]
+        },
+        "attack_oh_2": {
+          "event": {
+            "hand": "off",
+            "kind": "damage",
+            "source": "oh_white"
+          },
+          "fps": 30,
+          "group": "attack_oh",
+          "layer": "swing",
+          "length": 0.8666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.4666666666666667,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.4666666666666667,
+              0.8666666666666667
+            ],
+            "trail_end": 0.6,
+            "trail_start": 0.3333333333333333
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.3333333333333333
+              ],
+              [
+                0.4666666666666667,
+                0.6333333333333333
+              ],
+              [
+                0.8666666666666667,
+                0.8666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "oh_white"
+          ],
+          "trailHands": [
+            "l"
+          ]
+        },
+        "attack_oh_3": {
+          "event": {
+            "hand": "off",
+            "kind": "damage",
+            "source": "oh_white"
+          },
+          "fps": 30,
+          "group": "attack_oh",
+          "layer": "swing",
+          "length": 0.9,
+          "loop": false,
+          "markers": {
+            "contact": 0.5,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.5,
+              0.9
+            ],
+            "trail_end": 0.6666666666666666,
+            "trail_start": 0.36666666666666664
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.9
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.36666666666666664
+              ],
+              [
+                0.5,
+                0.6666666666666666
+              ],
+              [
+                0.9,
+                0.9
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "oh_white"
+          ],
+          "trailHands": [
+            "l"
+          ]
+        },
+        "battle_shout": {
+          "command": "battle_shout",
+          "event": {
+            "command": "battle_shout",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.6,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.6
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "battle_stance": {
+          "command": "battle_stance",
+          "event": {
+            "kind": "stance",
+            "to": "battle"
+          },
+          "fps": 30,
+          "layer": "stance",
+          "length": 0.5333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.5333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.5333333333333333
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "berserker_rage": {
+          "command": "berserker_rage",
+          "event": {
+            "command": "berserker_rage",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.5666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "berserker_stance": {
+          "command": "berserker_stance",
+          "event": {
+            "kind": "stance",
+            "to": "berserker"
+          },
+          "fps": 30,
+          "layer": "stance",
+          "length": 0.5333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.5333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.5333333333333333
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "berserking": {
+          "command": "use_0",
+          "commandNames": [
+            "Berserking"
+          ],
+          "commandPattern": "use_<i>",
+          "event": {
+            "command": "use_0",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.5666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "bloodrage": {
+          "command": "bloodrage",
+          "event": {
+            "command": "bloodrage",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.4666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.13333333333333333,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.4666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.4666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "bloodthirst": {
+          "command": "bloodthirst",
+          "event": {
+            "command": "bloodthirst",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.7666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.16666666666666666,
+              0.7666666666666667
+            ],
+            "trail_end": 0.3333333333333333,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.16666666666666666,
+                0.3333333333333333
+              ],
+              [
+                0.7666666666666667,
+                0.7666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "bloodthirst"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "challenging_shout": {
+          "command": "challenging_shout",
+          "event": {
+            "command": "challenging_shout",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.7,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.7
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "cleave": {
+          "command": "cleave",
+          "event": {
+            "hand": "main",
+            "kind": "damage",
+            "source": "cleave"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "swing",
+          "length": 0.8666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.4666666666666667,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.4666666666666667,
+              0.8666666666666667
+            ],
+            "trail_end": 0.6333333333333333,
+            "trail_start": 0.3333333333333333
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.3333333333333333
+              ],
+              [
+                0.4666666666666667,
+                0.6333333333333333
+              ],
+              [
+                0.8666666666666667,
+                0.8666666666666667
+              ]
+            ]
+          },
+          "replaces": "attack_mh",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "cleave"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "death_wish": {
+          "command": "death_wish",
+          "event": {
+            "command": "death_wish",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.6666666666666666,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "defensive_stance": {
+          "command": "defensive_stance",
+          "event": {
+            "kind": "stance",
+            "to": "defensive"
+          },
+          "fps": 30,
+          "layer": "stance",
+          "length": 0.6,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.6
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "demoralizing_shout": {
+          "command": "demoralizing_shout",
+          "event": {
+            "command": "demoralizing_shout",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.5666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "disarm": {
+          "command": "disarm",
+          "event": {
+            "command": "disarm",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.6666666666666666,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.16666666666666666,
+              0.6666666666666666
+            ],
+            "trail_end": 0.3,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.16666666666666666,
+                0.3333333333333333
+              ],
+              [
+                0.6666666666666666,
+                0.6666666666666666
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": [
+            "l"
+          ]
+        },
+        "dynamite": {
+          "command": "use_2",
+          "commandNames": [
+            "SAF-T Clever Dynamite",
+            "Ez-Thro Dynamite II"
+          ],
+          "commandPattern": "use_<i>",
+          "event": {
+            "command": "use_2",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "full",
+          "length": 0.8666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.3333333333333333,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.8666666666666667
+              ]
+            ]
+          },
+          "prop": {
+            "attach": [
+              0.03333333333333333,
+              0.3333333333333333
+            ],
+            "bone": "weapon_r",
+            "hideWeapon": [
+              0.03333333333333333,
+              0.7666666666666667
+            ],
+            "release": 0.3333333333333333,
+            "socket": "hand_r"
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "explosive"
+          ],
+          "trailHands": []
+        },
+        "execute": {
+          "command": "execute",
+          "event": {
+            "command": "execute",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.9666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.2,
+              0.9666666666666667
+            ],
+            "trail_end": 0.4,
+            "trail_start": 0.1
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.9666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.2,
+                0.36666666666666664
+              ],
+              [
+                0.9666666666666667,
+                0.9666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "execute"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "hamstring": {
+          "command": "hamstring",
+          "event": {
+            "command": "hamstring",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.8,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.2,
+              0.8
+            ],
+            "trail_end": 0.36666666666666664,
+            "trail_start": 0.1
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.2,
+                0.36666666666666664
+              ],
+              [
+                0.8,
+                0.8
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "hamstring"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "heroic_strike": {
+          "command": "heroic_strike",
+          "event": {
+            "hand": "main",
+            "kind": "damage",
+            "source": "heroic_strike"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "swing",
+          "length": 0.8666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.4666666666666667,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.1,
+              0.4666666666666667,
+              0.8666666666666667
+            ],
+            "trail_end": 0.6333333333333333,
+            "trail_start": 0.3333333333333333
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.1,
+                0.3333333333333333
+              ],
+              [
+                0.4666666666666667,
+                0.6333333333333333
+              ],
+              [
+                0.8666666666666667,
+                0.8666666666666667
+              ]
+            ]
+          },
+          "replaces": "attack_mh",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "heroic_strike"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "idle_combat": {
+          "event": {
+            "kind": "phase",
+            "phase": "start"
+          },
+          "fps": 30,
+          "group": "idle_combat",
+          "layer": "base",
+          "length": 5.2,
+          "loop": true,
+          "markers": {
+            "contact": 1.0333333333333334,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.26666666666666666,
+              0.8666666666666667,
+              1.8666666666666667,
+              2.8,
+              3.7,
+              4.5,
+              5.2
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                5.2
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.26666666666666666,
+                0.6
+              ],
+              [
+                0.8666666666666667,
+                1.6333333333333333
+              ],
+              [
+                1.8666666666666667,
+                2.566666666666667
+              ],
+              [
+                2.8,
+                3.433333333333333
+              ],
+              [
+                3.7,
+                4.266666666666667
+              ],
+              [
+                4.5,
+                4.933333333333334
+              ],
+              [
+                5.2,
+                5.2
+              ]
+            ]
+          },
+          "readyLoop": [
+            0.3333333333333333,
+            4.866666666666666
+          ],
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "idle_combat_2": {
+          "event": {
+            "kind": "phase",
+            "phase": "start"
+          },
+          "fps": 30,
+          "group": "idle_combat",
+          "layer": "base",
+          "length": 1.3666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.4666666666666667,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                1.3666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                1.3666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "idle_combat_3": {
+          "event": {
+            "kind": "phase",
+            "phase": "start"
+          },
+          "fps": 30,
+          "group": "idle_combat",
+          "layer": "base",
+          "length": 1.6666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.6666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                1.6666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                1.6666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "intimidating_shout": {
+          "command": "intimidating_shout",
+          "event": {
+            "command": "intimidating_shout",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.7666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.7666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "last_stand": {
+          "command": "last_stand",
+          "event": {
+            "command": "last_stand",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.8333333333333334,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8333333333333334
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.8333333333333334
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "mocking_blow": {
+          "command": "mocking_blow",
+          "event": {
+            "command": "mocking_blow",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.7,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.16666666666666666,
+              0.7
+            ],
+            "trail_end": 0.3,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.16666666666666666,
+                0.3333333333333333
+              ],
+              [
+                0.7,
+                0.7
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "mocking_blow"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "overpower": {
+          "command": "overpower",
+          "event": {
+            "command": "overpower",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.6666666666666666,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.16666666666666666,
+              0.6666666666666666
+            ],
+            "trail_end": 0.3,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.16666666666666666,
+                0.3333333333333333
+              ],
+              [
+                0.6666666666666666,
+                0.6666666666666666
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "overpower"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "piercing_howl": {
+          "command": "piercing_howl",
+          "event": {
+            "command": "piercing_howl",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.6666666666666666,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "potion": {
+          "command": "use_1",
+          "commandNames": [
+            "Mighty Rage Potion"
+          ],
+          "commandPattern": "use_<i>",
+          "event": {
+            "command": "use_1",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.9333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.3333333333333333,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.9333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.9333333333333333
+              ]
+            ]
+          },
+          "prop": {
+            "attach": [
+              0.03333333333333333,
+              0.8333333333333334
+            ],
+            "bone": "weapon_r",
+            "hideWeapon": [
+              0.03333333333333333,
+              0.8333333333333334
+            ],
+            "mouthpiece": [
+              0,
+              0,
+              -0.185
+            ],
+            "sip": [
+              0.23333333333333334,
+              0.4666666666666667
+            ],
+            "socket": "hand_r"
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "pummel": {
+          "command": "pummel",
+          "event": {
+            "command": "pummel",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.5,
+          "loop": false,
+          "markers": {
+            "contact": 0.13333333333333333,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.13333333333333333,
+              0.5
+            ],
+            "trail_end": 0.26666666666666666,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.5
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.13333333333333333,
+                0.3
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "pummel"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "reckless_swings": {
+          "command": "reckless_swings",
+          "event": {
+            "command": "reckless_swings",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.5666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.5666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "recklessness": {
+          "command": "recklessness",
+          "event": {
+            "command": "recklessness",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.7,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.7
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "rend": {
+          "command": "rend",
+          "event": {
+            "command": "rend",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.7666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.16666666666666666,
+              0.7666666666666667
+            ],
+            "trail_end": 0.3,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.16666666666666666,
+                0.3333333333333333
+              ],
+              [
+                0.7666666666666667,
+                0.7666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "retaliation": {
+          "command": "retaliation",
+          "event": {
+            "command": "retaliation",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.6666666666666666,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.6666666666666666
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "shield_bash": {
+          "command": "shield_bash",
+          "event": {
+            "command": "shield_bash",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.6,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.16666666666666666,
+              0.6
+            ],
+            "trail_end": 0.3,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.16666666666666666,
+                0.3333333333333333
+              ],
+              [
+                0.6,
+                0.6
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "shield_bash"
+          ],
+          "trailHands": [
+            "l"
+          ]
+        },
+        "shield_block": {
+          "command": "shield_block",
+          "event": {
+            "command": "shield_block",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.4666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.13333333333333333,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.4666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.4666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "shield_wall": {
+          "command": "shield_wall",
+          "event": {
+            "command": "shield_wall",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.7666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.7666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "slam": {
+          "command": "slam",
+          "event": {
+            "hand": "main",
+            "kind": "damage",
+            "source": "slam"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.8333333333333334,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.2,
+              0.8333333333333334
+            ],
+            "trail_end": 0.36666666666666664,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.8333333333333334
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.2,
+                0.36666666666666664
+              ],
+              [
+                0.8333333333333334,
+                0.8333333333333334
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "slam"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "spearing_strike": {
+          "command": "spearing_strike",
+          "event": {
+            "command": "spearing_strike",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.7333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.16666666666666666,
+              0.7333333333333333
+            ],
+            "trail_end": 0.3,
+            "trail_start": 0.06666666666666667
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.16666666666666666,
+                0.3333333333333333
+              ],
+              [
+                0.7333333333333333,
+                0.7333333333333333
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "spearing_strike"
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "sunder_armor": {
+          "command": "sunder_armor",
+          "event": {
+            "command": "sunder_armor",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.7666666666666667,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0,
+              0.2,
+              0.7666666666666667
+            ],
+            "trail_end": 0.3333333333333333,
+            "trail_start": 0.1
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.7666666666666667
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.2,
+                0.36666666666666664
+              ],
+              [
+                0.7666666666666667,
+                0.7666666666666667
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": [
+            "r"
+          ]
+        },
+        "sweeping_strikes": {
+          "command": "sweeping_strikes",
+          "event": {
+            "command": "sweeping_strikes",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.6333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.6333333333333333
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "taunt": {
+          "command": "taunt",
+          "event": {
+            "command": "taunt",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "layer": "overlay",
+          "length": 0.6333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.6333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.6333333333333333
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "trailHands": []
+        },
+        "thunder_clap": {
+          "command": "thunder_clap",
+          "event": {
+            "command": "thunder_clap",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.7333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.2,
+            "foot_l": [
+              0.0,
+              0.2
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "trail_end": 0.0,
+            "trail_start": 0.0
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.03333333333333333
+              ],
+              [
+                0.2,
+                0.7333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.7333333333333333
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "thunder_clap"
+          ],
+          "trailHands": []
+        },
+        "whirlwind": {
+          "command": "whirlwind",
+          "event": {
+            "command": "whirlwind",
+            "kind": "cast"
+          },
+          "fps": 30,
+          "instant": true,
+          "layer": "full",
+          "length": 0.7333333333333333,
+          "loop": false,
+          "markers": {
+            "contact": 0.16666666666666666,
+            "contact_oh": 0.16666666666666666,
+            "foot_l": [
+              0.0,
+              0.3,
+              0.5
+            ],
+            "foot_r": [
+              0.0,
+              0.23333333333333334,
+              0.4,
+              0.6
+            ],
+            "trail_end": 0.4666666666666667,
+            "trail_start": 0.1
+          },
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.23333333333333334
+              ],
+              [
+                0.3,
+                0.4
+              ],
+              [
+                0.5,
+                0.7333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0.0,
+                0.16666666666666666
+              ],
+              [
+                0.23333333333333334,
+                0.3
+              ],
+              [
+                0.4,
+                0.5
+              ],
+              [
+                0.6,
+                0.7333333333333333
+              ]
+            ]
+          },
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "sources": [
+            "whirlwind_mh",
+            "whirlwind_oh"
+          ],
+          "trailHands": [
+            "r",
+            "l"
+          ]
+        }
+      },
+      "clipsSeconds": {
+        "attack_mh": 0.8333333333333334,
+        "attack_mh_2": 0.8,
+        "attack_mh_3": 0.8333333333333334,
+        "attack_oh": 0.8,
+        "attack_oh_2": 0.8666666666666667,
+        "attack_oh_3": 0.9,
+        "battle_shout": 0.6,
+        "battle_stance": 0.5333333333333333,
+        "berserker_rage": 0.5666666666666667,
+        "berserker_stance": 0.5333333333333333,
+        "berserking": 0.5666666666666667,
+        "bloodrage": 0.4666666666666667,
+        "bloodthirst": 0.7666666666666667,
+        "challenging_shout": 0.7,
+        "cleave": 0.8666666666666667,
+        "death_wish": 0.6666666666666666,
+        "defensive_stance": 0.6,
+        "demoralizing_shout": 0.5666666666666667,
+        "disarm": 0.6666666666666666,
+        "dynamite": 0.8666666666666667,
+        "execute": 0.9666666666666667,
+        "hamstring": 0.8,
+        "heroic_strike": 0.8666666666666667,
+        "idle_combat": 5.2,
+        "idle_combat_2": 1.3666666666666667,
+        "idle_combat_3": 1.6666666666666667,
+        "intimidating_shout": 0.7666666666666667,
+        "last_stand": 0.8333333333333334,
+        "mocking_blow": 0.7,
+        "overpower": 0.6666666666666666,
+        "piercing_howl": 0.6666666666666666,
+        "potion": 0.9333333333333333,
+        "pummel": 0.5,
+        "reckless_swings": 0.5666666666666667,
+        "recklessness": 0.7,
+        "rend": 0.7666666666666667,
+        "retaliation": 0.6666666666666666,
+        "shield_bash": 0.6,
+        "shield_block": 0.4666666666666667,
+        "shield_wall": 0.7666666666666667,
+        "slam": 0.8333333333333334,
+        "spearing_strike": 0.7333333333333333,
+        "sunder_armor": 0.7666666666666667,
+        "sweeping_strikes": 0.6333333333333333,
+        "taunt": 0.6333333333333333,
+        "thunder_clap": 0.7333333333333333,
+        "whirlwind": 0.7333333333333333
+      },
+      "fps": 30,
+      "path": "warrior_clips.glb",
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "7995808cf9979afc81a709df53e76edd85842433f8991726d26f23fee3a650aa"
+    },
+    "warriorLocomotion": {
+      "bones": [
+        "pauldron_l",
+        "forearm_twist_l",
+        "index_03_l",
+        "index_02_l",
+        "index_01_l",
+        "middle_03_l",
+        "middle_02_l",
+        "middle_01_l",
+        "ring_03_l",
+        "ring_02_l",
+        "ring_01_l",
+        "thumb_03_l",
+        "thumb_02_l",
+        "thumb_01_l",
+        "weapon_l",
+        "hand_l",
+        "forearm_l",
+        "upper_arm_twist_l",
+        "upper_arm_l",
+        "clavicle_l",
+        "pauldron_r",
+        "forearm_twist_r",
+        "index_03_r",
+        "index_02_r",
+        "index_01_r",
+        "middle_03_r",
+        "middle_02_r",
+        "middle_01_r",
+        "ring_03_r",
+        "ring_02_r",
+        "ring_01_r",
+        "thumb_03_r",
+        "thumb_02_r",
+        "thumb_01_r",
+        "weapon_r",
+        "hand_r",
+        "forearm_r",
+        "upper_arm_twist_r",
+        "upper_arm_r",
+        "clavicle_r",
+        "braid_04",
+        "braid_03",
+        "braid_02",
+        "braid_01",
+        "jaw",
+        "head",
+        "neck",
+        "spine_04",
+        "spine_03",
+        "spine_02",
+        "spine_01",
+        "tabard_03",
+        "tabard_02",
+        "tabard_01",
+        "toe_01_l",
+        "toe_02_l",
+        "toe_03_l",
+        "toes_l",
+        "foot_l",
+        "shin_twist_l",
+        "shin_l",
+        "thigh_twist_l",
+        "thigh_l",
+        "toe_01_r",
+        "toe_02_r",
+        "toe_03_r",
+        "toes_r",
+        "foot_r",
+        "shin_twist_r",
+        "shin_r",
+        "thigh_twist_r",
+        "thigh_r",
+        "hips",
+        "root"
+      ],
+      "bytes": 2939080,
+      "clips": {
+        "arrive": {
+          "duration": 0.26666666666666666,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.26666666666666666,
+          "loop": false,
+          "markers": {
+            "end": 0.26666666666666666,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.1
+            ]
+          },
+          "metersPerSecond": 0.0,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0,
+                0.26666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.1,
+                0.26666666666666666
+              ]
+            ]
+          },
+          "radiansPerSecond": 0.0,
+          "role": "arrive",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ]
+        },
+        "backpedal": {
+          "direction": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "duration": 0.6,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3
+            ]
+          },
+          "metersPerSecond": 4.1148,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.21666666666666665
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3,
+                0.5166666666666667
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "backpedal",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.3611111111111111,
+          "strideMeters": 2.46888,
+          "yawPerSecond": 0
+        },
+        "backpedal_l": {
+          "direction": [
+            0.7071067811865475,
+            0,
+            -0.7071067811865475
+          ],
+          "duration": 0.6,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3
+            ]
+          },
+          "metersPerSecond": 4.1148,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.21666666666666665
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3,
+                0.5166666666666667
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "backpedal_l",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.3611111111111111,
+          "strideMeters": 2.46888,
+          "yawPerSecond": 0
+        },
+        "backpedal_r": {
+          "direction": [
+            -0.7071067811865475,
+            0,
+            -0.7071067811865475
+          ],
+          "duration": 0.6,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3
+            ]
+          },
+          "metersPerSecond": 4.1148,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.21666666666666665
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3,
+                0.5166666666666667
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "backpedal_r",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.3611111111111111,
+          "strideMeters": 2.46888,
+          "yawPerSecond": 0
+        },
+        "charge": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "duration": 0.5,
+          "fps": 240,
+          "layer": "full",
+          "length": 0.5,
+          "loop": false,
+          "markers": {
+            "arrive": 0.35,
+            "end": 0.5,
+            "foot_l": [
+              0.4812060529470853
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "launch": 0.0,
+            "travel": 0.1
+          },
+          "metersPerSecond": 19.2024,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.4812060529470853,
+                0.5
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.018793947052914685
+              ]
+            ]
+          },
+          "radiansPerSecond": 0.0,
+          "role": "charge",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stretchWindow": [
+            0.1,
+            0.35
+          ]
+        },
+        "intercept": {
+          "direction": [
+            0,
+            0,
+            1
+          ],
+          "duration": 0.5,
+          "fps": 240,
+          "layer": "full",
+          "length": 0.5,
+          "loop": false,
+          "markers": {
+            "arrive": 0.35,
+            "end": 0.5,
+            "foot_l": [
+              0.4812060529470853
+            ],
+            "foot_r": [
+              0.0
+            ],
+            "launch": 0.0,
+            "travel": 0.1
+          },
+          "metersPerSecond": 19.2024,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.4812060529470853,
+                0.5
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.018793947052914685
+              ]
+            ]
+          },
+          "radiansPerSecond": 0.0,
+          "role": "intercept",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stretchWindow": [
+            0.1,
+            0.35
+          ]
+        },
+        "jump": {
+          "duration": 0.8,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8,
+          "loop": false,
+          "markers": {
+            "apex": 0.4,
+            "end": 0.8,
+            "foot_l": [],
+            "foot_r": [],
+            "land": 0.8,
+            "launch": 0.0
+          },
+          "metersPerSecond": 0.0,
+          "plantWindows": {
+            "foot_l": [],
+            "foot_r": []
+          },
+          "radiansPerSecond": 0.0,
+          "role": "jump",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ]
+        },
+        "jump_stand": {
+          "duration": 0.8,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8,
+          "loop": false,
+          "markers": {
+            "apex": 0.4,
+            "end": 0.8,
+            "foot_l": [],
+            "foot_r": [],
+            "land": 0.8,
+            "launch": 0.0
+          },
+          "metersPerSecond": 0.0,
+          "plantWindows": {
+            "foot_l": [],
+            "foot_r": []
+          },
+          "radiansPerSecond": 0.0,
+          "role": "jump_stand",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ]
+        },
+        "land": {
+          "duration": 0.23333333333333334,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.23333333333333334,
+          "loop": false,
+          "markers": {
+            "end": 0.23333333333333334,
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.1
+            ]
+          },
+          "metersPerSecond": 0.0,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0,
+                0.23333333333333334
+              ]
+            ],
+            "foot_r": [
+              [
+                0.1,
+                0.23333333333333334
+              ]
+            ]
+          },
+          "radiansPerSecond": 0.0,
+          "role": "land",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ]
+        },
+        "prepull_idle": {
+          "duration": 6.4,
+          "fps": 60,
+          "layer": "full",
+          "length": 6.4,
+          "loop": true,
+          "markers": {
+            "foot_l": [],
+            "foot_r": []
+          },
+          "metersPerSecond": 0.0,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0,
+                6.4
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                6.4
+              ]
+            ]
+          },
+          "radiansPerSecond": 0.0,
+          "role": "prepull_idle",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ]
+        },
+        "run": {
+          "direction": [
+            0.0,
+            0,
+            1.0
+          ],
+          "duration": 0.6666666666666666,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6666666666666666,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3333333333333333
+            ]
+          },
+          "metersPerSecond": 6.4008,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.18333333333333335
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3333333333333333,
+                0.5166666666666666
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "run",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.275,
+          "strideMeters": 4.2672,
+          "yawPerSecond": 0
+        },
+        "run_l": {
+          "direction": [
+            0.7071067811865475,
+            0,
+            0.7071067811865475
+          ],
+          "duration": 0.6666666666666666,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6666666666666666,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3333333333333333
+            ]
+          },
+          "metersPerSecond": 6.4008,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.16666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3333333333333333,
+                0.5
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "run_l",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.25,
+          "strideMeters": 4.2672,
+          "yawPerSecond": 0
+        },
+        "run_r": {
+          "direction": [
+            -0.7071067811865475,
+            0,
+            0.7071067811865475
+          ],
+          "duration": 0.6666666666666666,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6666666666666666,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3333333333333333
+            ]
+          },
+          "metersPerSecond": 6.4008,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.16666666666666666
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3333333333333333,
+                0.5
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "run_r",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.25,
+          "strideMeters": 4.2672,
+          "yawPerSecond": 0
+        },
+        "strafe_l": {
+          "direction": [
+            1.0,
+            0,
+            0.0
+          ],
+          "duration": 0.6,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3
+            ]
+          },
+          "metersPerSecond": 6.4008,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.15
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3,
+                0.44999999999999996
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "strafe_l",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.25,
+          "strideMeters": 3.84048,
+          "yawPerSecond": 0
+        },
+        "strafe_r": {
+          "direction": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "duration": 0.6,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.3
+            ]
+          },
+          "metersPerSecond": 6.4008,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.15
+              ]
+            ],
+            "foot_r": [
+              [
+                0.3,
+                0.44999999999999996
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "strafe_r",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.25,
+          "strideMeters": 3.84048,
+          "yawPerSecond": 0
+        },
+        "turn_l": {
+          "direction": [
+            0.0,
+            0,
+            0.0
+          ],
+          "duration": 0.5666666666666667,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.5666666666666667,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.2833333333333333
+            ]
+          },
+          "metersPerSecond": 0.0,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.306
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.022666666666666686
+              ],
+              [
+                0.2833333333333333,
+                0.5666666666666667
+              ]
+            ]
+          },
+          "radiansPerSecond": 3.141592653589793,
+          "role": "turn_l",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.54,
+          "strideMeters": 0.0,
+          "yawPerSecond": 3.141592653589793
+        },
+        "turn_r": {
+          "direction": [
+            0.0,
+            0,
+            0.0
+          ],
+          "duration": 0.5666666666666667,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.5666666666666667,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.2833333333333333
+            ]
+          },
+          "metersPerSecond": 0.0,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.306
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.022666666666666686
+              ],
+              [
+                0.2833333333333333,
+                0.5666666666666667
+              ]
+            ]
+          },
+          "radiansPerSecond": 3.141592653589793,
+          "role": "turn_r",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.54,
+          "strideMeters": 0.0,
+          "yawPerSecond": -3.141592653589793
+        },
+        "walk": {
+          "direction": [
+            0.0,
+            0,
+            1.0
+          ],
+          "duration": 0.8333333333333334,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8333333333333334,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.4166666666666667
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.45000000000000007
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.03333333333333337
+              ],
+              [
+                0.4166666666666667,
+                0.8333333333333334
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.54,
+          "strideMeters": 1.9049999999999998,
+          "yawPerSecond": 0
+        },
+        "walk_back": {
+          "direction": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "duration": 0.8,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.4
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.43333333333333335
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.033333333333333215
+              ],
+              [
+                0.4,
+                0.8
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk_back",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.5416666666666666,
+          "strideMeters": 1.8287999999999998,
+          "yawPerSecond": 0
+        },
+        "walk_back_l": {
+          "direction": [
+            0.7071067811865475,
+            0,
+            -0.7071067811865475
+          ],
+          "duration": 0.8,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.4
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.43333333333333335
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.033333333333333215
+              ],
+              [
+                0.4,
+                0.8
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk_back_l",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.5416666666666666,
+          "strideMeters": 1.8287999999999998,
+          "yawPerSecond": 0
+        },
+        "walk_back_r": {
+          "direction": [
+            -0.7071067811865475,
+            0,
+            -0.7071067811865475
+          ],
+          "duration": 0.8,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.4
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.43333333333333335
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.033333333333333215
+              ],
+              [
+                0.4,
+                0.8
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk_back_r",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.5416666666666666,
+          "strideMeters": 1.8287999999999998,
+          "yawPerSecond": 0
+        },
+        "walk_l": {
+          "direction": [
+            0.7071067811865475,
+            0,
+            0.7071067811865475
+          ],
+          "duration": 0.8333333333333334,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8333333333333334,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.4166666666666667
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.45000000000000007
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.03333333333333337
+              ],
+              [
+                0.4166666666666667,
+                0.8333333333333334
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk_l",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.54,
+          "strideMeters": 1.9049999999999998,
+          "yawPerSecond": 0
+        },
+        "walk_r": {
+          "direction": [
+            -0.7071067811865475,
+            0,
+            0.7071067811865475
+          ],
+          "duration": 0.8333333333333334,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.8333333333333334,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.4166666666666667
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.45000000000000007
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.03333333333333337
+              ],
+              [
+                0.4166666666666667,
+                0.8333333333333334
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk_r",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.54,
+          "strideMeters": 1.9049999999999998,
+          "yawPerSecond": 0
+        },
+        "walk_strafe_l": {
+          "direction": [
+            1.0,
+            0,
+            0.0
+          ],
+          "duration": 0.6333333333333333,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6333333333333333,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.31666666666666665
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.3333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.016666666666666576
+              ],
+              [
+                0.31666666666666665,
+                0.6333333333333333
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk_strafe_l",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.5263157894736842,
+          "strideMeters": 1.4477999999999998,
+          "yawPerSecond": 0
+        },
+        "walk_strafe_r": {
+          "direction": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "duration": 0.6333333333333333,
+          "fps": 60,
+          "layer": "full",
+          "length": 0.6333333333333333,
+          "loop": true,
+          "markers": {
+            "foot_l": [
+              0.0
+            ],
+            "foot_r": [
+              0.31666666666666665
+            ]
+          },
+          "metersPerSecond": 2.2859999999999996,
+          "plantWindows": {
+            "foot_l": [
+              [
+                0.0,
+                0.3333333333333333
+              ]
+            ],
+            "foot_r": [
+              [
+                0,
+                0.016666666666666576
+              ],
+              [
+                0.31666666666666665,
+                0.6333333333333333
+              ]
+            ]
+          },
+          "radiansPerSecond": 0,
+          "role": "walk_strafe_r",
+          "rootMotion": [
+            0,
+            0,
+            0
+          ],
+          "stanceFraction": 0.5263157894736842,
+          "strideMeters": 1.4477999999999998,
+          "yawPerSecond": 0
+        }
+      },
+      "clipsSeconds": {
+        "arrive": 0.26666666666666666,
+        "backpedal": 0.6,
+        "backpedal_l": 0.6,
+        "backpedal_r": 0.6,
+        "charge": 0.5,
+        "intercept": 0.5,
+        "jump": 0.8,
+        "jump_stand": 0.8,
+        "land": 0.23333333333333334,
+        "prepull_idle": 6.4,
+        "run": 0.6666666666666666,
+        "run_l": 0.6666666666666666,
+        "run_r": 0.6666666666666666,
+        "strafe_l": 0.6,
+        "strafe_r": 0.6,
+        "turn_l": 0.5666666666666667,
+        "turn_r": 0.5666666666666667,
+        "walk": 0.8333333333333334,
+        "walk_back": 0.8,
+        "walk_back_l": 0.8,
+        "walk_back_r": 0.8,
+        "walk_l": 0.8333333333333334,
+        "walk_r": 0.8333333333333334,
+        "walk_strafe_l": 0.6333333333333333,
+        "walk_strafe_r": 0.6333333333333333
+      },
+      "fps": 60,
+      "guard": "warrior_clips.glb#idle_combat@0",
+      "legLength": 1.4236905,
+      "path": "warrior_locomotion.glb",
+      "rootMotion": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "1ba282e8c115a08253451247cb2d06c0a1300f3cd43d96d394639de584b700a7",
+      "skeletonSha256": "5976e9242f243e3f227b3751927a8cde1d4f63d94d301e8c53f763c51112d1af"
+    },
+    "warriorRig": {
+      "bones": [
+        "root",
+        "hips",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "clavicle_l",
+        "pauldron_l",
+        "upper_arm_l",
+        "forearm_l",
+        "forearm_twist_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "weapon_l",
+        "upper_arm_twist_l",
+        "clavicle_r",
+        "pauldron_r",
+        "upper_arm_r",
+        "forearm_r",
+        "forearm_twist_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "weapon_r",
+        "upper_arm_twist_r",
+        "neck",
+        "head",
+        "braid_01",
+        "braid_02",
+        "braid_03",
+        "braid_04",
+        "jaw",
+        "tabard_01",
+        "tabard_02",
+        "tabard_03",
+        "thigh_l",
+        "shin_l",
+        "foot_l",
+        "toes_l",
+        "toe_01_l",
+        "toe_02_l",
+        "toe_03_l",
+        "shin_twist_l",
+        "thigh_twist_l",
+        "thigh_r",
+        "shin_r",
+        "foot_r",
+        "toes_r",
+        "toe_01_r",
+        "toe_02_r",
+        "toe_03_r",
+        "shin_twist_r",
+        "thigh_twist_r"
+      ],
+      "boundsMeters": {
+        "max": [
+          0.898272,
+          2.686682,
+          0.429433
+        ],
+        "min": [
+          -0.898272,
+          0.0,
+          -0.300048
+        ]
+      },
+      "bytes": 5891512,
+      "clipsSeconds": {},
+      "objects": {
+        "WarriorProxy": 146704
+      },
+      "path": "warrior_rig.glb",
+      "sha256": "c2ca822a6b84287c57656610a86eace4f7785b00279711ef3a5b830fc076f742",
+      "triangles": 146704
+    },
+    "weapons": {
+      "bytes": 20057956,
+      "forward": "+Z",
+      "models": {
+        "10508": "ranged",
+        "10510": "ranged",
+        "10567": "ranged",
+        "10570": "axe_2h",
+        "10571": "mace",
+        "10573": "sword_2h",
+        "10623": "axe",
+        "10624": "ranged",
+        "10625": "dagger",
+        "10626": "mace_2h",
+        "10627": "mace_2h",
+        "10628": "sword_2h",
+        "10652": "axe_2h",
+        "10696": "sword",
+        "10697": "dagger",
+        "10698": "mace_2h",
+        "10703": "dagger",
+        "10744": "axe",
+        "10750": "dagger",
+        "10758": "sword_2h",
+        "10761": "dagger",
+        "10772": "axe",
+        "10797": "sword",
+        "10799": "axe_2h",
+        "10803": "sword",
+        "10804": "mace",
+        "10805": "axe",
+        "10823": "sword",
+        "10826": "mace_2h",
+        "10828": "dagger",
+        "10837": "axe",
+        "10838": "mace",
+        "10844": "mace_2h",
+        "10847": "sword",
+        "11086": "sword",
+        "11120": "mace",
+        "11121": "sword",
+        "11265": "mace_2h",
+        "11307": "ranged",
+        "11308": "ranged",
+        "1155": "mace_2h",
+        "11607": "axe_2h",
+        "11608": "mace_2h",
+        "11628": "ranged",
+        "11629": "ranged",
+        "11635": "dagger",
+        "11684": "mace",
+        "11702": "axe",
+        "11744": "dagger",
+        "11750": "mace_2h",
+        "11784": "sword",
+        "11786": "sword_2h",
+        "11803": "mace_2h",
+        "11805": "mace",
+        "11809": "axe_2h",
+        "11816": "axe_2h",
+        "11817": "sword",
+        "11856": "dagger",
+        "11857": "mace_2h",
+        "11863": "dagger",
+        "11864": "axe_2h",
+        "11902": "sword",
+        "11906": "mace",
+        "11907": "axe_2h",
+        "11920": "axe",
+        "11921": "mace_2h",
+        "11922": "dagger",
+        "11923": "mace",
+        "11931": "axe_2h",
+        "11932": "mace_2h",
+        "11964": "mace",
+        "12000": "axe_2h",
+        "12061": "sword",
+        "12062": "dagger",
+        "12243": "axe_2h",
+        "12463": "sword_2h",
+        "12469": "sword_2h",
+        "12527": "axe",
+        "12528": "mace_2h",
+        "12531": "dagger",
+        "12532": "mace_2h",
+        "12535": "sword",
+        "12582": "dagger",
+        "12583": "axe_2h",
+        "12584": "sword",
+        "12590": "dagger",
+        "12592": "sword_2h",
+        "12621": "axe",
+        "1263": "axe_2h",
+        "1264": "mace_2h",
+        "1265": "sword",
+        "12651": "ranged",
+        "12653": "ranged",
+        "12709": "dagger",
+        "12764": "sword_2h",
+        "12769": "axe_2h",
+        "12772": "mace_2h",
+        "12773": "axe",
+        "12774": "axe",
+        "12775": "axe_2h",
+        "12776": "mace_2h",
+        "12777": "sword",
+        "12781": "mace",
+        "12782": "sword_2h",
+        "12783": "dagger",
+        "12784": "axe_2h",
+        "12790": "sword_2h",
+        "12791": "dagger",
+        "12792": "mace",
+        "12794": "mace",
+        "12795": "dagger",
+        "12796": "mace_2h",
+        "12797": "sword",
+        "12798": "axe",
+        "12802": "axe_2h",
+        "1292": "axe",
+        "12939": "sword",
+        "12940": "sword",
+        "12969": "mace_2h",
+        "12974": "sword",
+        "12975": "axe_2h",
+        "12976": "sword",
+        "12983": "mace_2h",
+        "12989": "axe_2h",
+        "12990": "axe",
+        "12992": "sword_2h",
+        "13000": "mace_2h",
+        "13003": "axe_2h",
+        "13006": "mace",
+        "13014": "axe",
+        "13015": "axe",
+        "13016": "axe_2h",
+        "13017": "axe_2h",
+        "13018": "axe_2h",
+        "13019": "ranged",
+        "13020": "ranged",
+        "13021": "ranged",
+        "13022": "ranged",
+        "13023": "ranged",
+        "13024": "mace",
+        "13025": "mace",
+        "13026": "mace",
+        "13027": "mace",
+        "13028": "mace",
+        "13032": "sword",
+        "13033": "sword",
+        "13034": "sword",
+        "13035": "sword",
+        "13036": "sword",
+        "13037": "ranged",
+        "13038": "ranged",
+        "13039": "ranged",
+        "13040": "ranged",
+        "13041": "sword_2h",
+        "13042": "sword_2h",
+        "13043": "sword_2h",
+        "13044": "sword_2h",
+        "13045": "mace_2h",
+        "13046": "mace_2h",
+        "13047": "mace_2h",
+        "13048": "mace",
+        "13049": "sword_2h",
+        "13051": "sword_2h",
+        "13052": "sword_2h",
+        "13053": "sword_2h",
+        "13054": "axe_2h",
+        "13055": "axe_2h",
+        "13056": "axe_2h",
+        "13057": "axe_2h",
+        "13058": "axe_2h",
+        "13059": "axe_2h",
+        "13060": "axe_2h",
+        "13136": "ranged",
+        "13137": "ranged",
+        "13138": "ranged",
+        "13139": "ranged",
+        "13146": "ranged",
+        "13161": "mace_2h",
+        "13163": "sword_2h",
+        "13167": "mace_2h",
+        "13173": "ranged",
+        "1318": "axe_2h",
+        "13182": "sword",
+        "13183": "mace",
+        "13198": "dagger",
+        "13204": "mace",
+        "13218": "dagger",
+        "13246": "sword",
+        "13249": "mace_2h",
+        "13262": "sword_2h",
+        "13285": "axe_2h",
+        "13286": "axe",
+        "13348": "sword_2h",
+        "13349": "mace",
+        "13360": "dagger",
+        "13361": "sword",
+        "13368": "dagger",
+        "13372": "mace_2h",
+        "13380": "ranged",
+        "13393": "mace_2h",
+        "13399": "dagger",
+        "13401": "mace",
+        "13408": "axe",
+        "13474": "ranged",
+        "13505": "sword_2h",
+        "13937": "mace_2h",
+        "13952": "axe",
+        "13953": "sword",
+        "13964": "dagger",
+        "13982": "sword_2h",
+        "13983": "axe_2h",
+        "13984": "dagger",
+        "14024": "dagger",
+        "14145": "sword",
+        "14151": "dagger",
+        "14487": "mace",
+        "14531": "mace_2h",
+        "1454": "axe",
+        "14541": "sword_2h",
+        "14555": "dagger",
+        "14576": "sword",
+        "1481": "axe",
+        "1482": "sword",
+        "1483": "mace",
+        "1484": "mace_2h",
+        "1493": "sword",
+        "1521": "axe_2h",
+        "15214": "sword",
+        "15215": "sword",
+        "15216": "sword",
+        "15217": "sword",
+        "15218": "sword",
+        "15219": "sword",
+        "15220": "sword",
+        "15221": "sword",
+        "15227": "mace",
+        "15228": "mace",
+        "15229": "mace",
+        "15234": "axe",
+        "15235": "axe",
+        "15236": "axe",
+        "15237": "axe",
+        "15238": "axe",
+        "15239": "axe",
+        "15240": "axe",
+        "15244": "dagger",
+        "15245": "dagger",
+        "15246": "dagger",
+        "15247": "dagger",
+        "15251": "sword_2h",
+        "15252": "sword_2h",
+        "15253": "sword_2h",
+        "15254": "sword_2h",
+        "15255": "sword_2h",
+        "15256": "sword_2h",
+        "15257": "sword_2h",
+        "15258": "sword_2h",
+        "15261": "mace_2h",
+        "15262": "mace_2h",
+        "15263": "mace_2h",
+        "15264": "mace_2h",
+        "15265": "mace_2h",
+        "15266": "mace_2h",
+        "15267": "mace_2h",
+        "15270": "axe_2h",
+        "15271": "axe_2h",
+        "15272": "axe_2h",
+        "15273": "axe_2h",
+        "15274": "mace_2h",
+        "15275": "mace_2h",
+        "15276": "mace_2h",
+        "15278": "mace_2h",
+        "15287": "ranged",
+        "15288": "ranged",
+        "15289": "ranged",
+        "15291": "ranged",
+        "15294": "ranged",
+        "15295": "ranged",
+        "15296": "ranged",
+        "15323": "ranged",
+        "15324": "ranged",
+        "15325": "ranged",
+        "15418": "mace_2h",
+        "15424": "axe_2h",
+        "15443": "dagger",
+        "15444": "mace_2h",
+        "15445": "mace",
+        "15705": "sword",
+        "15706": "dagger",
+        "15782": "sword",
+        "15783": "dagger",
+        "15800": "sword",
+        "15801": "sword",
+        "15806": "sword",
+        "15814": "sword",
+        "15853": "axe",
+        "15854": "mace_2h",
+        "15862": "axe",
+        "15863": "mace",
+        "15995": "ranged",
+        "16004": "ranged",
+        "16007": "ranged",
+        "1602": "axe",
+        "16039": "sword_2h",
+        "1604": "sword_2h",
+        "1607": "mace_2h",
+        "1608": "mace",
+        "1613": "mace_2h",
+        "1625": "sword_2h",
+        "16345": "sword",
+        "1639": "axe_2h",
+        "1640": "axe_2h",
+        "16622": "ranged",
+        "1664": "mace_2h",
+        "16769": "mace",
+        "1680": "axe_2h",
+        "16886": "sword",
+        "16992": "ranged",
+        "16996": "ranged",
+        "17002": "axe",
+        "17003": "mace",
+        "17004": "mace_2h",
+        "17015": "sword",
+        "17016": "axe",
+        "17055": "mace",
+        "17073": "mace_2h",
+        "17142": "dagger",
+        "17182": "mace_2h",
+        "17193": "mace_2h",
+        "1720": "mace_2h",
+        "1721": "mace",
+        "1722": "mace_2h",
+        "17223": "axe_2h",
+        "1726": "axe_2h",
+        "1727": "sword",
+        "1728": "sword",
+        "17686": "ranged",
+        "17687": "ranged",
+        "17705": "sword",
+        "17710": "dagger",
+        "17717": "ranged",
+        "17719": "sword",
+        "17730": "axe_2h",
+        "17738": "dagger",
+        "17743": "mace_2h",
+        "17752": "dagger",
+        "17753": "ranged",
+        "17766": "mace_2h",
+        "17780": "dagger",
+        "17943": "mace",
+        "18044": "mace",
+        "18048": "mace",
+        "18082": "mace_2h",
+        "18282": "ranged",
+        "18310": "sword",
+        "18311": "mace_2h",
+        "18321": "mace",
+        "18323": "ranged",
+        "18324": "axe_2h",
+        "18347": "axe",
+        "18348": "sword",
+        "18353": "mace_2h",
+        "18372": "dagger",
+        "18376": "mace",
+        "18388": "ranged",
+        "18392": "dagger",
+        "18396": "sword",
+        "18410": "sword_2h",
+        "18420": "mace_2h",
+        "18460": "ranged",
+        "18462": "dagger",
+        "18463": "sword",
+        "18481": "mace_2h",
+        "18482": "ranged",
+        "18484": "sword",
+        "18491": "dagger",
+        "18498": "axe",
+        "18502": "axe_2h",
+        "18520": "sword_2h",
+        "18531": "mace_2h",
+        "18534": "mace_2h",
+        "18538": "axe_2h",
+        "18671": "mace",
+        "18680": "ranged",
+        "18683": "mace",
+        "18717": "mace_2h",
+        "18725": "axe_2h",
+        "18729": "ranged",
+        "18737": "axe",
+        "18738": "ranged",
+        "18755": "ranged",
+        "18758": "dagger",
+        "18759": "axe_2h",
+        "18827": "axe",
+        "18828": "axe",
+        "18830": "axe_2h",
+        "18831": "axe_2h",
+        "18833": "ranged",
+        "18835": "ranged",
+        "18836": "ranged",
+        "18837": "ranged",
+        "18838": "dagger",
+        "18840": "dagger",
+        "18843": "dagger",
+        "18844": "dagger",
+        "18847": "dagger",
+        "18848": "dagger",
+        "18855": "ranged",
+        "18860": "ranged",
+        "18865": "mace",
+        "18866": "mace",
+        "18867": "mace_2h",
+        "18868": "mace_2h",
+        "18869": "axe_2h",
+        "18871": "axe_2h",
+        "18873": "mace_2h",
+        "18874": "mace_2h",
+        "18876": "sword_2h",
+        "18877": "sword_2h",
+        "19019": "sword",
+        "19040": "sword",
+        "19099": "dagger",
+        "19100": "dagger",
+        "19101": "mace_2h",
+        "19102": "mace_2h",
+        "19103": "axe",
+        "19104": "mace",
+        "19106": "axe_2h",
+        "19107": "ranged",
+        "19114": "ranged",
+        "19166": "dagger",
+        "19167": "axe_2h",
+        "19168": "sword",
+        "19169": "axe_2h",
+        "19170": "mace",
+        "19323": "mace_2h",
+        "19324": "dagger",
+        "1935": "dagger",
+        "1936": "dagger",
+        "1937": "sword",
+        "1951": "sword",
+        "19542": "dagger",
+        "19543": "dagger",
+        "19544": "dagger",
+        "19545": "dagger",
+        "19546": "dagger",
+        "19547": "dagger",
+        "19548": "dagger",
+        "19549": "dagger",
+        "19550": "sword",
+        "19551": "sword",
+        "19552": "sword",
+        "19553": "sword",
+        "19554": "sword",
+        "19555": "sword",
+        "19556": "sword",
+        "19557": "sword",
+        "19558": "ranged",
+        "19559": "ranged",
+        "19560": "ranged",
+        "19561": "ranged",
+        "19562": "ranged",
+        "19563": "ranged",
+        "19564": "ranged",
+        "19565": "ranged",
+        "19566": "mace_2h",
+        "19567": "mace_2h",
+        "19568": "mace_2h",
+        "19569": "mace_2h",
+        "19570": "mace_2h",
+        "19571": "mace_2h",
+        "19572": "mace_2h",
+        "19573": "mace_2h",
+        "1975": "sword_2h",
+        "1976": "mace_2h",
+        "19808": "mace",
+        "1982": "sword_2h",
+        "1986": "sword_2h",
+        "19884": "mace_2h",
+        "1994": "axe",
+        "20069": "mace_2h",
+        "20070": "dagger",
+        "20086": "ranged",
+        "2011": "sword",
+        "20214": "dagger",
+        "20220": "mace_2h",
+        "2042": "mace_2h",
+        "20425": "mace_2h",
+        "20430": "sword",
+        "20434": "mace_2h",
+        "20437": "ranged",
+        "20438": "ranged",
+        "20440": "sword",
+        "20441": "dagger",
+        "20443": "dagger",
+        "20522": "mace_2h",
+        "20580": "mace",
+        "20646": "ranged",
+        "20647": "dagger",
+        "20648": "mace",
+        "20723": "axe",
+        "20724": "mace_2h",
+        "208222": "axe_2h",
+        "2098": "ranged",
+        "2099": "ranged",
+        "2100": "ranged",
+        "21126": "dagger",
+        "21134": "axe_2h",
+        "21135": "ranged",
+        "21188": "mace_2h",
+        "211940": "axe_2h",
+        "21242": "axe",
+        "21244": "dagger",
+        "21268": "mace",
+        "21272": "ranged",
+        "21273": "mace_2h",
+        "21275": "mace_2h",
+        "213105": "mace",
+        "21392": "axe",
+        "2140": "dagger",
+        "21520": "sword",
+        "21521": "sword",
+        "21522": "dagger",
+        "21523": "dagger",
+        "21616": "ranged",
+        "21622": "sword",
+        "2163": "dagger",
+        "2164": "dagger",
+        "21650": "sword",
+        "2169": "dagger",
+        "21839": "mace",
+        "2194": "mace",
+        "2205": "sword_2h",
+        "221518": "mace_2h",
+        "22208": "mace_2h",
+        "22266": "dagger",
+        "22314": "axe_2h",
+        "22315": "mace",
+        "22317": "dagger",
+        "22318": "ranged",
+        "22322": "mace",
+        "22332": "sword",
+        "22333": "mace_2h",
+        "22335": "mace_2h",
+        "22347": "ranged",
+        "22348": "mace_2h",
+        "2236": "dagger",
+        "22377": "dagger",
+        "22378": "sword",
+        "22379": "dagger",
+        "22380": "mace",
+        "22383": "sword",
+        "22384": "mace",
+        "22394": "mace_2h",
+        "22404": "dagger",
+        "22406": "mace_2h",
+        "2243": "mace",
+        "2244": "sword",
+        "2256": "mace",
+        "22656": "ranged",
+        "22688": "dagger",
+        "2271": "mace_2h",
+        "227935": "mace",
+        "2280": "mace_2h",
+        "2291": "axe_2h",
+        "2299": "axe_2h",
+        "23451": "dagger",
+        "23454": "mace",
+        "23455": "mace_2h",
+        "23456": "sword",
+        "23464": "mace",
+        "23465": "mace_2h",
+        "23466": "dagger",
+        "23467": "sword",
+        "23557": "ranged",
+        "24071": "dagger",
+        "24222": "dagger",
+        "249392": "mace_2h",
+        "249393": "mace_2h",
+        "249453": "mace_2h",
+        "249454": "mace_2h",
+        "250607": "dagger",
+        "250608": "mace_2h",
+        "250609": "dagger",
+        "250610": "sword_2h",
+        "250611": "dagger",
+        "250612": "axe_2h",
+        "250613": "mace_2h",
+        "250614": "dagger",
+        "250615": "axe_2h",
+        "250616": "dagger",
+        "250617": "axe_2h",
+        "250618": "dagger",
+        "250619": "axe_2h",
+        "251533": "axe_2h",
+        "251534": "mace_2h",
+        "2549": "mace_2h",
+        "2567": "dagger",
+        "259891": "ranged",
+        "260166": "mace_2h",
+        "260172": "dagger",
+        "260180": "dagger",
+        "260186": "sword_2h",
+        "260207": "mace_2h",
+        "260209": "mace",
+        "260213": "dagger",
+        "260214": "mace_2h",
+        "260215": "mace_2h",
+        "270018": "mace_2h",
+        "270069": "dagger",
+        "270070": "dagger",
+        "270071": "mace_2h",
+        "270078": "mace_2h",
+        "270085": "sword_2h",
+        "270088": "mace",
+        "270092": "sword",
+        "270106": "ranged",
+        "270107": "ranged",
+        "270108": "mace_2h",
+        "270228": "mace_2h",
+        "270256": "axe",
+        "271095": "dagger",
+        "271203": "mace_2h",
+        "271204": "dagger",
+        "271215": "mace_2h",
+        "271216": "mace",
+        "271217": "axe_2h",
+        "271218": "sword",
+        "271766": "mace_2h",
+        "271767": "mace_2h",
+        "271800": "axe_2h",
+        "271801": "axe_2h",
+        "271802": "mace",
+        "271803": "mace_2h",
+        "271804": "mace",
+        "271924": "axe_2h",
+        "271925": "axe_2h",
+        "271926": "axe_2h",
+        "271928": "dagger",
+        "271929": "dagger",
+        "271930": "dagger",
+        "271936": "mace",
+        "271937": "mace",
+        "271938": "mace",
+        "272079": "axe_2h",
+        "272080": "axe_2h",
+        "272081": "axe_2h",
+        "272083": "dagger",
+        "272084": "dagger",
+        "272085": "dagger",
+        "272091": "mace",
+        "272092": "mace",
+        "272093": "mace",
+        "272179": "sword_2h",
+        "272180": "sword",
+        "272181": "dagger",
+        "272452": "sword",
+        "272592": "axe",
+        "272593": "axe_2h",
+        "272594": "ranged",
+        "272595": "ranged",
+        "272596": "dagger",
+        "272597": "dagger",
+        "272598": "dagger",
+        "272599": "ranged",
+        "272600": "mace",
+        "272601": "mace_2h",
+        "272602": "axe_2h",
+        "272603": "mace_2h",
+        "272604": "sword_2h",
+        "272681": "mace",
+        "272682": "mace_2h",
+        "272683": "dagger",
+        "272684": "sword",
+        "272693": "sword",
+        "272839": "axe",
+        "272840": "axe_2h",
+        "272841": "ranged",
+        "272842": "ranged",
+        "272843": "dagger",
+        "272844": "dagger",
+        "272845": "dagger",
+        "272846": "ranged",
+        "272847": "mace",
+        "272848": "mace_2h",
+        "272849": "axe_2h",
+        "272850": "mace_2h",
+        "272851": "sword_2h",
+        "272856": "dagger",
+        "272857": "mace",
+        "272858": "mace_2h",
+        "272859": "sword",
+        "272996": "mace",
+        "272998": "dagger",
+        "272999": "ranged",
+        "273003": "dagger",
+        "273029": "ranged",
+        "273033": "ranged",
+        "273037": "axe_2h",
+        "273040": "mace_2h",
+        "273046": "axe_2h",
+        "273053": "dagger",
+        "273297": "mace",
+        "273456": "dagger",
+        "273637": "sword",
+        "273809": "axe",
+        "273817": "mace_2h",
+        "273819": "axe_2h",
+        "273827": "sword",
+        "273829": "ranged",
+        "273841": "mace_2h",
+        "273843": "ranged",
+        "274084": "ranged",
+        "274092": "ranged",
+        "274158": "mace_2h",
+        "274160": "ranged",
+        "274265": "axe",
+        "274270": "axe_2h",
+        "274271": "dagger",
+        "274292": "ranged",
+        "274293": "ranged",
+        "274381": "mace_2h",
+        "274383": "dagger",
+        "274419": "axe_2h",
+        "274420": "mace_2h",
+        "274430": "axe_2h",
+        "274431": "mace_2h",
+        "274432": "mace_2h",
+        "274484": "axe_2h",
+        "274485": "axe_2h",
+        "274517": "sword",
+        "274598": "axe",
+        "274601": "axe_2h",
+        "274603": "sword",
+        "274604": "ranged",
+        "274606": "mace_2h",
+        "274643": "ranged",
+        "274646": "ranged",
+        "274647": "dagger",
+        "274654": "axe_2h",
+        "274658": "axe",
+        "274744": "mace",
+        "274748": "ranged",
+        "274753": "dagger",
+        "274920": "sword",
+        "274940": "axe_2h",
+        "274944": "axe_2h",
+        "274948": "dagger",
+        "274952": "dagger",
+        "274963": "axe_2h",
+        "274995": "mace",
+        "274998": "dagger",
+        "275001": "sword_2h",
+        "275007": "dagger",
+        "275008": "dagger",
+        "275011": "mace_2h",
+        "275025": "mace",
+        "275040": "ranged",
+        "275291": "mace_2h",
+        "275293": "mace",
+        "275296": "ranged",
+        "275439": "ranged",
+        "275441": "ranged",
+        "275645": "axe_2h",
+        "275647": "dagger",
+        "275648": "mace_2h",
+        "275698": "mace",
+        "275700": "mace",
+        "275701": "mace_2h",
+        "275729": "sword_2h",
+        "275742": "axe_2h",
+        "275824": "axe_2h",
+        "275836": "dagger",
+        "276069": "mace_2h",
+        "276102": "sword_2h",
+        "276203": "axe_2h",
+        "276332": "ranged",
+        "276335": "sword_2h",
+        "276338": "dagger",
+        "276397": "mace_2h",
+        "276398": "mace",
+        "276403": "mace_2h",
+        "276404": "mace",
+        "276419": "mace",
+        "276732": "mace_2h",
+        "276738": "dagger",
+        "276902": "ranged",
+        "276903": "dagger",
+        "277243": "axe",
+        "277244": "dagger",
+        "277245": "mace",
+        "277248": "dagger",
+        "277250": "mace_2h",
+        "277253": "mace_2h",
+        "277254": "ranged",
+        "277979": "mace",
+        "279259": "sword",
+        "279260": "axe_2h",
+        "279261": "mace",
+        "279273": "ranged",
+        "279392": "sword",
+        "279393": "sword",
+        "279474": "dagger",
+        "279480": "mace_2h",
+        "279841": "mace_2h",
+        "279844": "mace_2h",
+        "279852": "mace",
+        "279853": "mace_2h",
+        "279857": "dagger",
+        "279885": "mace_2h",
+        "279886": "sword",
+        "279887": "axe",
+        "279894": "ranged",
+        "279895": "mace_2h",
+        "279908": "axe",
+        "279910": "axe_2h",
+        "280012": "sword",
+        "280018": "mace_2h",
+        "280020": "ranged",
+        "280021": "dagger",
+        "280022": "sword",
+        "280023": "mace_2h",
+        "280029": "axe",
+        "280056": "axe_2h",
+        "280059": "axe_2h",
+        "280068": "dagger",
+        "280077": "dagger",
+        "280080": "sword_2h",
+        "280082": "mace_2h",
+        "280083": "ranged",
+        "280085": "dagger",
+        "2801": "sword_2h",
+        "280605": "dagger",
+        "280607": "dagger",
+        "2807": "axe",
+        "281308": "sword_2h",
+        "281312": "mace_2h",
+        "281313": "sword_2h",
+        "281314": "dagger",
+        "2815": "axe",
+        "281586": "mace",
+        "281587": "sword",
+        "281588": "axe_2h",
+        "2816": "mace",
+        "281648": "mace_2h",
+        "281665": "mace",
+        "282003": "sword_2h",
+        "282007": "mace_2h",
+        "282010": "dagger",
+        "282014": "mace_2h",
+        "282023": "dagger",
+        "282029": "ranged",
+        "282070": "mace_2h",
+        "282085": "sword_2h",
+        "2824": "ranged",
+        "2825": "ranged",
+        "282550": "mace",
+        "282561": "ranged",
+        "282632": "mace_2h",
+        "282639": "axe",
+        "282700": "axe",
+        "282702": "mace_2h",
+        "282703": "dagger",
+        "282710": "ranged",
+        "284046": "dagger",
+        "284050": "ranged",
+        "284063": "axe_2h",
+        "284101": "sword",
+        "284157": "sword",
+        "284230": "dagger",
+        "284257": "axe_2h",
+        "284283": "dagger",
+        "284386": "dagger",
+        "284459": "mace_2h",
+        "284587": "ranged",
+        "284667": "sword",
+        "284850": "mace_2h",
+        "284859": "ranged",
+        "285043": "dagger",
+        "285100": "ranged",
+        "285102": "dagger",
+        "285277": "ranged",
+        "285278": "ranged",
+        "285281": "ranged",
+        "285284": "ranged",
+        "285292": "ranged",
+        "285328": "axe_2h",
+        "285332": "axe_2h",
+        "285346": "sword",
+        "285347": "ranged",
+        "285350": "mace_2h",
+        "286408": "sword_2h",
+        "286430": "mace",
+        "286540": "sword_2h",
+        "286613": "dagger",
+        "286641": "axe_2h",
+        "286645": "axe_2h",
+        "286649": "dagger",
+        "286650": "mace",
+        "286977": "sword_2h",
+        "286983": "axe_2h",
+        "286996": "sword",
+        "287005": "sword_2h",
+        "287006": "axe",
+        "287015": "mace_2h",
+        "287025": "mace_2h",
+        "287026": "ranged",
+        "287034": "dagger",
+        "287045": "axe",
+        "287046": "mace_2h",
+        "287068": "ranged",
+        "287070": "ranged",
+        "287071": "ranged",
+        "287072": "ranged",
+        "287073": "ranged",
+        "287074": "ranged",
+        "287075": "ranged",
+        "287076": "ranged",
+        "287077": "ranged",
+        "287648": "sword_2h",
+        "2877": "sword_2h",
+        "2878": "axe",
+        "288900": "mace_2h",
+        "290333": "ranged",
+        "2912": "dagger",
+        "2915": "mace_2h",
+        "2941": "dagger",
+        "2942": "dagger",
+        "3021": "ranged",
+        "3078": "ranged",
+        "3187": "dagger",
+        "3191": "axe_2h",
+        "3194": "mace_2h",
+        "3203": "mace_2h",
+        "3208": "mace_2h",
+        "3336": "dagger",
+        "3413": "dagger",
+        "3414": "mace",
+        "3415": "mace_2h",
+        "3417": "sword_2h",
+        "3430": "ranged",
+        "3822": "sword_2h",
+        "3854": "sword_2h",
+        "3856": "axe_2h",
+        "4087": "ranged",
+        "4088": "dagger",
+        "4089": "ranged",
+        "4090": "mace",
+        "4091": "dagger",
+        "4127": "ranged",
+        "4128": "mace_2h",
+        "4134": "mace_2h",
+        "4446": "dagger",
+        "4449": "dagger",
+        "4454": "dagger",
+        "4511": "mace",
+        "4548": "mace_2h",
+        "4977": "sword",
+        "4983": "mace_2h",
+        "4987": "sword",
+        "5187": "mace_2h",
+        "5191": "sword",
+        "5192": "sword",
+        "5194": "axe_2h",
+        "5196": "axe",
+        "5197": "mace",
+        "5200": "axe_2h",
+        "5201": "mace_2h",
+        "5267": "dagger",
+        "5423": "axe_2h",
+        "5426": "axe",
+        "5616": "dagger",
+        "5752": "dagger",
+        "5756": "dagger",
+        "6220": "dagger",
+        "6318": "mace_2h",
+        "6323": "mace",
+        "6327": "mace_2h",
+        "6331": "dagger",
+        "6448": "dagger",
+        "6469": "ranged",
+        "647": "sword_2h",
+        "6472": "mace",
+        "6504": "sword",
+        "6505": "mace_2h",
+        "6622": "sword",
+        "6631": "mace_2h",
+        "6633": "sword",
+        "6641": "sword_2h",
+        "6660": "dagger",
+        "6681": "dagger",
+        "6687": "axe_2h",
+        "6689": "mace_2h",
+        "6691": "dagger",
+        "6692": "axe",
+        "6696": "ranged",
+        "6802": "sword",
+        "6829": "sword",
+        "6830": "axe_2h",
+        "6831": "dagger",
+        "6904": "dagger",
+        "6905": "axe_2h",
+        "6909": "sword_2h",
+        "6975": "axe_2h",
+        "6976": "mace_2h",
+        "6977": "sword_2h",
+        "7230": "mace_2h",
+        "754": "sword",
+        "7682": "dagger",
+        "7683": "dagger",
+        "7687": "mace",
+        "7689": "sword_2h",
+        "7710": "mace_2h",
+        "7713": "mace_2h",
+        "7714": "dagger",
+        "7717": "axe_2h",
+        "7721": "mace",
+        "7723": "mace_2h",
+        "7729": "ranged",
+        "7730": "mace_2h",
+        "7736": "mace",
+        "7752": "mace",
+        "7753": "axe_2h",
+        "7757": "mace_2h",
+        "7758": "axe_2h",
+        "776": "dagger",
+        "7761": "axe",
+        "7786": "axe",
+        "791": "mace_2h",
+        "7941": "axe",
+        "7942": "axe",
+        "7943": "sword",
+        "7944": "sword",
+        "7945": "mace",
+        "7946": "mace",
+        "7947": "dagger",
+        "7954": "mace",
+        "7959": "axe_2h",
+        "7960": "sword_2h",
+        "7961": "sword",
+        "8006": "dagger",
+        "809": "sword",
+        "810": "mace",
+        "811": "axe",
+        "812": "mace_2h",
+        "8190": "sword",
+        "8194": "mace",
+        "8196": "sword",
+        "8199": "sword_2h",
+        "8223": "sword",
+        "8225": "sword",
+        "8226": "sword",
+        "866": "mace_2h",
+        "868": "mace",
+        "869": "sword",
+        "870": "axe_2h",
+        "8708": "mace",
+        "871": "axe",
+        "872": "axe_2h",
+        "873": "mace_2h",
+        "890": "mace_2h",
+        "899": "dagger",
+        "934": "axe",
+        "935": "sword",
+        "9359": "mace",
+        "936": "mace",
+        "937": "mace_2h",
+        "9372": "sword_2h",
+        "9378": "axe",
+        "9379": "sword",
+        "9383": "axe_2h",
+        "9384": "dagger",
+        "9385": "sword_2h",
+        "9386": "mace",
+        "9391": "mace_2h",
+        "9392": "sword",
+        "9400": "ranged",
+        "9401": "sword",
+        "9408": "mace_2h",
+        "9412": "ranged",
+        "9413": "mace_2h",
+        "9416": "axe_2h",
+        "9418": "sword_2h",
+        "9419": "mace",
+        "9422": "ranged",
+        "9423": "mace_2h",
+        "9424": "sword",
+        "9425": "axe_2h",
+        "9426": "ranged",
+        "9427": "mace",
+        "943": "mace_2h",
+        "944": "mace_2h",
+        "9446": "sword",
+        "9449": "mace_2h",
+        "9452": "mace_2h",
+        "9453": "dagger",
+        "9456": "ranged",
+        "9457": "mace",
+        "9459": "axe_2h",
+        "9465": "axe",
+        "9467": "dagger",
+        "9475": "axe_2h",
+        "9477": "mace_2h",
+        "9478": "axe",
+        "9480": "axe_2h",
+        "9481": "axe_2h",
+        "9482": "mace_2h",
+        "9485": "axe",
+        "9486": "axe_2h",
+        "9487": "ranged",
+        "9488": "mace",
+        "9490": "sword_2h",
+        "9511": "sword",
+        "9520": "dagger",
+        "9521": "axe_2h",
+        "9527": "mace_2h",
+        "9626": "axe_2h",
+        "9639": "mace",
+        "9651": "mace",
+        "9678": "mace_2h",
+        "9679": "axe_2h",
+        "9680": "dagger",
+        "9683": "mace_2h",
+        "9684": "axe",
+        "9686": "mace",
+        "9718": "sword"
+      },
+      "objects": {
+        "axe": 4294,
+        "axe_2h": 4700,
+        "dagger": 2428,
+        "dynamite": 350,
+        "mace": 2320,
+        "mace_2h": 2872,
+        "potion": 482,
+        "ranged": 1120,
+        "shield": 540,
+        "sword": 2428,
+        "sword_2h": 2428
+      },
+      "packing": {
+        "base": "sRGB multiplied by linear COLOR_0",
+        "normal": "tangent +Y",
+        "orm": [
+          "ambientOcclusion",
+          "roughness",
+          "metalness"
+        ]
+      },
+      "path": "weapons.glb",
+      "sha256": "e57a6264beca7fe1726000099bc342d4414f864954f39d876bf64ebd9501fa79",
+      "slots": {
+        "mainHand": {
+          "hand": "one",
+          "hides": [],
+          "id": 22384,
+          "itemType": "mace",
+          "model": "mace",
+          "name": "Persuader",
+          "quality": "epic",
+          "socket": "hand_r",
+          "speed": 2.8
+        },
+        "offHand": {
+          "hand": "one",
+          "hides": [],
+          "id": 19103,
+          "itemType": "axe",
+          "model": "axe",
+          "name": "Frostbite",
+          "quality": "rare",
+          "socket": "hand_l",
+          "speed": 2.7
+        },
+        "ranged": {
+          "hides": [],
+          "id": 19107,
+          "itemType": "crossbow",
+          "model": "ranged",
+          "name": "Bloodseeker",
+          "quality": "rare",
+          "socket": "back"
+        }
+      },
+      "textures": {
+        "brass_base": [
+          2048,
+          2048
+        ],
+        "brass_normal": [
+          2048,
+          2048
+        ],
+        "brass_orm": [
+          2048,
+          2048
+        ],
+        "leather_base": [
+          2048,
+          2048
+        ],
+        "leather_normal": [
+          2048,
+          2048
+        ],
+        "leather_orm": [
+          2048,
+          2048
+        ],
+        "steel_base": [
+          2048,
+          2048
+        ],
+        "steel_normal": [
+          2048,
+          2048
+        ],
+        "steel_orm": [
+          2048,
+          2048
+        ],
+        "wood_base": [
+          2048,
+          2048
+        ],
+        "wood_normal": [
+          2048,
+          2048
+        ],
+        "wood_orm": [
+          2048,
+          2048
+        ]
+      },
+      "trails": {
+        "axe": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0.3412987291812897,
+            -0.025840548798441887,
+            0.9783968925476074
+          ]
+        },
+        "axe_2h": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0.3929237425327301,
+            -0.029749203473329544,
+            1.4174485206604004
+          ]
+        },
+        "dagger": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0,
+            0,
+            0.603
+          ]
+        },
+        "dynamite": {
+          "trail_base": [
+            0,
+            0,
+            0.133
+          ],
+          "trail_tip": [
+            0,
+            0,
+            -0.22
+          ]
+        },
+        "mace": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0.04399999976158142,
+            -0.024000000208616257,
+            0.9668999910354614
+          ]
+        },
+        "mace_2h": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0,
+            0,
+            1.4488
+          ]
+        },
+        "potion": {
+          "trail_base": [
+            0,
+            0,
+            0.202
+          ],
+          "trail_tip": [
+            0,
+            0,
+            -0.185
+          ]
+        },
+        "ranged": {
+          "trail_base": [
+            -0.34337735176086426,
+            0.020761899650096893,
+            0.20260371267795563
+          ],
+          "trail_tip": [
+            -0.33602702617645264,
+            -0.3486112654209137,
+            0.3273211717605591
+          ]
+        },
+        "shield": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0.213,
+            0,
+            0.37
+          ]
+        },
+        "sword": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0,
+            0,
+            1.072
+          ]
+        },
+        "sword_2h": {
+          "trail_base": [
+            0,
+            0,
+            0
+          ],
+          "trail_tip": [
+            0,
+            0,
+            1.501
+          ]
+        }
+      },
+      "triangles": 23962,
+      "twoHandSuffix": "_2h",
+      "types": {
+        "axe": "axe",
+        "axe_2h": "axe_2h",
+        "bow": "ranged",
+        "crossbow": "ranged",
+        "dagger": "dagger",
+        "fist": "dagger",
+        "gun": "ranged",
+        "mace": "mace",
+        "mace_2h": "mace_2h",
+        "polearm": "axe_2h",
+        "shield": "shield",
+        "staff": "mace_2h",
+        "sword": "sword",
+        "sword_2h": "sword_2h",
+        "thrown": "ranged"
+      },
+      "up": "+Y"
+    },
+    "yard": {
+      "bones": [],
+      "boundsMeters": {
+        "max": [
+          104.0,
+          18.64,
+          117.54876
+        ],
+        "min": [
+          -104.0,
+          -20.39698,
+          -104.0
+        ]
+      },
+      "boundsYards": {
+        "laneEnd": 110,
+        "laneHalfWidth": 12,
+        "pierRadius": 1.5,
+        "piers": [
+          [
+            -34,
+            -22
+          ],
+          [
+            -8,
+            -43
+          ],
+          [
+            27,
+            -32
+          ],
+          [
+            42,
+            8
+          ],
+          [
+            21,
+            36
+          ],
+          [
+            -38,
+            20
+          ]
+        ],
+        "radius": 50
+      },
+      "braziers": [
+        [
+          -17.52888888888889,
+          1.86,
+          -11.342222222222222
+        ],
+        [
+          13.92,
+          1.86,
+          -16.497777777777777
+        ]
+      ],
+      "bytes": 52218860,
+      "clearRadiusMeters": 4.4,
+      "clipsSeconds": {},
+      "groundY": 0,
+      "objects": {
+        "Belfry and practice shelter": 56608,
+        "Boughs, grass, bell pull and banners": 59262,
+        "Footstones": 33211,
+        "Millwheel": 6128,
+        "Moorings": 8280,
+        "Perimeter": 6984,
+        "Tumbled slate": 57862,
+        "Worn clay and banks": 22472
+      },
+      "path": "yard.glb",
+      "rowans": [
+        [
+          -23.4,
+          2.2268468681949507,
+          -21.4,
+          6.3
+        ],
+        [
+          23.8,
+          1.2337866640127755,
+          -19.6,
+          6.8
+        ],
+        [
+          -25.4,
+          0.11505046238152161,
+          22.8,
+          5.3
+        ],
+        [
+          16.3,
+          0.12797749549492426,
+          24.9,
+          5.1
+        ],
+        [
+          -11.1,
+          0.46761979022512773,
+          48.2,
+          6.4
+        ],
+        [
+          -11.86,
+          0.21375915636208154,
+          -27.7,
+          4.8
+        ],
+        [
+          12.45,
+          -0.3244723963828084,
+          -27.96,
+          5.6
+        ]
+      ],
+      "sha256": "f04de39eb40b7ee5d91acd689d29d0140d224da54e4300c28f7a95580a34f65c",
+      "textures": {
+        "Footwork_color": [
+          3072,
+          3072
+        ],
+        "Footwork_normal": [
+          3072,
+          3072
+        ],
+        "Footwork_orm": [
+          3072,
+          3072
+        ],
+        "Joinery_color": [
+          2048,
+          2048
+        ],
+        "Joinery_normal": [
+          2048,
+          2048
+        ],
+        "Joinery_orm": [
+          2048,
+          2048
+        ]
+      },
+      "triangles": 250807
+    }
+  },
+  "forward": "+Z",
+  "units": "meters",
+  "up": "+Y"
+}
