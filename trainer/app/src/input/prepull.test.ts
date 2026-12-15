@@ -1,22 +1,18 @@
-import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import type { Profile } from "../../../contracts/profile";
 import type { CombatEvent } from "../../../contracts/engine";
-import * as wasm from "../../../engine-wasm/pkg/forever_trainer_engine.js";
 import { createPractice, useFrame } from "../controller";
-import { wrap } from "../engine/wasmEngine";
+import { practiceGear } from "../setup/config";
 import { capture } from "./binds";
+import { engine, imported } from "./combatFixture";
 
-wasm.initSync({ module: readFileSync("../engine-wasm/pkg/forever_trainer_engine_bg.wasm") });
-const engine = wrap(wasm);
-const imported: Profile = JSON.parse(readFileSync("../profile/profile.json", "utf8"));
-function practice(mode: "manual" | "autopilot" = "manual", automatic?: boolean, seed = 42) {
+function practice(mode: "manual" | "autopilot" = "manual", automatic?: boolean, seed = 42, gear?: "planned") {
   const events: CombatEvent[] = [];
   const scene = { standIn: true, noGL: true, show(e: CombatEvent) { events.push(e); }, frame() {}, zoom() {}, home() {} };
   const app = createPractice(engine, structuredClone(imported), false, scene, "?duration=120");
-  if (automatic !== undefined) {
+  if (automatic !== undefined || gear) {
     const cfg = structuredClone(app.config);
-    cfg.session.autoPrepull = automatic;
+    if (automatic !== undefined) cfg.session.autoPrepull = automatic;
+    if (gear) cfg.gear = practiceGear(imported.gear[gear]!);
     app.setup.apply(cfg);
   }
   const clock = vi.spyOn(performance, "now").mockReturnValue(0);
@@ -33,21 +29,28 @@ function practice(mode: "manual" | "autopilot" = "manual", automatic?: boolean, 
   return { app, events, at, log: () => useFrame.getState().log.join("\n") };
 }
 
+const r2Prepull = [
+  [200, "X", "bloodrage"],
+  [320, "G", "berserker_rage"],
+  [440, "META-MOUSEWHEELUP", "battle_shout"],
+  [560, "1", "reckless_swings"],
+  [680, "META-1", "battle_stance"],
+  [800, "2", "charge"],
+] as const;
+
 for (const run of ["default", "auto_off"]) {
-  it("replays the critic's prepull_" + run + ".json through the owner's real keys", () => {
-    const steps = JSON.parse(readFileSync("../gauntlet/rounds/r2/controls/work/prepull_" + run + ".json", "utf8"));
-    const script = steps.at(-1).js as string;
-    const keys = Array.from(script.matchAll(/\['([^']+)','/g), (m) => m[1]);
-    const spacing = Number(script.match(/await sleep\((\d+)\)/)?.[1]) / 1000;
+  it("replays the R2 prepull_" + run + " sequence through the owner's real keys", () => {
     const { app, at, log } = practice("manual", run === "default" ? undefined : false);
     expect(app.config.session.autoPrepull).toBe(false);
-    expect(keys).toEqual(["X", "G", "META-MOUSEWHEELUP", "1", "META-1", "2"]);
-    expect(spacing).toBe(0.12);
     expect(at(0.2)).toMatchObject({ t: 0, phase: "prepull", rage: 0, distance: 15 });
-    const result = keys.map((key, i) => {
-      const state = at(0.2 + i * spacing, key);
-      return { state, line: log().split("\n").at(-1) };
+    const result = r2Prepull.map(([ms, key, command], i) => {
+      const state = at(ms / 1000, key);
+      const press = useFrame.getState().press!;
+      expect(press.elapsed).toBeCloseTo(0.2 + i * 0.12, 9);
+      expect(press.result.command).toBe(command);
+      return { state, key: press.key, line: log().split("\n").at(-1) };
     });
+    expect(result.map(r => r.key)).toEqual(["X", "G", "META-MOUSEWHEELUP", "1", "META-1", "2"]);
     expect(result[0].state.rage).toBe(10);
     expect(result[1].state.rage).toBe(20);
     expect(result[2].line).toContain("Global cooldown");
@@ -120,10 +123,13 @@ it("pull 1 pages key 2 from Charge back to Berserker Stance, with a swing 5 ms f
 it("pull 4 ticks twice on approach and refuses Sunder before first contact", () => {
   const { app, at, events } = practice("manual", false, 1);
   at(0.138, "X");
-  expect(at(1.465, "W").rage).toBe(11);
+  expect(at(1.536, "W").rage).toBe(11);
+  expect(app.state().controls.forward).toBe(1);
   expect(at(2.745, "8").rage).toBe(12);
   at(2.962, "8");
   expect(at(2.965).t).toBeCloseTo(0);
+  expect(app.state().distance).toBeCloseTo(5);
+  app.releaseKey("W");
   expect(events.filter(e => e.kind === "denied")).toHaveLength(2);
   expect(events.find(e => e.kind === "damage")).toMatchObject({ source: "mh_white", t: 0, outcome: "miss" });
   at(3.128, "8");
@@ -132,26 +138,29 @@ it("pull 4 ticks twice on approach and refuses Sunder before first contact", () 
   at(5.32, "1");
   expect(events.filter(e => e.kind === "denied")).toHaveLength(5);
   expect(events.filter(e => e.kind === "cast").map(e => e.command)).toEqual([
-    "bloodrage", "walk", "reckless_swings",
+    "bloodrage", "reckless_swings",
   ]);
   app.back();
 });
 
-it("pull 5 can enter with Bloodrage cooling, arm Swings and Sunder on arrival", () => {
-  const { app, at, events } = practice();
+it("pull 5 with the planned gear can enter with Bloodrage cooling, arm Swings and Sunder on arrival", () => {
+  const { app, at, events } = practice("manual", false, 42, "planned");
   at(0, "X");
   at(41.045, "X");
   expect(useFrame.getState().refusal?.reason).toBe("cooldown");
-  at(41.788, "`");
+  at(41.8595, "`");
+  expect(app.state().controls.autorun).toBe(true);
   expect(at(42.759, "1").gcd.remaining).toBe(1);
   at(43.169, "8");
   expect(at(43.289).t).toBeCloseTo(0.001);
+  app.pressKey("`");
+  expect(app.state().controls.autorun).toBe(false);
   at(43.758, "8");
   at(43.806, "8");
   at(43.932, "8");
   at(44.095, "8");
   expect(events.filter(e => e.kind === "cast").map(e => e.command)).toEqual([
-    "bloodrage", "walk", "reckless_swings", "sunder_armor",
+    "bloodrage", "reckless_swings", "sunder_armor",
   ]);
   app.back();
 });
@@ -167,7 +176,9 @@ it("stops on W release and dashes from the new position with the real Intercept 
   at(5, "2");
   expect(useFrame.getState().refusal).toMatchObject({ reason: "rage", detail: "Not enough rage · needs 10, has 0" });
   at(5, "X");
-  expect(at(5, "2")).toMatchObject({ rage: 0, travel: { kind: "intercept", from: 11.5, duration: 0.333 } });
+  expect(at(5, "2")).toMatchObject({
+    rage: 0, travel: { kind: "intercept", from: expect.closeTo(11.5, 10), duration: 0.333 },
+  });
   expect(at(5.334).travel).toBeNull();
   app.back();
 });
@@ -190,7 +201,7 @@ for (const mode of ["autopilot", "manual"] as const) {
 }
 
 it("identifies passive items and resolves both trinket slot numbers against Setup", () => {
-  const { app, at, log } = practice();
+  const { app, at, log } = practice("manual", false, 42, "planned");
   at(0.1, "META-4");
   expect(useFrame.getState().refusal).toMatchObject({ reason: "no_on_use", detail: "No on-use effect" });
   expect(log()).toContain("Darkmoon Card: Maelstrom");
@@ -273,6 +284,8 @@ it("keeps Heroic Strike on repeat or competing Cleave, then Stop clears it for a
   expect(useFrame.getState().refusal?.detail).toBe("Cleave queued · Stop (Shift+=), then Wheel up");
   at(0.7, "W");
   const state = at(2.201);
+  app.releaseKey("W");
+  expect(app.state().controls.forward).toBe(0);
   expect(state.cleaveQueued).toBe(false);
   expect(events.find(e => e.kind === "damage")).toMatchObject({ source: "cleave", hand: "main" });
   expect(log()).toContain("Cleave · cast");
@@ -290,6 +303,8 @@ it("runs both Stop lines in combat and resumes a due swing only after the wheel 
   at(0.1, "SHIFT-1");
   at(0.2, "W");
   expect(at(1.71).started).toBe(true);
+  app.releaseKey("W");
+  expect(app.state().controls.forward).toBe(0);
   for (let i = 0; i < 4; i++) send("wheel", { deltaY: -1 });
   expect(app.state().heroicStrikeQueued).toBe(true);
   expect(log()).not.toContain("canceled");
@@ -326,7 +341,9 @@ it("keeps a held strike for stopattack alone, then lets Attack resume it without
   at(0.1, "SHIFT-1");
   at(0.2, "MOUSEWHEELDOWN");
   expect(at(0.3, "SHIFT-7")).toMatchObject({ autoAttacking: false, cleaveQueued: true });
-  expect(useFrame.getState().refusal?.command).toBe("Intimidating Shout");
+  expect(useFrame.getState().refusal).toMatchObject({
+    command: "intimidating_shout", reason: "out_of_range", detail: "Out of range · needs 10 yd",
+  });
   app.pressSlot(1);
   expect(app.state()).toMatchObject({ autoAttacking: true, cleaveQueued: true });
   expect(at(0.4, "SHIFT-=")).toMatchObject({ autoAttacking: false, cleaveQueued: false });
@@ -396,14 +413,21 @@ it("respects the separate repeat, replacement and Stop switches without misrepor
 it("pages all twelve Defensive buttons and uses both entry macros and the shared timer", () => {
   const { app, at, log } = practice();
   at(0.1, "SHIFT-1");
-  expect(at(0.2, "META-2")).toMatchObject({ stance: "defensive", rage: 25 });
-  expect(log().split("\n").at(-1)).toMatch(/Skipped \/equipslot$/);
+  expect(at(0.2, "META-2")).toMatchObject({
+    stance: "defensive", rage: 25, equipment: { shield: true, offHandName: "The Immovable Object" },
+  });
+  expect(log().split("\n").at(-1)).toContain("Off hand · The Immovable Object");
+  expect(app.equipped).toContain("Shields");
   expect(Array.from({ length: 12 }, (_, i) => app.profile.slots[85 + i].trainerName ?? app.profile.slots[85 + i].name))
     .toEqual(["Reckless Swings", "GapBD", "ThunderClap", "Revenge", "Strike", "Shield Block",
       "Rend", "Sunder", "Taunt", "Berserking", "Death Wish", "Shield Wall"]);
   at(0.3, "4");
   expect(log()).toContain("Revenge");
-  at(0.4, "META-3");
+  expect(at(0.4, "META-3")).toMatchObject({
+    stance: "defensive", equipment: { shield: false, offHandName: "Frostbite" },
+  });
+  expect(app.equipped).not.toContain("Shields");
+  expect(log().split("\n").at(-1)).toContain("Off hand · Frostbite");
   expect(useFrame.getState().refusal?.reason).toBe("cooldown");
   expect(at(1.3, "META-3").stance).toBe("berserker");
   expect(at(2.4, "META--").stance).toBe("defensive");
@@ -428,22 +452,25 @@ it("routes every modeled trinket through either physical slot and starts the ite
     "Thunderbrew's Boot Flask", "Linken's Boomerang", "Smokey's Lighter", "Blackhand's Breadth",
     "Ragged John's Neverending Cup", "Diamond Flask", "Earthstrike", "Slayer's Crest",
     "Molten Heart of the Mountain", "Golden Banana", "Weakness Analyzer", "Everlook Pathcarver",
-    "Everlook Delivery Bot", "Flamebreak Talisman",
+    "Everlook Delivery Bot", "Flamebreak Talisman", "Greater Insignia of the Horde",
   ];
   for (const name of names) {
     const item = catalog.items.find(i => i.name === name)!;
     for (const [slot, bind] of [["trinket1", "META-5"], ["trinket2", "META-4"]]) {
       const cfg = structuredClone(app.setup.defaults);
       cfg.gear.find(g => g.slot === slot)!.id = item.id;
+      cfg.gear.find(g => g.slot === (slot === "trinket1" ? "trinket2" : "trinket1"))!.id = 19289;
+      cfg.session.startingDistance = item.id === 11905 ? 15 : 5;
       app.setup.apply(cfg);
       app.start("manual", 42);
       const command = engine.commands(app.config).find(c => c.name === name)!;
       events.length = 0;
       app.pressKey(bind);
-      expect(events.filter(e => e.kind === "cast" && e.command === command.id), name).toHaveLength(1);
-      expect(app.state().commands![command.id].cooldown.remaining, name).toBe(command.cooldown);
+      const label = name + " " + bind + " " + (useFrame.getState().refusal?.detail ?? "accepted");
+      expect.soft(events.filter(e => e.kind === "cast" && e.command === command.id), label).toHaveLength(1);
+      expect.soft(app.state().commands![command.id].cooldown.remaining, label).toBe(command.cooldown);
       app.pressKey(bind);
-      expect(useFrame.getState().refusal?.reason, name).toBe("cooldown");
+      expect.soft(useFrame.getState().refusal?.reason, label).toBe("cooldown");
       app.back();
     }
   }

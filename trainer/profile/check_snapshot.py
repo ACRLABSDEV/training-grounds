@@ -1,14 +1,18 @@
 import json
-import subprocess
 from pathlib import Path
+
+from build_profile import selected_character, wow
 
 
 def section(name):
-    return json.loads(subprocess.check_output(["wow-state", "--section", name], stderr=subprocess.PIPE))
+    return wow(*selected, "--section", name)
 
 
 root = Path(__file__).resolve().parent
 profile = json.loads((root / "profile.json").read_text())
+selected = selected_character(root / "profile.json")
+snapshot = wow(*selected, "--only", "character")["snapshot"]
+assert all(snapshot.get(k) == profile.get(k) for k in ("capturedAt", "bankCapturedAt"))
 saved = section("macros")
 assert len(saved) == len(profile["macros"])
 for macro in saved:
@@ -29,6 +33,7 @@ for key in ("73", "85", "97"):
     assert slot.get("trainerName", slot["name"]) == "Reckless Swings"
 gear = json.loads((root / "gear.json").read_text())["gear"]
 owned = section("equipment") + section("inventory") + section("bank")
+assert wow(*selected, "--only", "character")["snapshot"] == snapshot
 for row in gear:
     assert any(x["itemID"] == row["id"] and int(x["link"].split("Hitem:")[1].split(":")[1] or 0)
                == row["enchant"] for x in owned)

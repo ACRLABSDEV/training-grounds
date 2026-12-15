@@ -10,4 +10,4 @@ for dir in "$HOME/Library/Caches/.wasm-pack"/wasm-bindgen-* "$HOME/.cache/.wasm-
     break
   fi
 done
-wasm-pack build --mode no-install --target web --release --out-dir pkg --no-opt "$@"
+wasm-pack build --mode no-install --target web --release --out-dir "${TRAINER_PKG_DIR:-pkg}" --no-opt "$@"

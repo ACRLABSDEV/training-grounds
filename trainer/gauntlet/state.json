@@ -1,20 +1,44 @@
 {
  "goal": "You play your own troll Fury warrior the way you play it in World of Warcraft Forever, and it has to be better than playing it there: you move, turn, strafe, jump and steer with your keys and mouse, hold the game's camera, press your real binds and macros, read your own interface, and fight one target-dummy boss on the game's combat rules. A session ends with your numbers beside what the simulator expects and a clear list of what to fix. Basics come before polish: a build where you cannot move is broken, and no piece counts as won on it.",
  "bar": "World of Warcraft Forever as you play it. Combat rules: your own events from five real Fury boss pulls. Interface: your live game window, captured 2026-12-14 (this replaced three older screenshots after you said they were the wrong bar). Motion: a screen recording of your live fights, taken the same day. Controls: your bindings, bar slots and macros.",
- "roles": "Builders: Astra 6.3 through your Codex account, one per line, at your configured effort, with no usage cap. Critics: a fresh Claude agent per line per round, blind to how it was built. Lead: logistics, evidence and relaying gaps only.",
- "budget": "No cap on Astra or on critics. Codex hit your Plus limit at 11:59 (you reset it). Claude's Fable limit stopped three critics at about 12:35 (you reset it; all three resumed where they stopped). You will be told the next time either stops.",
+ "roles": "Claude leads again from 20:34 on 14 Dec, at the owner's request. Seven Astra builders own separate files: motion, figure, look, smooth, effects, coach, hud. The lead looks at every result in captures of the running trainer. The owner is the first judge of each build. Blind critics judge finished pieces.",
+ "budget": "Existing Codex budget, no added cap. The raid ended at 23:52, so all builders run at once again. The owner is told the moment a limit is hit.",
  "pieces": [
   {
    "id": "rules",
    "title": "Combat rules in real time",
    "bar": "Your five real Fury pulls (swings, rage, damage) and exact parity with the batch simulator.",
    "status": "waiting",
-   "round": 4,
-   "now": "Verdict: the game wins, narrowly. Of 56 rules tested, 40 match your pulls, 2 differ and 14 cannot be decided from the logs. Every rage award, cost, refund and cooldown matches, including the corrected off-hand crit. Gap: the trainer swings 2% faster than you did in every real pull (2.745 s against 2.806 s main hand), because the profile has the two haste enchants on helm and legs. Lead checked: both enchants are on those items today, and the combat log does not record gear, so only you can say whether they were worn on the night of the pulls. Second difference: a dodged Execute still triggers Windfury. Held for the hand-off.",
+   "round": 5,
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
    "evidence": [
     {
      "label": "Verdict",
      "path": "rounds/r4/verdicts/rules/verdict.md"
+    },
+    {
+     "label": "Forever rules and gaps checked against local sources",
+     "path": "rounds/r5/evidence/local.md"
+    },
+    {
+     "label": "Original CLI output",
+     "path": "rounds/r5/lead/before-default.txt"
+    },
+    {
+     "label": "After movement integration",
+     "path": "rounds/r5/world/after.txt"
+    },
+    {
+     "label": "Calibration",
+     "path": "rounds/r5/rules/fury/calibration.md"
+    },
+    {
+     "label": "Historical calibration",
+     "path": "rounds/r5/rules/fury/calibration.md"
+    },
+    {
+     "label": "Same setup, two approaches",
+     "path": "rounds/r5/rules/fury/approach.json"
     }
    ],
    "history": [
@@ -38,6 +62,14 @@
      "gap": "An off-hand crit gives 14.0 rage in the trainer and 11.7 in the game (19 real crits, none showing the doubled talent bonus). Everything else measured matches, including the Heroic Strike fix.",
      "proof": "Every off-hand crit in new replays shows +11.7 (+12.7 with an Unbridled Wrath point), hits stay at +7.0.",
      "verdict": "rounds/r3/verdicts/rules/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Rapid Regeneration appears in pull 4. Two Shift+Command+1 presses in Defensive Stance with a shield gave no combat action or aura.",
+     "proof": "Use the recorded name and verified rules. Check a legal cast, expiry, the second press and uninterrupted and interrupted uses.",
+     "verdict": "rounds/r5/verdicts/trial03/rules/astra/verdict.md"
     }
    ]
   },
@@ -45,9 +77,9 @@
    "id": "controls",
    "title": "Keys, bars and macros",
    "bar": "Your bindings file, saved bar slots and macros: every key does what it does in the game, in every stance.",
-   "status": "built",
-   "round": 4,
-   "now": "Round 4 built and checked by the lead, not yet judged. Repeated wheel presses now keep one Heroic Strike queued; your Stop key runs /stopattack then /stopcasting (both hands stop, the queue clears, the HUD shows auto attack off); pressing Cleave with Heroic Strike queued says which keys change it; the scripted session and the expectation drink the Great Rage Potion from your bar. Checks: 54 engine tests, 76 key tests and the key-sequence script pass; the batch simulator's figure is unchanged at 900.9 DPS.",
+   "status": "waiting",
+   "round": 5,
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
    "evidence": [
     {
      "label": "Builder report",
@@ -56,6 +88,10 @@
     {
      "label": "The verdict this answers",
      "path": "rounds/r3/verdicts/controls/verdict.md"
+    },
+    {
+     "label": "236-frame check",
+     "path": "rounds/r5/driver/trial03/output.jsonl"
     }
    ],
    "history": [
@@ -72,31 +108,80 @@
      "gap": "You cannot press your opener: keys are dropped during the countdown and Charge can never fire. (All 83 binds pressed; every Fury rotation spell and the in-fight timing match your real pulls.)",
      "proof": "Presses before the pull change state, are logged and carry their cooldowns into the fight; key 2 in Battle Stance casts Charge.",
      "verdict": "rounds/r2/controls/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Rapid Regeneration on the saved Shift+Command+1 and button click both fail while wounded in Defensive stance. This is the action in the personal log at 71.628 s.",
+     "proof": "A successful verified keyboard and click use, active state, health, aura, cooldown and true repeat refusal. Verify actual healing, lockout and interruption.",
+     "verdict": "rounds/r5/verdicts/trial03/controls/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Trial03 lost the key, slot, stance and macro used for a press. Five of 15 grouped refusals point to the wrong key.",
+     "proof": "Repeat 166 presses. Preserve 13,668.64 damage, all outcomes, each actual route and all 15 keys.",
+     "verdict": "rounds/r5/verdicts/trial03/controls/claude/verdict.md"
     }
    ]
   },
   {
    "id": "movement",
-   "title": "Movement: running, turning, strafing, jumping, mouse steering",
+   "title": "Position, motion and melee reach",
    "bar": "Moving your warrior in the game with your keys and mouse.",
-   "status": "waiting",
-   "round": 0,
-   "now": "Found by you, playing the frozen build: the warrior cannot be moved at all. The engine knows only a walk in before the pull, and your movement keys are the game's defaults, which the game does not save, so the importer never saw them. The problem is written up for the next lead to split into lines (engine position and facing, keys and mouse steering, movement clips, camera, yard collision). Nothing is built.",
+   "status": "building",
+   "round": 6,
+   "now": "First pass finished 22:05: natural run, strafes, back-pedal, turns and compact jump; swings land on the engine's contact frame. Second pass running on the fight: a held fighting stance, hits driven from the hips, wind-up, cape motion. Both blind critics named this the biggest gap.",
    "evidence": [
     {
      "label": "The problem as written for the next lead",
      "path": "rounds/r4/movement.prompt"
+    },
+    {
+     "label": "Seven rates",
+     "path": "rounds/r5/world/wasm.json"
+    },
+    {
+     "label": "Movement checks",
+     "path": "rounds/r5/physics/frozen.json"
+    },
+    {
+     "label": "116 native checks",
+     "path": "rounds/r5/world/suite-3.txt"
+    },
+    {
+     "label": "Trial 05 passage",
+     "path": "rounds/r5/physics/trial05.json"
     }
    ],
-   "history": []
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The ground passes too slowly beneath the runner. In two live clips 84.0 px/s, in the trainer 53.2 px/s, 37% less.",
+     "proof": "Compare level approaches within about 10% at like player height. Test planting in side view and blind reach calls without the range cue, including front and back changes.",
+     "verdict": "rounds/r5/verdicts/trial03/movement/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "At 82 px height the ground moves down at 46.8 px/s and sideways at 111.9. Live readings reach 81\u201391 and 173\u2013215 respectively.",
+     "proof": "At 80\u00b14 px and the same 7 yd/s and 5 yd range, exceed 76 forward and 175 lateral while keeping planted feet below .05 units/s.",
+     "verdict": "rounds/r5/verdicts/trial03/movement/claude/verdict.md"
+    }
+   ]
   },
   {
    "id": "hud",
    "title": "HUD layout and readability",
    "bar": "Real screenshots of your interface: same information in the same places, as readable at a glance.",
    "status": "waiting",
-   "round": 3,
-   "now": "Verdict: the game wins, narrowly. On the buttons the trainer acts on, ours now reads better than the game, and every fixed element sits within 0.4% of your window. Gap: buttons outside the rotation carry no state: 34 of 42 filled side-bar buttons do nothing when pressed yet sit at full brightness. The next brief is written and not started (hand-off).",
+   "round": 6,
+   "now": "Eighth blind naming test at 05:09 on final build r6lead19: 12 of 12 again, no copies. Whirlwind 99% sure, Rend 90%, Recklessness up from 55% to 75%. 'The main bar reads as clearly as the real one.' Biggest fault: Overpower has no clear subject (a tan lump), on the button with the shortest time to react. Unavailable items are now too dark. Brief written (hud11.md) for after the Codex reset.",
    "evidence": [
     {
      "label": "Verdict",
@@ -121,16 +206,24 @@
      "gap": "During the global cooldown, buttons that are only waiting look as dim as buttons that cannot be used (usable to unusable brightness 1.3 to 1 against the game's 2.5 to 1). The layout itself now matches your window within 1 percent on every shared element, and labels and cooldown numbers read better than the game's.",
      "proof": "Mid-cooldown, Sunder Armor is at least twice as bright as Rend and Execute, the Bloodthirst cue keeps its colour, and brightness climbs with no pop.",
      "verdict": "rounds/r2/hud/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Eight modifier pairs measured under 2 in RGB distance among 990 pairs. Even the closest live pair measured over 20.",
+     "proof": "Recheck all 45 occupied modifier buttons ready, dimmed and cooling at native scale with labels and during actual play.",
+     "verdict": "rounds/r5/verdicts/trial03/hud/astra/verdict.md"
     }
    ]
   },
   {
    "id": "analysis",
-   "title": "Results and coaching",
+   "title": "Coach findings and simulation evidence",
    "bar": "Your real pulls replayed through the trainer: the analysis must be true to what the log shows you did.",
    "status": "waiting",
-   "round": 4,
-   "now": "Partial verdict (the critic closed early for the hand-off: 3 of 11 planted mistakes run, one seed each): the fight's own log, read by a knowledgeable player, still wins. Gap: the headline reports a bias as luck. A script with 100% advisor agreement and no missed opportunities was told its presses average 759 DPS, when the same script averaged about 920 over 20 seeds. The cause is that the trainer replays fixed key times on other dice, where a real player would react, and the prices use the same replays. A late opener was not reported, and 15 s in Battle Stance was priced at 0 with the stance never named. No false advice on the controls. Results appear 2 to 3 s after a 60 s fight.",
+   "round": 6,
+   "now": "Waiting for the Codex reset on Monday 21 December, 19:45. Brief written (coach5.md): look for the habit (long silences, Heroic Strike starving Bloodthirst) before naming unused buttons; never lead with advice that has no clear gain.",
    "evidence": [
     {
      "label": "Verdict (partial)",
@@ -139,6 +232,14 @@
     {
      "label": "Results after a 30 second fight",
      "path": "rounds/r3/snap15/shots/02_results.png"
+    },
+    {
+     "label": "Fresh four-outcome browser replay",
+     "path": "rounds/r5/lead/trial04-repeat/run.jsonl"
+    },
+    {
+     "label": "Five opener controls",
+     "path": "rounds/r5/analysis/opener.json"
     }
    ],
    "history": [
@@ -162,6 +263,14 @@
      "gap": "Whether a mistake is reported, and its price, depends on how far total DPS fell below the 10th percentile, not on what was pressed. None of four planted mistakes was found, placed and priced sensibly. (The timeline, time windows and counts are correct.)",
      "proof": "Each planted mistake appears as item 1 with its window, and prices hold steady across seeds.",
      "verdict": "rounds/r3/verdicts/analysis/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Trainer \u00b7 trial03",
+     "gap": "Four frames of Overpower advice carried a prominent +45.3 DPS estimate from disabling Overpower across the whole fight.",
+     "proof": "Distinguish stance preparation from Execute and the shared cooldown. Use a paired choice comparison or label the local cost unknown. A nine-frame Bloodthirst change must clear its warning.",
+     "verdict": "rounds/r5/verdicts/trial03/analysis/astra/verdict.md"
     }
    ]
   },
@@ -169,9 +278,9 @@
    "id": "setup",
    "title": "Setup: gear, buffs, consumables, rotation, encounter",
    "bar": "The batch simulator's own configuration: every setting it accepts must be editable, and the expected numbers must follow the edit. Built on your ReUI design system.",
-   "status": "built",
-   "round": 4,
-   "now": "Round 4 built and checked by the lead, not yet judged. The Character tab now shows all three warrior trees at once (17 Arms, 18 Fury, 18 Protection) in rows, with arrows for prerequisites, locks on rows not yet reachable, a one-line effect per talent, and a mark for whether the simulator models it. Bloodthirst refuses to be learned at 29 Fury points and names what it needs. A pasted build that is not legal in the game still plays, with a warning carried into the results. All 20 numeric settings now have bounds. Checks: typecheck, 30 screen tests and the engine wrapper test pass.",
+   "status": "waiting",
+   "round": 5,
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
    "evidence": [
     {
      "label": "The talent trees",
@@ -193,6 +302,22 @@
      "gap": "The character itself cannot be set: no control for race, talents or the racial ability. (The trainer's expected DPS agreed with the batch simulator on all 22 configurations compared; edits carry into the fight and survive a reload.)",
      "proof": "Setup shows race and all three trees; the trainer's figure for five builds and three races agrees with the batch simulator.",
      "verdict": "rounds/r2/setup/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Selecting Mighty made the expected fight use Mighty while Shift+1 consumed Great. The comparison of 485.9 vs 617.3 had different effective supplies despite equal configuration fields.",
+     "proof": "Select Mighty, consume Great through the saved key and recheck the actual and script use rows for Great, with the other bottle a separate planning comparison. Repeat None with neither consumed.",
+     "verdict": "rounds/r5/verdicts/trial03/setup/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Trainer \u00b7 trial03",
+     "gap": "After Start, the active raid choices, consumables and debuffs were invisible. A supplied shout still prompted a cast.",
+     "proof": "Toggle the settings, verify the two aura regions, reconcile the summary and suppress an unnecessary shout when active.",
+     "verdict": "rounds/r5/verdicts/trial03/setup/claude/verdict.md"
     }
    ]
   },
@@ -200,9 +325,9 @@
    "id": "skeleton",
    "title": "Warrior: skeleton and proportions",
    "bar": "The character's build and stance in your live captures; must read as a dangerous fighter at play distance.",
-   "status": "built",
-   "round": 4,
-   "now": "Round 4 built and checked by the lead, not yet judged, and not yet in the product. A taller, leaner frame is staged in art/next: same 74 joints in the same order, so nothing in the running product changed. On the same idle pose the bare figure is barely different (1.54 to 1.57 times as tall as wide); the builder's proposed guard pose is what narrows it, to 1.85 from your camera against the game's 1.74 to 1.77. The old clips bind but put the new feet below the ground, so the clips, the body and the armor have to be rebuilt on this frame and swapped in together.",
+   "status": "waiting",
+   "round": 5,
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
    "evidence": [
     {
      "label": "Game, old figure and new frame at play distance",
@@ -215,6 +340,18 @@
     {
      "label": "The verdict this answers",
      "path": "rounds/r3/verdicts/warrior/verdict.md"
+    },
+    {
+     "label": "Earlier fitted guard",
+     "path": "rounds/r5/skeleton/armor1/guard.png"
+    },
+    {
+     "label": "Proposed guard across headings",
+     "path": "rounds/r5/skeleton/armor2/guard.png"
+    },
+    {
+     "label": "Integrated character",
+     "path": "rounds/r5/skeleton/trial05/check.json"
     }
    ],
    "history": []
@@ -223,9 +360,9 @@
    "id": "body",
    "title": "Warrior: body, head, hands, skin",
    "bar": "Your character in the live game; a continuous sculpted, skinned body instead of rigid blocks.",
-   "status": "queued",
-   "round": 4,
-   "now": "Same verdict, the body's part: from behind nothing says troll (ears hidden beside the pauldrons, tusks never break the outline). Waits for the new frame, then is rebuilt on it.",
+   "status": "built",
+   "round": 6,
+   "now": "Sixth pass finished 04:48: both arms are new meshes with an elbow, separate forearm muscles and darker, scarred skin; the gloves have readable fingers closed on both grips. Looked at by the lead: better at play size, but the skin is speckled up close. No blind critic yet. In combined build r6lead18.",
    "evidence": [
     {
      "label": "Round 3: the equipped warrior, front",
@@ -251,8 +388,8 @@
    "title": "Warrior: armor and weapons from your gear set",
    "bar": "Your worn set in the live game; each of your 17 pieces recognisable by type and standing, in original designs.",
    "status": "built",
-   "round": 4,
-   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says the visual bar is still open. Published and consistent on the current frame: a darker, folded back that separates the warrior from the ground and removes the fine patchwork, and weapons with distinct shapes and finishes. A later unfinished draft was backed out and saved separately. Typecheck, asset tests and its own verifier passed. Open by the builder's own account: in the main-hand strike the warrior still does not separate from the target, both silhouettes merge with the target at a threshold, and fit through motion is unproven.",
+   "round": 6,
+   "now": "Fourth blind verdict at 04:25: 'brushed and worn shoulder metal, woven cape, stitched leather'. The varnished-wood plates from the third verdict are gone.",
    "evidence": [
     {
      "label": "Builder's closing report",
@@ -261,6 +398,10 @@
     {
      "label": "The verdict this answers",
      "path": "rounds/r3/verdicts/warrior/verdict.md"
+    },
+    {
+     "label": "Compact map proof",
+     "path": "rounds/r5/armor/compact/comparison.json"
     }
    ],
    "history": []
@@ -270,8 +411,8 @@
    "title": "Animation clips",
    "bar": "How your character moves in the recordings of your live fights, frame by frame.",
    "status": "built",
-   "round": 4,
-   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says visual acceptance is still open. Published and intact: all 28 clips on the same 74 joints, with eleven strikes re-authored so the weapon clears the warrior's body at contact and for the next four frames from your camera, measured in isolated playback with armor on. Open by the builder's own account: the result depends on scale now that the helmet is taller, a stricter comparison misses the goal, and in a live fight the player skips some scheduled contacts. Unfinished changes were set aside, not published.",
+   "round": 6,
+   "now": "Short seventh pass finished 04:34 from the fifth blind verdict (the fastest strikes had almost no wind-up). Bloodthirst now turns the shoulders and hips away and loads the back leg from the first frame, with the hit on the same frame; the axe swing while backing up folds over six frames instead of snapping; the stop has a braking step. Looked at by the lead; no blind critic yet. In combined build r6lead17, which passed the four stepped checks at 04:37.",
    "evidence": [
     {
      "label": "Game swing beside ours",
@@ -284,6 +425,10 @@
     {
      "label": "The verdict this answers",
      "path": "rounds/r3/verdicts/clips/verdict.md"
+    },
+    {
+     "label": "Strike projections",
+     "path": "rounds/r5/clips/screens7-table.md"
     }
    ],
    "history": []
@@ -292,9 +437,9 @@
    "id": "playback",
    "title": "Animation playback and strike timing",
    "bar": "The real game's timing: blow, number, reaction and effect on the same frame.",
-   "status": "waiting",
-   "round": 3,
-   "now": "Verdict: the trainer wins inside the fight. The body changes on the press frame (17 ms or less; the game's first moves 133 to 233 ms after the press). Every ability's number appears on the frame the weapon reaches the target, 197 of 197 (the game shows the number with the weapon still back). All 337 white hits land on the engine's frame. No failed contact, frozen frame or pop. Gap: the pull has no travel, the same finding as the lead's; the stage and locomotion briefs cover it and are not started (hand-off).",
+   "status": "building",
+   "round": 6,
+   "now": "First pass finished 22:05: natural run, strafes, back-pedal, turns and compact jump; swings land on the engine's contact frame. Second pass running on the fight: a held fighting stance, hits driven from the hips, wind-up, cape motion. Both blind critics named this the biggest gap.",
    "evidence": [
     {
      "label": "Verdict",
@@ -311,9 +456,9 @@
    "id": "target",
    "title": "Target boss and its hit reactions",
    "bar": "How targets take a hit in the recordings of your live fights.",
-   "status": "waiting",
-   "round": 4,
-   "now": "Verdict: the trainer's target wins, and a player shown both would rather hit ours. Each kind of blow looks different at play distance without reading the number, where the game's creature gives the same small spark and flinch every time. White blows react on the number's frame. The kill starts on the killing blow's frame, the body is down in 0.55 s and stays down 2.23 s before the results. Gap: below 20% health the target's body shows nothing readable at a glance; only the thin ground ring turns crimson. Held for the hand-off.",
+   "status": "beats",
+   "round": 6,
+   "now": "Judged at 00:56: 'the best-made object in the build', clearly better than the real game's enemies at play size and up close.",
    "evidence": [
     {
      "label": "Verdict",
@@ -338,9 +483,9 @@
    "id": "environment",
    "title": "Yard, props, vegetation, sky, horizon",
    "bar": "The game's outdoor world from your play camera.",
-   "status": "waiting",
-   "round": 4,
-   "now": "Verdict: the trainer's yard wins from the side the camera starts on. From the default camera, zoomed out or in, a player would rather fight in ours: better dressed, deeper, a moving sky, and 2 to 3% strong edges behind the numbers against the game's 16 to 31%. Gap: it is finished on one side only. A quarter turn shows haze that flattens the far side, a bare half of the floor, ground that stops at the fence, and roofs and trees between the camera and the fight. Not yet sent to a builder (hand-off).",
+   "status": "building",
+   "round": 6,
+   "now": "Third blind verdict at 02:35: the world wins clearly on density and depth. Short pass started 02:40: light that ties the warrior to the place, the pale edge wash on him, tree leaves.",
    "evidence": [
     {
      "label": "Verdict",
@@ -363,11 +508,11 @@
   },
   {
    "id": "render",
-   "title": "Lighting, shadows, image quality, frame time",
+   "title": "Rendering and visual stability",
    "bar": "The image in your live captures at 3456x2234; 120 frames a second.",
-   "status": "built",
-   "round": 4,
-   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says to hold visual and performance acceptance. On disk, in two files only: a filter that keeps ground detail outside the ring, softer shade under the yard's props, separate shadows for the moving figures, a colour grade for the yard, and cheaper texture uploads. An unfinished blend was backed out. Typecheck, build and its own tests passed. Open by the builder's own account: no capture was taken of this exact tree, so every picture and timing figure in its report is from earlier trials; the far foreground missed its fine-detail target; contrast of the fighters and numbers and sustained frame time are unchecked.",
+   "status": "judging",
+   "round": 6,
+   "now": "Third pass finished 00:49. Shadows are soft with contact shade under feet, stones and posts; ridge and fence rails stay continuous through six running frames. Same draw calls and textures as before. In r6lead08.",
    "evidence": [
     {
      "label": "Builder's closing report",
@@ -384,9 +529,9 @@
    "id": "effects",
    "title": "Combat effects: trails, impacts, ability and buff effects",
    "bar": "The game's effects in the recordings of your live fights.",
-   "status": "built",
-   "round": 4,
-   "now": "Round 4 built and stopped early for the hand-off; not judged, and the builder says its own acceptance is still open. On disk and passing typecheck and its 17 tests: ordinary hits from either hand stay bright for 250 ms, big blows throw dirt past the target, and each timed buff has its own mark on the warrior (blind reads told nine buffs from eight and named the one that left). Open by the builder's own account: one brightness figure over a full fight is slightly worse than before (0.7 against 0.6), the live change into the ending needs a repeat, and there is no video of this round.",
+   "status": "waiting",
+   "round": 6,
+   "now": "Waiting for the Codex reset on Monday 21 December, 19:45. Brief written (effects6.md): when Bloodthirst lands, the whole body washes to one flat colour for at least five frames.",
    "evidence": [
     {
      "label": "Hits against the game",
@@ -407,9 +552,9 @@
    "id": "sound",
    "title": "Sound: blows, abilities, state and the yard",
    "bar": "The sound of your live fights. No capture with audio exists yet; one is needed from you.",
-   "status": "built",
-   "round": 1,
-   "now": "First build made and stopped early for the hand-off; not judged, and the builder says plainly it is not ready for acceptance. On disk and passing typecheck and its 16 tests: original, synthesised combat audio for the fight, a volume and mute control, a panel to audition each sound, and an offline render to WAV files so sound can be measured against event times. Open by the builder's own account: in one live run the audio clock stopped advancing while the picture carried on; a detector and a retry are written but were never verified in the browser. Nobody has listened to it, and the game recordings on file have no audio, so there is no heard comparison with the game and no basis for a win.",
+   "status": "waiting",
+   "round": 5,
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
    "evidence": [
     {
      "label": "Builder's closing report",
@@ -418,17 +563,34 @@
     {
      "label": "A scripted fight rendered to audio",
      "path": "../art/out/sound-fight.wav"
+    },
+    {
+     "label": "Trial 04 audio",
+     "path": "rounds/r5/sound/manual.wav"
+    },
+    {
+     "label": "Pressure test before and after",
+     "path": "rounds/r5/sound/pressure.wav"
     }
    ],
-   "history": []
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The kill cue was scheduled 14 frames before timed combat ended. Both game clips lack audio for a listening comparison.",
+     "proof": "One terminal cue on the first finished frame, including a miss or no final swing. Separately compare level-matched audible cues where evidence exists.",
+     "verdict": "rounds/r5/verdicts/trial03/sound/astra/verdict.md"
+    }
+   ]
   },
   {
    "id": "camera",
    "title": "Camera and view control",
    "bar": "The game's camera in your captures and recordings; your zoom bind and mouse control.",
-   "status": "waiting",
-   "round": 3,
-   "now": "No round 4 build. The last verdict stands: the game wins (pitch changes as you turn, Shift plus wheel is ignored on some mice, right drag does not turn the warrior). A brief is written and was not started. New at the hand-off: one camera test now fails on the final tree, a framing check that expects the warrior's box at a fixed place on screen; this round's armor moved it 0.0104 against a tolerance of 0.01.",
+   "status": "judging",
+   "round": 6,
+   "now": "Full zoom now stops at the shoulder, so the warrior no longer turns see-through. In r6lead05.",
    "evidence": [
     {
      "label": "Verdict",
@@ -437,21 +599,50 @@
     {
      "label": "Next brief, not started",
      "path": "rounds/r4/camera.prompt"
+    },
+    {
+     "label": "Distances and attacks",
+     "path": "rounds/r5/camera/trial05-live-summary.json"
     }
    ],
-   "history": []
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Visible ground from boots or hem to front ring was 8\u201313 px vs 24\u201337 live with a similarly sized player.",
+     "proof": "At least 24 px at landing and in most ordinary melee samples without cue overlap, no forced turn, smooth rim recovery and preferred blind control.",
+     "verdict": "rounds/r5/verdicts/trial03/camera/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The camera opens 23.78\u00b0 off the warrior\u2019s back. Z returns to a fixed heading. W produces a \u221257.6\u00b0 diagonal where 5 of 7 live runs were within 7\u00b0 of straight.",
+     "proof": "Reset to the actual facing from several turns and an orbit, hold center within .005 and W flow within 5\u00b0 without drift.",
+     "verdict": "rounds/r5/verdicts/trial03/camera/claude/verdict.md"
+    }
+   ]
   },
   {
    "id": "feedback",
    "title": "Hit feedback and combat text",
    "bar": "Combat text, button and error feedback in the recordings of your live fights.",
-   "status": "waiting",
-   "round": 4,
-   "now": "Partial verdict (the critic closed early for the hand-off and measured only the floating numbers): on those the trainer wins. A crit rests at 49 px against a 26 px ordinary hit (the game: about 41 against 27), is at full brightness on the contact frame and holds still; every number sits above the nameplate, where the game's ability number hides behind it; seven numbers inside 300 ms stayed legible. Gap measured: small numbers jump 60 px up or 190 px sideways in one frame when a newer number arrives. Presses, refusals and health bars were not judged.",
+   "status": "building",
+   "round": 6,
+   "now": "First pass made each ability's hit distinct. A blind critic still preferred the game's hits: they look heavier. Second pass running: marks on the target, light on the fighter, buff starts and ends, damage text.",
    "evidence": [
     {
      "label": "Verdict (partial)",
      "path": "rounds/r4/verdicts/feedback/verdict.md"
+    },
+    {
+     "label": "Repeated Whirlwind \u2022 original build",
+     "path": "rounds/r5/lead/repeat.jpg"
+    },
+    {
+     "label": "Sunder ready and WAIT",
+     "path": "rounds/r5/rhythm/boundary/first_o_ready_0001.jpg"
     }
    ],
    "history": [
@@ -468,27 +659,380 @@
      "gap": "A crit lands with no more force than any other number (1.18 times a hit's size against the game's 1.4 to 1.5; a 45 hit shoved a 1128 crit aside).",
      "proof": "A crit is unmistakably the biggest thing in the stack and never moves once placed, measured beside the game's.",
      "verdict": "rounds/r3/verdicts/feedback/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The newest deliberate strike is too far from its target under load. 1,104 sat 430 px above the plate at all 19 samples vs 56\u201384 live. Other events accompany 14 of 26 Bloodthirst events in the logs within \u00b1250 ms.",
+     "proof": "Within one frame of contact and 150 px of the plate for 250 ms with six outcomes distinct. Player should read the latest amount and next answer faster or more accurately blind.",
+     "verdict": "rounds/r5/verdicts/trial03/feedback/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Clicking to unlock sound could leave every key dead. A 12 px chip misses the live range warning and repeats gave no visible reply.",
+     "proof": "Check 5, A, S, 8 and Escape with sound focused, unchanged volume and session, continuous out-of-range banner and every repeated key. An enemy attack is outside the dummy brief.",
+     "verdict": "rounds/r5/verdicts/trial03/feedback/claude/verdict.md"
     }
    ]
   },
   {
    "id": "stage",
-   "title": "Scene structure and capture hooks (plumbing)",
-   "bar": "No bar: this splits the scene code so the lines above can work at once and frame their own captures.",
-   "status": "waiting",
-   "round": 3,
-   "now": "Lead's finding, confirmed in exact frames: the pull shows nothing. Before the pull the warrior already stands at the target, and on Charge or Intercept nothing moves. Briefs for the travel (stage) and for movement clips (a new locomotion line) are written and not started (hand-off).",
+   "title": "The pull, approach and first contact",
+   "bar": "Read travel over open ground and actual closure from the player's camera. Reach the target in the weapon strike with an unmistakable landing.",
+   "status": "building",
+   "round": 6,
+   "now": "First pass finished 22:07: one advance and one draw per frame, flicks and taps carry through, Results opens in 8 ms instead of 129 ms. Second pass running on the frames that still take 8 to 11 ms.",
    "evidence": [
     {
-     "label": "Next brief, not started",
+     "label": "Manual session \u2022 snap16",
+     "path": "rounds/r5/baseline/overview.jpg"
+    },
+    {
+     "label": "Rerun these inputs",
+     "path": "rounds/r5/baseline/session.json"
+    },
+    {
+     "label": "Previous approach brief",
      "path": "rounds/r4/stage.prompt"
     },
     {
-     "label": "Locomotion line brief, not started",
+     "label": "Previous locomotion brief",
      "path": "lines/locomotion.prompt"
+    },
+    {
+     "label": "Charge \u2022 handoff frame strip",
+     "path": "rounds/r5/probe/opener/charge.jpg"
+    },
+    {
+     "label": "First baseline comparison",
+     "path": "rounds/r5/pilot/astra/pull_pair.png"
+    },
+    {
+     "label": "Trial 01 \u2022 before",
+     "path": "rounds/r5/probe/trial01-first/manual/chargeStart_0001.jpg"
+    },
+    {
+     "label": "Approach",
+     "path": "rounds/r5/probe/trial01-first/manual/chargeMiddle_0001.jpg"
+    },
+    {
+     "label": "Contact",
+     "path": "rounds/r5/probe/trial01-first/manual/contact_0001.jpg"
     }
    ],
-   "history": []
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 snap16",
+     "gap": "The player is already on top of the dummy at 15 yards. The same stones and bullseye stay fixed for all 14 frames before contact.",
+     "proof": "Blindly order the approach from ground and separation alone. First weapon hit, spark and number must agree.",
+     "verdict": "rounds/r5/pilot/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 snap16",
+     "gap": "No position on the ground. The target stayed 74\u201376 px across at 15 and 4.5 yd. W was refused during combat and both-button movement did nothing.",
+     "proof": "Consecutive ground frames move, the target approaches and a travelling character lands a hit on frame 30. Directional input and jump work before and during combat.",
+     "verdict": "rounds/r5/pilot/claude/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The starting view compresses the approach. A mace overlaps the target foot by halfway at 9.75 yd. Screen flow 56.4 vs 89.2 px/s on foot and 199.5 vs 343.2 during Charge.",
+     "proof": "Show a clear gap at f15 with weapon and result at f30, W f86. Beat the live view on anticipating reach without numbers or trails at unchanged timing.",
+     "verdict": "rounds/r5/verdicts/trial03/stage/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "A 107 px rush at 215 px/s versus 235 at 353. The clearer arrival does not make up for lost ground travel.",
+     "proof": "Clear 235 px, 353 px/s and 4.6 times walking at a 76\u201385 px character, retain the half-second arrival within a frame and full visibility.",
+     "verdict": "rounds/r5/verdicts/trial03/stage/claude/verdict.md"
+    }
+   ]
+  },
+  {
+   "id": "steering",
+   "evidence": [
+    {
+     "label": "Saved profile and events",
+     "path": "rounds/r5/profile/loaded-trial03.json"
+    }
+   ],
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The target stops held W for 1.70 s, both buttons for 0.917 s and deflects right-button Q/E strafes by 0.104\u20130.106 m.",
+     "proof": "Verify passage on a stationary live target. At 7 yd/s a centered 4.5 yd crossing would take 0.64 s. Test facing, attack eligibility, instant turn-back and no drift.",
+     "verdict": "rounds/r5/verdicts/trial03/steering/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "At the same size, the ground moved at 54\u201358% of the bar\u2019s pace, and a bare right press turned the player by 23.8\u00b0.",
+     "proof": "Repeat optical flow, heading on approach and right press. Preserve engine speed and reach. Compare the separate new Fury view too.",
+     "verdict": "rounds/r5/verdicts/trial03/steering/claude/verdict.md"
+    }
+   ],
+   "title": "Movement keys and mouse steering",
+   "bar": "Your physical keys, mouse and camera from approach to results.",
+   "now": "First pass finished 22:07: one advance and one draw per frame, flicks and taps carry through, Results opens in 8 ms instead of 129 ms. Second pass running on the frames that still take 8 to 11 ms.",
+   "status": "building",
+   "round": 6
+  },
+  {
+   "id": "actions",
+   "evidence": [
+    {
+     "label": "Frozen commands",
+     "path": "rounds/r5/bridge/trial04-commands.txt"
+    }
+   ],
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The real pull 4 Defensive recovery at 71.628 s has no counterpart. Shift+Command+1 while wounded with shield ready produced two unmodeled refusals. Both interrupt branches and the Overpower sequence worked.",
+     "proof": "Verify Rapid Regeneration from the live tooltip and a live use, including duration, health, cooldown and cancellation. Show action, status and report while preserving shield and Kick paths.",
+     "verdict": "rounds/r5/verdicts/trial03/actions/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Trial03 treated the slot 37 key as not modeled and counted a refused press. The critic interpreted a recorded aura as a commanded ability.",
+     "proof": "The historical verdict requests a real activation comparison. The owner subsequently confirmed a passive. Check zero spurious presses and preserve real utility rules.",
+     "verdict": "rounds/r5/verdicts/trial03/actions/claude/verdict.md"
+    }
+   ],
+   "title": "Bound reactions and equipment",
+   "bar": "Actual Kick, stance and equipment behavior in your macros using Forever rules.",
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
+   "status": "waiting",
+   "round": 5
+  },
+  {
+   "id": "encounter",
+   "evidence": [
+    {
+     "label": "Marker, health and reaction proof",
+     "path": "rounds/r5/encounter/roundtrip.json"
+    }
+   ],
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The owner's recovery action failed even with 61.076 rage, missing health and a free global cooldown on the saved key.",
+     "proof": "Compare the same press to an omitted attempt, checking cast, aura, costs and expiry against verified behavior in play and the script.",
+     "verdict": "rounds/r5/verdicts/trial03/encounter/astra/verdict.md"
+    }
+   ],
+   "title": "Fight data and player health",
+   "bar": "A saved dummy configuration, one health path and identical conditions for play and expectation.",
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
+   "status": "waiting",
+   "round": 5
+  },
+  {
+   "id": "whole",
+   "evidence": [
+    {
+     "label": "Trial 01 \u2022 manual",
+     "path": "rounds/r5/probe/trial01-first/manual/session.json"
+    },
+    {
+     "label": "Combat",
+     "path": "rounds/r5/probe/trial01-first/manual/combat.jpg"
+    },
+    {
+     "label": "Results",
+     "path": "rounds/r5/probe/trial01-first/manual/results.jpg"
+    },
+    {
+     "label": "Trial 03 \u2022 all 45 checks",
+     "path": "rounds/r5/probe/trial03-first/summary.json"
+    },
+    {
+     "label": "Run the inputs",
+     "path": "rounds/r5/probe/trial03-first/manual/steps.json"
+    },
+    {
+     "label": "Fight",
+     "path": "rounds/r5/probe/trial03-first/manual/combat.jpg"
+    },
+    {
+     "label": "Report",
+     "path": "rounds/r5/probe/trial03-first/manual/results.jpg"
+    },
+    {
+     "label": "Freeze inventory",
+     "path": "rounds/r5/trial03/freeze.json"
+    },
+    {
+     "label": "Start to Results \u2022 actual Start button",
+     "path": "rounds/r5/lead/trial03-real/steps.json"
+    },
+    {
+     "label": "Manual UI run",
+     "path": "rounds/r5/lead/trial03-real/run.jsonl"
+    },
+    {
+     "label": "3 minutes \u2022 36 checks",
+     "path": "rounds/r5/probe/trial03-full/summary.json"
+    },
+    {
+     "label": "3-minute results",
+     "path": "rounds/r5/probe/trial03-full/manual/results.jpg"
+    },
+    {
+     "label": "Trial 04 \u2022 45 checks",
+     "path": "rounds/r5/probe/trial04-first/summary.json"
+    },
+    {
+     "label": "Compact checkpoint",
+     "path": "rounds/r5/probe/anchor06-first/summary.json"
+    },
+    {
+     "label": "Session stills",
+     "path": "rounds/r5/probe/anchor06-first/manual/frames.jpg"
+    },
+    {
+     "label": "Trial 05 play",
+     "path": "rounds/r5/probe/trial05-first/summary.json"
+    },
+    {
+     "label": "Trial 05 results",
+     "path": "rounds/r5/probe/trial05-first/manual/results.jpg"
+    }
+   ],
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "Reckless Swings at 2.9 or 3.0 s queued and cast, but the first advice called it missing. At 3.1 s it cast immediately. All three did 21,243.092 damage and the report counted zero cooldown uses.",
+     "proof": "Check all three successful timings plus omitted and never-released controls. Count exactly one real use, agree across the log and coach, preserve the range drill.",
+     "verdict": "rounds/r5/verdicts/trial03/whole/astra/verdict.md"
+    },
+    {
+     "round": 5,
+     "critic": "Claude",
+     "winner": "Forever \u00b7 trial03",
+     "gap": "The settled fix list points away from the real mistake. At 597.02 DPS, one Death Wish at 5.6 s gave 705.52, yet uncast Death Wish rated +4.1 and Sunder at \u221222.4 became the first drill. A queued opener also appeared missing. No same-seed change shown.",
+     "proof": "Reproduce 2550139190. Price what actually happened within about a quarter of the +108.5 example, credit the helpful 5.6 s press, no counterproductive drill or false missing opener. Compare consecutive attempts and improve twice from the top prescription.",
+     "verdict": "rounds/r5/verdicts/trial03/whole/claude/verdict.md"
+    }
+   ],
+   "title": "Complete practice session",
+   "bar": "Both critics play a full manual session and choose where they would rather practise.",
+   "now": "No one is working on it this round. Its last critics ran on a build seven versions old and were stopped. It waits for the owner's play test.",
+   "status": "waiting",
+   "round": 5
+  },
+  {
+   "id": "locomotion",
+   "evidence": [],
+   "history": [],
+   "title": "Footwork and Charge",
+   "bar": "Live movement under the player\u2019s camera. Weight, planted feet, quick changes of direction and a legible pull.",
+   "now": "Fifth blind verdict at 04:19: the build's character wins 'clearly so while moving and changing direction'. Every change flows and no foot skates. Small notes: the stop has no braking weight; the start pitches forward abruptly.",
+   "status": "built",
+   "round": 6
+  },
+  {
+   "id": "results",
+   "evidence": [],
+   "history": [
+    {
+     "round": 5,
+     "critic": "Astra",
+     "winner": "Trainer \u00b7 trial03",
+     "gap": "A 1,446.05 damage rise from Whirlwind and procs could not be traced from the individual press to all impacts in Results.",
+     "proof": "Reveal each landed and missed impact, hand, proc and original press, reconcile the same total, and preserve the useful retry.",
+     "verdict": "rounds/r5/verdicts/trial03/results/astra/verdict.md"
+    }
+   ],
+   "title": "Post-fight decisions",
+   "bar": "What to do differently on the next pull, with the actual key and supporting evidence.",
+   "now": "Round 6 coach builder is on it. The DPS number beside a mistake is not what the player's own mistake cost; a press cannot be opened to see its hits; denied presses show the wrong key.",
+   "status": "building",
+   "round": 6
+  },
+  {
+   "id": "rehearse",
+   "evidence": [
+    {
+     "label": "Repeat and return",
+     "path": "rounds/r5/results/trial03.log"
+    },
+    {
+     "label": "180 s drill",
+     "path": "rounds/r5/rehearse/late.json"
+    },
+    {
+     "label": "Recorded practice",
+     "path": "rounds/r5/rehearse/cost-current.json"
+    }
+   ],
+   "history": [],
+   "title": "Repeat a decision",
+   "bar": "The player can re-enter a real opening with the same state, practise a different answer and keep the original report intact.",
+   "now": "Waiting for the Codex reset on Monday 21 December, 19:45. Brief written (coach5.md): the pause drill passes one Hamstring and then 3.6 s of nothing.",
+   "status": "waiting",
+   "round": 6
+  },
+  {
+   "id": "pacing",
+   "evidence": [],
+   "history": [],
+   "title": "Native frame delivery",
+   "bar": "Consistently smooth real foreground play from first move to results, cold and warm, at the owner\u2019s native window dimensions and full visual fidelity.",
+   "now": "02:26: the builder found that every key or wheel press made the browser repaint all the action bars as one layer; giving each bar its own layer brought key and wheel frame rate back from 37 to 52 a second to 60 in its headless runs at the owner's resolution (build r6smooth29, not yet in the launcher). The two-second block after Start practice did not reproduce in 13 starts. Still open: the first click blocks about 0.2 s while sound starts, and the 3D picture costs 11.2 ms at the 95th percentile at 3200 x 1800 against 8.3 ms for 120 Hz. Short pass on both started 02:30.",
+   "status": "building",
+   "round": 6
+  },
+  {
+   "id": "cadence",
+   "evidence": [],
+   "history": [],
+   "title": "Input and simulation cadence",
+   "bar": "Every press, steering change and turn takes effect in order, including taps shorter than a display frame. The result stays consistent across refresh rates.",
+   "now": "Freeze fixed at 02:08 in build r6smooth28. Checked by the lead in a real window with a debugger: a key press stamped 250 ms late throws the engine error and stops the clock on r6lead12, and on r6smooth28 gives no error with the clock running through late keys, drags, jumps and attacks. Late presses still move the warrior the right distance (W for 0.3 s: 2.13 yd on time, 2.56 to 2.68 yd when late). The frame loop now survives an error and says so. Open for the owner since 02:15.",
+   "status": "judging",
+   "round": 6
+  },
+  {
+   "id": "continuity",
+   "evidence": [],
+   "history": [],
+   "title": "Animation continuity",
+   "bar": "No skips, frozen poses or abrupt spatial jumps when transitioning between footwork and contact. Preserve the first action and the precise hit.",
+   "now": "Fifth blind verdict at 04:19 on r6lead16: 'The fighter stays alive between hits. Weapons, torso and feet keep shifting', and hits join up, including on the move, where the real clip has hard cuts. The guard fault from the fourth verdict is gone.",
+   "status": "built",
+   "round": 6
+  },
+  {
+   "id": "fidelity",
+   "evidence": [],
+   "history": [],
+   "title": "Original high-fidelity graphics",
+   "bar": "The original hero, materials, yard and effects hold together and read better than the live game as a moving whole at play size and close up.",
+   "now": "Fourth blind graphics verdict at 04:25 on r6lead16: 'BETTER than the real game in the recordings', clearly at the default and furthest cameras: the character reads at play size, the scene has more depth and finish, the target is a finished object. The real game still wins on ground sharpness and on mood, where firelight ties figure and cave together.",
+   "status": "building",
+   "round": 6
   }
  ],
  "log": [
@@ -791,6 +1335,419 @@
   {
    "time": "16:51",
    "text": "Hand-off point reached. All eight builders of round 4 have stopped, five of them early with closing reports. Final tree: 54 engine tests pass, the app typechecks, 228 of 229 app tests pass (one camera framing check fails by a hair after the armor change), and a scripted session runs from the pull to the results. Frozen as snap16. The capture service, both local servers and two leftover capture browsers are stopped. Nothing of this lead is running."
+  },
+  {
+   "time": "18:33",
+   "text": "We start with a full manual fight. A missing basic prevents every piece from winning. Snap16 reached results with 503.3 DPS against 1,041.1 expected over 30 seconds. Its Charge failed the visual check."
+  },
+  {
+   "time": "18:33",
+   "text": "Movement is split across world simulation, control, camera, ground, travelling animation and combat playback. The owner of each shared file integrates the adjacent work. Every decision should be visible from the player\u2019s camera and in results. Two independent critics replace the single-critic loop."
+  },
+  {
+   "time": "18:35",
+   "text": "The physical controls, world simulation and camera each have an owner. One builder integrates the Rust core, one owns the browser controller and one owns the scene. A local reference checkout supplies the interrupt and movement facts. The two-account pilot is running against the unchanged handoff build."
+  },
+  {
+   "time": "18:37",
+   "text": "World positions are measured in yards. The player and target have distinct facing, and movement spans are recorded for coaching. The character set is staged separately. The existing set stays usable until all matching parts pass the integration proof."
+  },
+  {
+   "time": "18:39",
+   "text": "Astra\u2019s first blind result on snap16 confirms the ground never moves. Its measured first hit was at 0.500 s, close to pull 1 at 0.505 s. Claude is driving an independent session."
+  },
+  {
+   "time": "18:39",
+   "text": "An inert practice marker is the only event type being added to prove the empty encounter list round-trips and reaches every simulation. It has no effect on combat."
+  },
+  {
+   "time": "18:45",
+   "text": "An overlooked pattern in the real fights. In 35 of 37 Whirlwinds and 28 of 28 Bloodthirsts, the next cast record is a failure for that same ability within 400 ms. Its median delay is 109 ms, inside our strike animation. Testing whether rejection cues cover the hit."
+  },
+  {
+   "time": "18:45",
+   "text": "The first body, armor and yard assets are being tested privately. The complete new rig will be checked before any switch."
+  },
+  {
+   "time": "18:48",
+   "text": "trial01 froze with a signed input inventory and ABI 5. It is the first full control test. The new tall character is still being fitted separately."
+  },
+  {
+   "time": "18:48",
+   "text": "The new controls are live in the private build. The baseline and initial engine optimizer runs produced identical files. All four timestamp and health markers passed a save and replay test without changing damage."
+  },
+  {
+   "time": "18:56",
+   "text": "The first trial is preserved with a SHA-256 inventory. This checks file identity only. Snap16 could advance combat with a frozen scene. New decisions on motion require strict step timing."
+  },
+  {
+   "time": "18:56",
+   "text": "Split out practice from analysis. The original score survives a retry. Staged the 18:47 saved Fury configuration, keeping the previous gear plan as a separate input."
+  },
+  {
+   "time": "19:00",
+   "text": "Pilot complete. Both models picked Forever. The main gap was the missing trip to the dummy. The first joint trial has a real closing approach but uses earlier bindings. Neither development trial is eligible for acceptance."
+  },
+  {
+   "time": "19:00",
+   "text": "The owner confirmed Q/E turn, A/D strafe, both December 13 haste enchants and the existing budget. Current equipment is separate from that historical confirmation."
+  },
+  {
+   "time": "19:06",
+   "text": "Trial 02 failed exactly two physical control checks on the superseded mapping. Trial 03 passed all 45 checks with the four owner-confirmed keys, no stand-ins and nonzero audio. This is the first complete moving session with today\u2019s Fury setup. The blind whole-session pair is underway."
+  },
+  {
+   "time": "19:11",
+   "text": "The first whole-session Astra verdict is Forever. Three equivalent openers exposed false coaching. On a second journey, a volume field captured W. Both failures are being addressed and will be replayed."
+  },
+  {
+   "time": "19:17",
+   "text": "Started independent comparisons on trial03 for stage, movement, camera, feedback. No scores carried from prior builds."
+  },
+  {
+   "time": "19:21",
+   "text": "A 180 s session ran all 10,800 steps. The 5000-run expectation was independently reproduced and the coach finished its calculations. The long run exposed weak prioritization of brief movement gaps."
+  },
+  {
+   "time": "19:21",
+   "text": "Trial 04 preserved the 30 s score and closed the queued-opener reproduction in the browser, with separate omission and overwritten queue controls. No reviewer scores transfer."
+  },
+  {
+   "time": "19:26",
+   "text": "Independent measurements locate a shared problem in travel and melee separation. The camera and floor will be tested together without changing the saved run speed or attack distance."
+  },
+  {
+   "time": "19:26",
+   "text": "Trial04 verified W moves 15 to 12.67 yd with Sound open, Q/E turn and A/D strafe with dialog focus. New pull changed seed 7 to 278911083 at the same settings. Real audio signal captured. Physical speakers remain unverified."
+  },
+  {
+   "time": "19:26",
+   "text": "Started independent comparisons on trial03 for steering, controls, actions, setup. No scores carried from prior builds."
+  },
+  {
+   "time": "19:29",
+   "text": "Trial 03 full-session verdicts both favor Forever. Preserved the exact physical input sequences behind the 597.02 \u2192 705.52 DPS retry. No piece can win on that build."
+  },
+  {
+   "time": "19:29",
+   "text": "The candidate 6 engine passed 127 native tests and 22 wrapper tests. App typecheck and 468/468 tests passed in 44 files with the matching engine. Protected root files match their starting hashes."
+  },
+  {
+   "time": "19:34",
+   "text": "Anchor 06 froze the compact warrior, 24 locomotion clips, 12 runtime assets and engine 70df1cfc, with no live replacement. The historical plan and worn gear are separate. The native baseline before and after hashes both begin 1462754a."
+  },
+  {
+   "time": "19:34",
+   "text": "Replaying the full-session critic\u2019s exact recorded buttons and moves reproduced every outcome. One Death Wish press at 5.6 s gave +108.50 DPS and the old 5.3 s Sunder suggestion lost 101.02 in that same run."
+  },
+  {
+   "time": "19:36",
+   "text": "Anchor 06 passed 45/45. Weapon, date, exact profile, confirmed turns and strafes, 1,800 manual frames, audio signal and 5,000-fight comparison rechecked. Motion through the target remains a labelled test default awaiting owner evidence."
+  },
+  {
+   "time": "19:38",
+   "text": "Confirmed an edited Setup can report identical configurations while using different potions. The new check requires agreement of actual item use and primary expectation."
+  },
+  {
+   "time": "19:39",
+   "text": "Started independent comparisons on trial03 for rules, encounter, analysis. No scores carried from prior builds."
+  },
+  {
+   "time": "19:44",
+   "text": "Trial 05 crosses through the dummy rather than trapping held input. This is a labelled practice default pending a stationary live check. First and returning passes change front, back and facing, and an intentional Sunder facing failure is recorded."
+  },
+  {
+   "time": "19:44",
+   "text": "The regular desktop launcher passed an offline contract check on a private copy. The additional macOS test sandbox prevented Chromium from starting its renderer. A detached test with Chromium\u2019s native sandbox and local-only application policy is next."
+  },
+  {
+   "time": "19:55",
+   "text": "Both trial 03 movement critics found the same problem in how much ground passes under the player. The approach pair also wants the burst to stand out clearly from running. Contact and input timing stay under test together."
+  },
+  {
+   "time": "19:55",
+   "text": "The attempted private window reference stopped at the first rejected frame. No footage was retained. The masked Arms reference and the five real Fury pulls remain separate."
+  },
+  {
+   "time": "19:57",
+   "text": "Started independent comparisons on trial03 for results, rehearse, hud, sound. No scores carried from prior builds."
+  },
+  {
+   "time": "19:59",
+   "text": "Trial 06 \u00b7 7109ee7f passed 57 of 57 full-session checks including 1,800 manual frames, strafe and turn bindings, two crossings, facing failures, a visible Charge, an active audio destination and a reproduced 5,000-fight expectation."
+  },
+  {
+   "time": "19:59",
+   "text": "The archived suite verified its source and passed typecheck. 515 of 516 tests passed. The high-haste playback sample omitted its expected Heroic Strike dodge. Investigating while retaining that coverage."
+  },
+  {
+   "time": "19:59",
+   "text": "Motion calibration found a cross-piece conflict. At the right warrior height, the current scene moves sideways at 115 px/s against 173\u2013215 in the bar. We are testing true yard scale and contact together in isolation."
+  },
+  {
+   "time": "20:07",
+   "text": "The owner confirmed running through the stationary dummy in combat, and Persuader and Frostbite for all five December 13 pulls along with both 1% enchants. Buffs on those pulls are still unknown."
+  },
+  {
+   "time": "20:07",
+   "text": "The 20:04:23 Fury sheet reads 2.01% gear haste and 17.31% active melee haste, with swings at 2.39 and 2.30 s. It is preserved separately from the 18:47:38 one-enchant practice profile. The intervening 20:01:32 sheet was reported and had rolled forward before independent verification."
+  },
+  {
+   "time": "20:07",
+   "text": "A second authorized, game-only take is complete. All 876 center frames span 29.94 s. The chat area was removed before encoding. The file has no audio. No more recording is authorized."
+  },
+  {
+   "time": "20:07",
+   "text": "All ten starting-rage controls matched. Restoring the original 50 rage reproduces all 87 damage rows in the high-haste animation test. The revised fixture covers zero rage too."
+  },
+  {
+   "time": "20:22",
+   "text": "Play Fury.command now opens trial09 \u00b7 853c7f8b1493 with the 20:04:23 Fury set. Worn equipment, prior one-enchant snapshot and original plan remain distinct. Gear haste is 2.01%. The observed 17.31% included temporary buffs. No historical buff inference."
+  },
+  {
+   "time": "20:22",
+   "text": "Added four independently judged lines for foreground frame delivery, input cadence, animation continuity and original high-fidelity graphics. Rendering retains its own builder and blind pair. Cleaning up averages by losing visual detail is disallowed."
+  },
+  {
+   "time": "20:22",
+   "text": "Two separate measurement methods. Native foreground play measures real frame delivery under an exclusive queue reservation. Exact steps establish input, motion and contact. No desktop or live game capture."
+  },
+  {
+   "time": "20:24",
+   "text": "A five-millisecond turn reproduced 0.9\u00b0 on the player and zero camera motion. Eight mouse samples per displayed frame produced 17 full updates in the trial09 control path. Native workload and frame delivery remain to be measured."
+  },
+  {
+   "time": "20:51",
+   "text": "The owner stopped the Astra lead at 20:33 and handed the lead back to Claude. Owner on the build in hand: movement looks ridiculous and unnatural, graphics look worse than before."
+  },
+  {
+   "time": "20:51",
+   "text": "The lead froze the current source as lead10, played a full 30 s manual fight to results in it (706 DPS against 902 expected, coach named the unused Berserking), and pointed the launcher at it."
+  },
+  {
+   "time": "20:51",
+   "text": "The owner supplied a 44 s recording of real combat. A 29.5 s centre crop with only their own character is the new motion reference."
+  },
+  {
+   "time": "20:51",
+   "text": "Round 6 started 20:50 with five Astra builders: motion, figure, look, smooth, effects. The four critics still judging trial03 were stopped."
+  },
+  {
+   "time": "21:33",
+   "text": "Look builder finished at 21:16. The owner asked for more work in parallel: coach and hud builders and a blind critic on the look started at 21:33."
+  },
+  {
+   "time": "21:45",
+   "text": "Blind critic on the look (21:40): the new look beats the hand-off build at the default camera; still below the game on body movement in a fight and on the flat ground. Look builder resumed at 21:42 for the ground."
+  },
+  {
+   "time": "21:45",
+   "text": "Effects builder finished at 21:44; a blind critic on the hits started."
+  },
+  {
+   "time": "22:14",
+   "text": "Figure, motion and smooth builders finished their first passes between 22:03 and 22:07. The lead combined them with the look and effects work into r6lead01, checked movement, mouse steering and a full fight in captures, and pointed the launcher at it at 22:09."
+  },
+  {
+   "time": "22:14",
+   "text": "Blind critic on the hits (21:54): the game's hits still look heavier because the warrior's body does not drive the blows. All five first-pass builders are on second passes; coach and hud builders are on their first."
+  },
+  {
+   "time": "23:07",
+   "text": "22:15 to 23:03: every builder and the capture service were suspended at the owner's request for a boss pull. None was killed. Motion and effects continued afterwards with no drop."
+  },
+  {
+   "time": "23:07",
+   "text": "23:05: the owner played r6lead01 and said the buttons must look like the game's abilities and the character's fluidity and the graphics still need work. Buttons are now the first job; two builders at a time while the owner raids."
+  },
+  {
+   "time": "23:18",
+   "text": "23:18: the interface builder's first painted bar copied several of the game's icons too closely. The lead stopped it and restarted it with the trainer's own models and effects as the only picture source."
+  },
+  {
+   "time": "23:28",
+   "text": "23:28: r6lead02 frozen, driven and set as the launcher build. Motion's second pass is in; the main bar shows the first rendered buttons."
+  },
+  {
+   "time": "23:34",
+   "text": "23:35: r6lead03 frozen, driven and set as the launcher build. Figure's second pass (moving cape) is in."
+  },
+  {
+   "time": "23:38",
+   "text": "23:37: blind critic on movement: the game still wins on hits and upper body; footwork is good. 23:38: motion builder started a third pass from that verdict; the smoothness builder is parked to keep two running."
+  },
+  {
+   "time": "23:55",
+   "text": "23:53: the owner's raid ended; every parked builder continued and the capture service is back to two at a time. The look builder's tool host had timed out during the pause and recovered by itself; nothing was lost."
+  },
+  {
+   "time": "23:55",
+   "text": "23:53: coach builder finished. 23:54 and 23:56: blind critics started on graphics and on coaching."
+  },
+  {
+   "time": "00:02",
+   "text": "23:54 to 23:57: effects, interface and look builders finished their passes with no drop."
+  },
+  {
+   "time": "00:02",
+   "text": "00:02: r6lead05 frozen, driven and set as the launcher build."
+  },
+  {
+   "time": "00:05",
+   "text": "00:00 to 00:03: blind verdicts on graphics and buttons. 00:04 to 00:08: third passes started for figure, look, effects, smooth and interface. Six builders running."
+  },
+  {
+   "time": "00:08",
+   "text": "00:07: blind verdict on coaching: misses the worst habits. 00:10: coach builder started its second pass. Seven builders running."
+  },
+  {
+   "time": "00:32",
+   "text": "00:31: effects builder finished its third pass. Six builders still running. Codex at 78% of the week."
+  },
+  {
+   "time": "00:42",
+   "text": "00:33: motion builder finished its third pass. 00:43: r6lead06 frozen, driven and set as the launcher build. 00:44: fresh blind critic on movement started."
+  },
+  {
+   "time": "00:45",
+   "text": "00:42: figure builder finished its third pass. 00:46: r6lead07 frozen, driven and set as the launcher build."
+  },
+  {
+   "time": "00:46",
+   "text": "00:45: interface builder finished its pass on distinct button shapes. 00:48: second blind naming test started."
+  },
+  {
+   "time": "00:52",
+   "text": "00:49: look builder finished its third pass. 00:53: r6lead08 frozen, driven and set as the launcher build; fresh graphics critic started."
+  },
+  {
+   "time": "00:53",
+   "text": "00:52: second naming test on buttons: 10 of 12. 00:55: interface builder started a short pass on the three confused pictures and on dimming unusable buttons."
+  },
+  {
+   "time": "00:55",
+   "text": "00:52: smoothness builder finished its third pass. 00:54: second blind verdict on movement: loses narrowly. 00:58: motion builder started a fourth pass."
+  },
+  {
+   "time": "00:57",
+   "text": "00:56: second blind graphics verdict: the build's picture now beats the real game in the recordings; the warrior's body is the weak part. 00:58: figure, look and effects builders started new passes. Six builders running."
+  },
+  {
+   "time": "01:09",
+   "text": "01:08: coach builder finished its second pass. 01:10: fresh blind critic on coaching started."
+  },
+  {
+   "time": "01:14",
+   "text": "01:11: interface builder finished its short pass. 01:14: r6lead09 frozen, driven and set as the launcher build. Third naming test and second coaching critic are running."
+  },
+  {
+   "time": "01:18",
+   "text": "01:17: third naming test on buttons: 12 of 12 at play size. 01:20: interface builder started a last short pass."
+  },
+  {
+   "time": "01:21",
+   "text": "01:19: motion and look builders finished. 01:21: r6lead10 frozen, driven and set as the launcher build. 01:23: third blind movement critic started."
+  },
+  {
+   "time": "01:27",
+   "text": "01:26: second blind verdict on coaching: 6 of 6 single mistakes named first; ranking by worth and sequence drills still fail. 01:28: coach builder started its third pass."
+  },
+  {
+   "time": "01:31",
+   "text": "01:29: third blind movement verdict: the build wins, clearly when moving, narrowly when standing and hitting. 01:30: motion builder started a fifth pass on the cape and the standing fight; interface builder finished. 01:32: r6lead11 set as the launcher build."
+  },
+  {
+   "time": "01:39",
+   "text": "01:36: figure builder finished its fourth pass. 01:39: r6lead12 set as the launcher build and opened for the owner."
+  },
+  {
+   "time": "01:40",
+   "text": "01:37: fourth naming test: 12 of 12, four of them guesses. 01:42: interface builder started one more short pass."
+  },
+  {
+   "time": "01:53",
+   "text": "01:40: the owner opened r6lead12 and it froze. 01:55: cause found (movement value out of range kills the frame loop). 01:58: smooth builder started an urgent fix."
+  },
+  {
+   "time": "02:13",
+   "text": "02:08: freeze fix reported. 02:12: lead's real-window test fails on r6lead12 and passes on r6smooth28. 02:15: r6smooth28 set as the launcher build and opened for the owner. Motion and coach builders are held while the owner looks."
+  },
+  {
+   "time": "02:27",
+   "text": "02:26: smooth builder reported: bar repaints on input fixed in r6smooth29; start block not reproduced. 02:30: short pass started on the first-click block and the 120 Hz frame budget."
+  },
+  {
+   "time": "02:33",
+   "text": "02:29: motion builder finished its fifth pass (cape on ordinary hits, Bloodthirst, jump). 02:33: fourth blind movement critic started."
+  },
+  {
+   "time": "02:33",
+   "text": "02:30: fifth naming test: 12 of 12. 02:36: interface builder started a short pass on Overpower, Execute and Reckless Swings."
+  },
+  {
+   "time": "02:36",
+   "text": "02:35: third blind graphics verdict: better than the real game, clearly at play distance; the warrior's materials are the weak part. 02:40: figure, look and effects builders started. Six builders running."
+  },
+  {
+   "time": "02:39",
+   "text": "02:39: coach builder finished its third pass; third blind coaching critic started."
+  },
+  {
+   "time": "02:47",
+   "text": "02:46: interface builder finished its short pass. 02:48: sixth naming test started."
+  },
+  {
+   "time": "03:01",
+   "text": "03:04: owner asked for a lighter load. One builder at a time at low priority (motion now, then interface, then coach); capture service one at a time; idle trainer window closed; no test windows or critics until the owner says."
+  },
+  {
+   "time": "03:31",
+   "text": "03:28: motion builder finished its sixth pass; interface builder resumed. 03:31: combined build r6lead15 passed the four stepped checks. Real-window test and critics held while the owner plays."
+  },
+  {
+   "time": "03:41",
+   "text": "03:40: interface builder finished; coach builder resumed (one builder at a time). 03:46: launcher pinned to r6lead15 after the real-window test."
+  },
+  {
+   "time": "04:12",
+   "text": "04:09: coach builder finished its fourth pass; no builder running. 04:11: combined build r6lead16 (newest buttons and coach) passed the four stepped checks. 04:16: blind critics started one at a time at low priority: movement, graphics, buttons, coaching."
+  },
+  {
+   "time": "04:20",
+   "text": "04:19: fifth blind movement verdict: the build's character, clearly when moving, narrowly in the strikes. 04:20: motion builder started a short pass on strike wind-up, at low priority beside the one running critic."
+  },
+  {
+   "time": "04:26",
+   "text": "04:25: fourth blind graphics verdict: better than the real game; the arms and hands are the weak part. 04:28: figure pass on arms and hands queued to start when the motion builder finishes."
+  },
+  {
+   "time": "04:31",
+   "text": "04:30: seventh blind naming test: 12 of 12, no copies. 04:33: buttons pass queued behind motion and figure. Codex at 99% of the week."
+  },
+  {
+   "time": "04:37",
+   "text": "04:34: motion builder finished its seventh pass; figure builder started on arms and hands. 04:37: combined build r6lead17 passed the four stepped checks; real-window test held while the owner plays. 04:39: effects pass queued behind figure and buttons."
+  },
+  {
+   "time": "04:46",
+   "text": "04:46: fourth blind coaching verdict: right on single missing abilities, wrong on habits. Coach pass queued last. All four critics are done; only one builder is running."
+  },
+  {
+   "time": "04:52",
+   "text": "04:48: figure builder finished arms and hands; interface builder started. 04:51: combined build r6lead18 passed the four stepped checks. Codex reads 100% of the week; the running builder has not been refused yet."
+  },
+  {
+   "time": "05:04",
+   "text": "04:59: Codex weekly limit hit; resets Monday 21 December 19:45. Effects and coach passes not started. 05:01: final combined build r6lead19 passed the four stepped checks; typecheck clean, 627 of 627 tests pass. 05:08: blind critics on buttons, movement and graphics started one at a time."
+  },
+  {
+   "time": "05:09",
+   "text": "05:09: eighth blind naming test: 12 of 12, no copies; Overpower is the weak button. Brief written for Monday."
   }
- ]
+ ],
+ "gate": "A build reaches the owner only if a full manual fight runs from pull to results and it looks no worse than the build before it. The measure of this round is what the owner sees and feels in the window.",
+ "snapshot": {
+  "build": "r6lead15",
+  "note": "Launcher pinned to r6lead15 at 03:46 after the stepped checks and the real-window late-key test (0 errors, 0 stalls). Holds motion pass 6, the 02:46 buttons, coach pass 3, effects, lighting, new warrior materials, first-click fix."
+ }
 }

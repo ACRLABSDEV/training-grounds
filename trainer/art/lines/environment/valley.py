@@ -5,7 +5,7 @@ from paint import field,sat,ease,mix,save
 
 PANEL = 2040
 W = PANEL*4
-SECTORS = [-.415,.42,pi-.415,tau-1.25,tau-.415]
+SECTORS = np.linspace(-pi/4,tau-pi/4,5)
 A = np.interp(np.arange(W,dtype='f')/PANEL,np.arange(5),SECTORS).astype('f')
 SIDE = np.sin(A+.86217)
 FRONT = np.cos(A+.86217)
@@ -75,7 +75,7 @@ def relief(canvas,base,level,factor,seed,snow):
     x = A[None,:]/tau
     ridge = sum(rings(1,k,1,k+seed,True)*amp for k,amp in [(8,48),(21,33),(44,17),(91,7),(191,3)])
     if snow:
-        for loc,height,span in [(-.06,152,.24),(.17,95,.128),(-1.26,139,.192),(.65,117,.24),(1.37,128,.189),(2.7,111,.22)]:
+        for loc,height,span in [(-.06,147,.24),(.17,95,.128),(-1.26,139,.192),(.65,128,.24),(1.37,133,.189),(1.94,94,.18),(2.31,132,.29),(2.47,98,.21),(2.85,121,.22),(3.28,142,.16),(3.42,106,.21),(3.84,133,.28),(4.14,116,.13),(4.58,151,.32),(4.78,108,.14),(-.64,118,.22)]:
             ridge += height*sat(1-np.abs(np.sin((A-loc)*.5))*2/span)
     warp = rings(d,27,3,seed+8)*.0037+rings(d,136,8,seed+9)*.0008
     u = x+warp+.000047*j*SIDE
@@ -85,7 +85,8 @@ def relief(canvas,base,level,factor,seed,snow):
         n = field(u,v,33*2**i,3*2**i,seed+10+i,True)
         h += 41*(.548**i)*(.78-abs(n))
     h = level+factor*(h-j*1.5)
-    slope = np.gradient(h,axis=1)*.83
+    flank = (np.roll(h,-12,axis=1)-np.roll(h,12,axis=1))/24
+    slope = np.gradient(h,axis=1)*.26+.87*flank
     tilt = np.gradient(h,axis=0)/2.86
     lambert = (1+SIDE*slope+FRONT*tilt)/np.sqrt(2*(1+slope*slope+tilt*tilt))
     clefts = np.zeros_like(h)
@@ -95,14 +96,14 @@ def relief(canvas,base,level,factor,seed,snow):
     strata = field(u+v*.003,v,114,7,seed+64)+.48*field(u,v,321,12,seed+77)
     overcast = sat(.5+.51*rings(d,19,4,seed+66))
     scree = field(u+.001*strata,v,1944,113,seed+86,True)
-    light = .16+lambert*.89-.35*clefts-.21*overcast+.094*scree
-    west = mix([54,74,103],[178,161,142],light)
+    light = .16+lambert*.91-.49*clefts-.21*overcast+.063*scree
+    west = mix([49,69,93],[154,143,132],light)
     if snow:
-        white = mix([142,171,204],[255,247,232],light)
-        ice = ease(.42+(h-level)*.0086-.22*abs(slope)+.15*tilt+.29*strata-.51*clefts-.16*scree)
+        white = mix([153,181,207],[249,241,228],light)
+        ice = ease(-.68+(h-level)*.0117-.22*abs(flank)+.049*tilt+.13*strata-.64*clefts-.061*scree)
         west = mix(west,white,ice)
     else:
-        west = mix(west,[43,81,81],sat((102-h)/114+.16*strata)*.74)
+        west = mix(west,[43,81,81],sat((157-h)/131+.16*strata)*.74)
     west *= (1+.048*strata-.25*clefts)[...,None]
     depth = sat((153-h)/213)
     fog = (.26 if snow else .065)+.385*depth+.079*sat(FRONT)**4
@@ -135,10 +136,10 @@ def relief(canvas,base,level,factor,seed,snow):
     snowline = ease((z-.48)*4.7)*.82 if snow else .24
     flank = .65+snowline
     chips = rings(rows,3781,353,seed+267,True)
-    light = np.clip(.068*shale+.086*micro+.072*chips-.21*gully,-.34,.21)
+    light = np.clip(.048*shale+.028*micro+.023*chips-.108*gully,-.28,.16)
     rock = canvas[:,:,:3]
     rock *= (1+flank*light)[...,None]
-    rock[:] = mix(rock,[84,104,137],(1-blend[:,:,3])*.37)
+    rock[:] = mix(rock,[74,90,117],(1-blend[:,:,3])*.64)
     filled = canvas[:,:,3]>0
     for radius in (1,2,4):
         for axis,shift in ((0,radius),(1,radius),(1,-radius)):
@@ -178,12 +179,24 @@ def timberline():
     return layer
 
 
+def lake(far):
+    h = 352
+    y = np.arange(h,dtype='f')[:,None]/h
+    ripple = rings(h,309,151,75)+.45*rings(h,787,257,12)+.17*rings(h,2213,337,47)
+    current = rings(h,35,11,415)+.31*rings(h,129,37,127)
+    tint = mix([42,102,111],[116,160,181],.13+.64*y+.1*current+.065*ripple)
+    glints = sat((ripple-.73)*1.7)*sat(FRONT)**6
+    bank = far[np.clip((60+172*(1-y)+8*ripple).astype('i'),0,320),np.arange(W),:3]
+    surface = mix(tint,bank,.26+.16*y)
+    return mix(surface,[255,213,151],glints*.55)
+
+
 def paint():
     atlas = np.ones((2048,W,4),'f')*255
     atlas[:704,:,:3] = sky()
-    relief(atlas[704:1280],152,159,.94,141,True)
-    relief(atlas[1280:1696],168,79,.79,31,False)
-    atlas[1696:] = timberline()[32:]
+    relief(atlas[704:1280],144,164,.9,141,True)
+    relief(atlas[1280:1696],139,71,.81,31,False)
+    atlas[1696:,:,:3] = lake(atlas[1280:1696])
     for i in range(4):
         save('Tarn'+str(i),atlas[:,np.arange(i*PANEL-4,(i+1)*PANEL+4)%W])
 
@@ -191,22 +204,25 @@ def paint():
 def build():
     for k in range(4):
         m = Mesh('Tarn'+str(k),'Tarn'+str(k),True)
-        def sweep(rows):
+        def sweep(rows,shore=False):
             previous = None
             for r,z,v in rows:
                 ids = []
-                steps = 32 if k in (0,3) else 48
+                steps = 42
                 for i in range(steps+1):
                     angle = SECTORS[k]+(SECTORS[k+1]-SECTORS[k])*i/steps
-                    ids.append(m.vert((r*sin(angle),r*cos(angle),z),WHITE))
+                    radius = r
+                    if shore and z < 0:
+                        reach = 8.1*sin(5*angle+.48)+5.6*cos(11*angle)+3.8*sin(29*angle+1.53)
+                        radius += reach-17.8
+                    ids.append(m.vert((radius*sin(angle),radius*cos(angle),z),WHITE))
                     if previous and i:
                         a,b = [(4+j/steps*PANEL)/2048 for j in (i-1,i)]
                         m.face((previous[i-1],previous[i],ids[i],ids[i-1]),None,[(a,last),(b,last),(b,v/2048),(a,v/2048)],True)
                 previous,last = ids,v/2048
-        sweep([(84*cos(elevation(j/27)),3+84*sin(elevation(j/27)),3+697*j/27) for j in range(28)])
-        sweep([(76,-10,708),(76,19.4,1276)])
-        sweep([(62,-12,1284),(62,15.1,1692)])
-        sweep([(43,-12,1700),(43,10.5,2043)])
-        sweep([(.05,-8.1,1708),(49,-8.1,1724)])
+        sweep([(211*cos(elevation(j/27)),3+211*sin(elevation(j/27)),3+697*j/27) for j in range(28)])
+        sweep([(181,-25,708),(181,47.5,1276)])
+        sweep([(134,-17,1284),(134,19.2,1692)],True)
+        sweep([(17+120*j/8,-2.49,1708+328*j/8) for j in range(9)])
         m.finish()
 

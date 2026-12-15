@@ -75,6 +75,13 @@ def bindings(path):
     return result
 
 
+def owner_bindings(rows):
+    confirmed = {"Q": "TURNLEFT", "E": "TURNRIGHT", "A": "STRAFELEFT", "D": "STRAFERIGHT"}
+    present = {row["key"] for row in rows}
+    return rows + [dict(key=key, command=command, slot=None, paged=False, origin="owner-confirmed")
+                   for key, command in confirmed.items() if key not in present]
+
+
 def enchant(link):
     match = re.search(r"Hitem:\d+:(\d*):", link)
     if not match:
@@ -87,7 +94,9 @@ def item(slot, raw, origin):
                 enchant=enchant(raw["link"]), origin=origin)
 
 
-def gear(equipment, inventory, bank, dual, assumptions, gaps):
+def gear(equipment, inventory, bank, dual, assumptions, gaps, saved_fury=False):
+    if saved_fury:
+        assumptions = []
     owned = {}
     for raw in equipment + inventory + bank:
         if raw.get("name"):
@@ -125,7 +134,10 @@ def gear(equipment, inventory, bank, dual, assumptions, gaps):
             gaps.append(note(f"gear-{slot}", f"{target} was not found in owned gear.",
                              f"Kept {fallback}.", confirm))
         if chosen:
-            trainer.append(chosen)
+            trainer.append(chosen.copy())
+    if saved_fury:
+        active = [worn[slot].copy() for slot in PLAN if slot in worn]
+        return dict(worn=list(worn.values()), trainer=active, planned=trainer)
     return dict(worn=list(worn.values()), trainer=trainer)
 
 
@@ -133,20 +145,61 @@ def save(name, value):
     (HERE / name).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
 
 
-def simulate(trainer, gaps, potion):
-    save("gear.json", {"gear": [{k: row[k] for k in ("slot", "id", "enchant")}
-                                for row in trainer if row["slot"] not in ("shirt", "tabard")]})
+def simulator_gear(profile):
+    return {"gear": [{k: row[k] for k in ("slot", "id", "enchant")}
+                     for row in profile["gear"]["trainer"] if row["slot"] not in ("shirt", "tabard")]}
+
+
+def preserve_fury_comparison(profile, prior):
+    if (profile["character"] != prior["character"] or profile["capturedAt"] < prior["capturedAt"]
+            or any(p["talents"]["saved"]["spec"] != "fury" for p in (profile, prior))):
+        return
+
+    def pieces(rows):
+        return {r["slot"]: (r["id"], r["enchant"]) for r in rows if r["slot"] in PLAN}
+
+    current = pieces(profile["gear"]["trainer"])
+    previous = prior["gear"].get("previous")
+    if previous and pieces(previous["worn"]) != current:
+        profile["gear"]["previous"] = previous
+        return
+    worn = prior["gear"]["trainer"]
+    if (prior["capturedAt"] < profile["capturedAt"] and worn and pieces(worn) != current
+            and pieces(worn) == pieces(prior["gear"]["worn"]) and all(r["origin"] == "worn" for r in worn)):
+        profile["gear"]["previous"] = dict(capturedAt=prior["capturedAt"], worn=worn)
+
+
+def simulator_args(profile, state):
+    potion = profile["ragePotion"]
+    inventory = counted_items(state.get("inventory"))
+    names = {row["name"] for row in inventory or []}
+    if inventory is not None and potion != "none" and f"{potion.title()} Rage Potion" not in names:
+        potion = "none"
+    args = ["sim", "--gear", "gear.json", "--race", profile["character"]["race"].lower().replace(" ", ""),
+            "--talents", profile["talents"]["trainer"]["string"], "--rage-potion", potion, "--variation", "0"]
+    if inventory is not None and "SAF-T Clever Dynamite" not in names:
+        args.append("--no-dynamite")
+    args.extend(["--starting-rage", "0", "--iterations", "5000", "--seed", "42"])
+    return args
+
+
+def simulate(profile, state):
+    save("gear.json", simulator_gear(profile))
     result = subprocess.run(["cargo", "run", "--quiet", "--release", "--target-dir", TARGET,
                              "--manifest-path", HERE.parents[1] / "Cargo.toml", "--",
-                             "sim", "--gear", "gear.json", "--race", "troll", "--rage-potion", potion],
+                             *simulator_args(profile, state)],
                             cwd=HERE, stdout=subprocess.PIPE, text=True, check=True)
     (HERE / "sim-check.txt").write_text(result.stdout)
-    for i, line in enumerate(result.stdout.splitlines()):
+    return simulator_uses(result.stdout, profile["gaps"])
+
+
+def simulator_uses(output, gaps):
+    for i, line in enumerate(output.splitlines()):
         if line.startswith("Note:"):
-            gaps.append(note(f"sim-{i}", line, "Use the simulator as implemented.",
-                             "Check simulator support and rerun the import."))
+            gaps.append(note(f"sim-{i}", line, "This warning applies to the stationary simulator.",
+                             "Check the active setup for practice effects."))
     return {name: float(count) for name, count in re.findall(
-        r"(?m)^Use +(.+?) +(\d+\.\d+) per fight$", result.stdout)}
+        r"(?m)^Use +(.+?) +(\d+\.\d+) per fight$", output)}
 
 
 def bound_slots(profile):
@@ -186,7 +239,7 @@ def rage_potion(profile):
     return "none"
 
 
-def bind_uses(profile, uses):
+def bind_uses(profile, uses, practice=()):
     replacements = {
         "Rage Potion": "Mighty Rage Potion",
         "Dense Dynamite": "SAF-T Clever Dynamite",
@@ -200,7 +253,7 @@ def bind_uses(profile, uses):
         for action in slot_actions(profile, slot):
             saved = action.strip()
             target = replacements.get(saved)
-            if target in uses and saved not in uses:
+            if (target in uses or target in practice) and saved not in uses:
                 reason = f"Slot {key} uses {saved}."
                 if slot["type"] == "macro":
                     macro = profile["macros"][slot.get("trainerName", slot["name"])]
@@ -211,9 +264,12 @@ def bind_uses(profile, uses):
                     macro.update(trainerBody=body, trainerReason=reason)
                 else:
                     slot.update(trainerName=target, trainerReason=reason)
-                profile["assumptions"].append(note(f"consumable-{key}", reason,
-                                                   f"The trainer uses {target} by default.",
-                                                   "Compare the bar with the consumables in Setup."))
+                mapping = f"The trainer maps this button to {target}. Enable it in Setup for practice stock."
+                if slot["type"] == "macro" and "[@cursor]" in body:
+                    mapping += " The macro keeps @cursor targeting."
+                profile["assumptions"].append(note(
+                    f"consumable-{key}", reason, mapping,
+                    "Compare the bar with the consumables in Setup."))
                 saved = target
             if int(key) in bound:
                 reachable.add(trinkets.get(saved, saved))
@@ -228,19 +284,157 @@ def wow(*args):
     return json.loads(subprocess.check_output(["wow-state", *args], stderr=subprocess.PIPE))
 
 
+def action_names(profile):
+    items, spells = set(), set()
+    for slot in profile["slots"].values():
+        if slot["type"] in ("item", "spell"):
+            names = items if slot["type"] == "item" else spells
+            names.add(slot["name"])
+            if slot.get("trainerName"):
+                names.add(slot["trainerName"])
+    for macro in profile["macros"].values():
+        for body in (macro["body"], macro.get("trainerBody", "")):
+            for line in body.splitlines():
+                match = re.fullmatch(r"/(use|equipslot|cast|castsequence)\s+(.+)", line.strip(), re.I)
+                if not match:
+                    continue
+                command = match[1].lower()
+                for clause in match[2].split(";"):
+                    name = re.sub(r"^(?:\[[^\]]*]\s*)+", "", clause.strip()).lstrip("!")
+                    if command == "equipslot":
+                        name = re.sub(r"^\d+\s+", "", name)
+                    if command in ("use", "equipslot"):
+                        if name and name[0].isalpha() and not name.startswith("item:"):
+                            items.add(name)
+                    else:
+                        name = re.sub(r"^reset=\S+\s+", "", name)
+                        spells.update(re.sub(r"\s*\(Rank \d+\)$", "", s.strip()) for s in name.split(","))
+    return items, spells
+
+
+def counted_items(section):
+    rows = section.get("items") if isinstance(section, dict) else None
+    if not isinstance(rows, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get("name"), str) or not row["name"]
+        or type(row.get("itemID")) is not int or row["itemID"] < 1
+        or type(row.get("count")) is not int or row["count"] < 1
+        for row in rows
+    ):
+        return None
+    if (sum(row["count"] for row in rows) != section.get("totalItems")
+            or len({row["itemID"] for row in rows}) != section.get("distinctItems")):
+        return None
+    return rows
+
+
+def add_snapshot_evidence(profile, state):
+    snapshot = state["snapshot"]
+    if not profile["capturedAt"] or any(profile.get(key) != snapshot.get(key)
+                                        for key in ("capturedAt", "bankCapturedAt")):
+        raise ValueError("Snapshot changed during import. Run again.")
+    items, spells = action_names(profile)
+    inventory = counted_items(state.get("inventory"))
+    bank = counted_items(state.get("bank")) if snapshot.get("bankCapturedAt") else None
+    profile.pop("itemCounts", None)
+    if inventory is not None:
+        counts = dict.fromkeys(sorted(items), 0)
+        for row in inventory:
+            if row["name"] in counts:
+                counts[row["name"]] += row["count"]
+        for slot in profile["slots"].values():
+            if slot["type"] == "item" and slot.get("id"):
+                if any((row["itemID"] == slot["id"]) != (row["name"] == slot["name"]) for row in inventory):
+                    counts.pop(slot["name"], None)
+        profile["itemCounts"] = counts
+    profile.pop("savedSpells", None)
+    spellbook = state.get("spellbook")
+    if isinstance(spellbook, dict) and spellbook and all(
+            isinstance(tab, list) and all(isinstance(name, str) for name in tab) for tab in spellbook.values()):
+        known = {re.sub(r" \((?:Rank \d+|Racial)\)$", "", name)
+                 for tab in spellbook.values() for name in tab}
+        profile["savedSpells"] = sorted(known & spells)
+    locations = {}
+    for source, rows in (("equipment", state.get("equipment")), ("inventory", inventory), ("bank", bank)):
+        for row in rows or []:
+            locations.setdefault((row.get("itemID"), row.get("name")), source)
+    for group in ("trainer", "planned"):
+        for piece in profile["gear"].get(group, []):
+            piece.pop("source", None)
+            source = locations.get((piece["id"], piece["name"]))
+            if source and piece["origin"] != "missing":
+                piece["source"] = source
+
+
+def practice_assumptions(binds=None):
+    contact = "The logs omit facing and melee reach."
+    movement = "The saved bindings omit W, S and Space."
+    controls = "W and S move forward and back. Space jumps. Holding the right mouse button makes turn keys strafe."
+    if binds is not None:
+        contact = "You confirmed you can run through the stationary dummy in combat. " + contact
+        bound = {row["key"] for row in binds}
+        defaults = {"W": "W moves forward.", "S": "S moves back.", "SPACE": "Space jumps."}
+        movement = "Mouse controls and any missing movement keys use trainer defaults."
+        controls = " ".join([text for key, text in defaults.items() if key not in bound] + [
+            "Left drag orbits the camera. Right drag steers. Hold both buttons to run.",
+            "Holding the right mouse button makes turn keys strafe."])
+    return [
+        note("approach", "Pull 1 has 505 ms between Charge and the first swing. The logs omit distance.",
+             "Start 15 yards away. Run at 7 yards per second. Dash at triple run speed to 4.5 yards.",
+             "Compare another opening Charge from a measured distance and adjust Starting distance."),
+        note("rage-decay", "The reference omits out-of-combat decay. Pull 4 shows Bloodrage ticking before contact.",
+             "Pause decay during Bloodrage. After 3 seconds plus 1 per Lingering Rage rank, lose 1 rage each second.",
+             "Record rage after Bloodrage ends outside combat, with and without Lingering Rage."),
+        note("melee-contact", contact,
+             "Swing within 5 yards with the target in the forward 180°. Hold overdue swings until contact returns.",
+             "Compare the first swing after stepping back into range or turning back toward the target."),
+        note("movement-controls", movement, controls,
+             "Check these movement defaults against your in-game controls."),
+        note("repeat-cleave", "The logs do not show individual wheel steps for Cleave.",
+             "By default, repeated wheel steps keep Cleave queued. A second key press toggles it off.",
+             "With enough rage, scroll down twice before one swing and check the queued highlight."),
+        note("practice-stock", "Bag counts come from your last snapshot and exclude bank and equipped items.",
+             "Setup can supply practice items separately. Other named consumables need stock in your bags.",
+             "Compare your bags with the snapshot after a refresh. Practice never consumes your items."),
+    ]
+
+
+def saved_talent_string(nodes):
+    path = HERE.parent / "engine-wasm/src/character/warrior.json"
+    trees = json.loads(path.read_text())["trees"]
+    ranks = {row["name"]: row["rank"] for row in nodes}
+    if len(ranks) != len(nodes) or any(type(x) is not int for x in ranks.values()) or sum(ranks.values()) > 51:
+        return None
+    codes = []
+    for tree in trees:
+        digits = []
+        for talent in sorted(tree["talents"], key=lambda t: t["order"]):
+            rank = ranks.pop(talent["name"], 0)
+            if not 0 <= rank <= talent["maxRank"]:
+                return None
+            digits.append(str(rank))
+        codes.append("".join(digits).rstrip("0"))
+    if not ranks:
+        return "-".join(codes).rstrip("-")
+
+
 def talents(raw, assumptions):
     nodes = [{k: row[k] for k in ("name", "rank", "maxRanks")} for row in raw["nodes"]]
     names = {row["name"] for row in nodes if row["rank"]}
     specs = [spec for talent, spec in (("Mortal Strike", "arms"), ("Bloodthirst", "fury"),
                                       ("Shield Slam", "protection")) if talent in names]
     spec = specs[0] if len(specs) == 1 else "mixed"
-    assumptions.append(note("talents", f"Saved build is {spec}.", f"Standard dual-wield Fury {FURY}.",
+    saved = dict(spec=spec, nodes=nodes)
+    if spec == "fury":
+        code = saved_talent_string(nodes)
+        if code:
+            return dict(saved=saved, trainer=dict(string=code, origin="saved"))
+    reason = "Some saved Fury ranks could not be verified." if spec == "fury" else f"Saved build is {spec}."
+    assumptions.append(note("talents", reason, f"Standard dual-wield Fury {FURY}.",
                             "Confirm the Fury talent string or capture a Fury snapshot."))
-    return dict(saved=dict(spec=spec, nodes=nodes),
-                trainer=dict(string=FURY, origin="assumed-standard-fury"))
+    return dict(saved=saved, trainer=dict(string=FURY, origin="assumed-standard-fury"))
 
 
-def actions(raw, layout, assumptions, gaps):
+def actions(raw, layout, assumptions, gaps, saved_fury=False):
     slots = {}
     for row in raw["actionBars"]:
         kind = row["type"]
@@ -256,6 +450,8 @@ def actions(raw, layout, assumptions, gaps):
                              "Check the slot in game."))
         slots[key] = dict(type=kind, name=name, id=row.get("id"))
     macros = {row["name"]: dict(body=row["body"]) for row in raw["macros"]}
+    if saved_fury:
+        return slots, macros
     confirm = "Capture the bars and macros in Fury."
     choices = next((m["choices"] for m in layout["macros"] if m["name"] == "Strike"), [])
     strike = macros.get("Strike")
@@ -311,13 +507,20 @@ def client(paths, gaps):
     return dict(windowResolution=resolution, uiScale=float(scale) if scale else None, cvars=cvars)
 
 
+def selected_character(path):
+    return ("--character", json.loads(path.read_text())["character"]["name"]) if path.exists() else ()
+
+
 def build():
-    state = wow("--only", "character,stats,talents")
+    selected = selected_character(HERE / "profile.json")
+    state = wow(*selected, "--only", "character,stats,talents,equipment,inventory,bank,spellbook")
     snapshot = state["snapshot"]
     character = {k: state["character"][k] for k in ("name", "race", "class", "level")}
+    if selected and character["name"] != selected[1]:
+        raise ValueError("Saved character does not match the current profile.")
     sections = "equipment inventory bank actionBars macros spellbook".split()
-    raw = {key: wow("--section", key) for key in sections}
-    if wow("--only", "character,stats,talents")["snapshot"] != snapshot:
+    raw = {key: wow(*selected, "--section", key) for key in sections}
+    if wow(*selected, "--only", "character,stats,talents")["snapshot"] != snapshot:
         raise ValueError("Snapshot changed during import. Run again.")
     wtf = GAME / "WTF"
     char, = [p for p in wtf.glob(f"Account/*/*/{character['name']}-*") if p.is_dir()]
@@ -329,9 +532,10 @@ def build():
     active, = {v["profile"] for k, v in hud["chars"].items() if k.startswith(character["name"] + " - ")}
     assumptions, gaps = [], []
     build_talents = talents(state["talents"], assumptions)
-    slots, macros = actions(raw, layout, assumptions, gaps)
+    saved_fury = build_talents["saved"]["spec"] == "fury"
+    slots, macros = actions(raw, layout, assumptions, gaps, saved_fury)
     equipment = gear(raw["equipment"], raw["inventory"], raw["bank"],
-                     facts["offHands"]["dual"], assumptions, gaps)
+                     facts["offHands"]["dual"], assumptions, gaps, saved_fury)
     caches = [path.read_text() for path in (account / "edit-mode-cache-account.txt",
                                             char / "edit-mode-cache-character.txt")]
     anchors = {bar["anchor"]["relativeTo"] for bar in layout["arrange"]["bars"]}
@@ -351,9 +555,13 @@ def build():
                    hud=dict(foreverWarriorHud=hud["profiles"][active],
                             swingsmith=read_table(saved / "SwingsmithForever.lua")),
                    client=settings, assumptions=assumptions, gaps=gaps)
+    profile["binds"] = owner_bindings(profile["binds"])
     profile["ragePotion"] = rage_potion(profile)
-    uses = simulate(equipment["trainer"], gaps, profile["ragePotion"])
-    bind_uses(profile, uses)
+    uses = simulate(profile, state)
+    bind_uses(profile, uses, practice={"SAF-T Clever Dynamite"})
+    add_snapshot_evidence(profile, state)
+    if selected:
+        preserve_fury_comparison(profile, json.loads((HERE / "profile.json").read_text()))
     for key, question, evidence, default, check in [
         ("repeat-heroic-strike", "Does a second Heroic Strike press cancel the first?",
          "The wheel can send several presses. The combat log shows hits, not individual presses.",
@@ -370,14 +578,7 @@ def build():
     ]:
         assumptions.append(note(key, evidence, default, check))
         gaps.append(note(key, question, default, check))
-    assumptions.extend([
-        note("approach", "Pull 1 has 505 ms between Charge and the first swing. The logs omit distance.",
-             "Start 15 yards away. Walk at 7 yards per second or dash at 21. Swing on arrival at 4.5 yards.",
-             "Compare another opening Charge from a measured distance and adjust Starting distance."),
-        note("rage-decay", "The reference omits out-of-combat decay. Pull 4 shows Bloodrage ticking before contact.",
-             "Pause decay during Bloodrage. After 3 seconds plus 1 per Lingering Rage rank, lose 1 rage each second.",
-             "Record rage after Bloodrage ends outside combat, with and without Lingering Rage."),
-    ])
+    assumptions.extend(practice_assumptions(profile["binds"]))
     if account.name.casefold() in json.dumps(profile).casefold():
         raise ValueError("Private account identifier in profile")
     save("profile.json", profile)

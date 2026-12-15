@@ -6,23 +6,29 @@ import {
 import { DataGridScrollArea } from "@/components/reui/data-grid/data-grid-scroll-area";
 import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
 import { Frame, FramePanel } from "@/components/reui/frame";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
+import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import type { GearEntry, TrainerConfig } from "../../../contracts/engine";
-import type { ProfileGearItem } from "../../../contracts/profile";
-import { enchantFits, enchantsFor, originFor, type GearCatalog } from "./catalog";
-import { editGear, slots } from "./config";
+import type { Profile, ProfileGearItem } from "../../../contracts/profile";
+import { changedSlots, enchantFits, enchantsFor, originFor, type GearCatalog } from "./catalog";
+import { editGear, practiceGear, slots, withGear } from "./config";
+import { profileStatus } from "./profileStatus";
+import { earlierFuryCapture, furyCapture, worldBuffs } from "./evidence";
 import { itemStats } from "./Sheet";
 import { ItemPicker } from "./ItemPicker";
 import { Retry } from "./Retry";
-import type { useCatalog } from "./useSimulation";
+import type { useCatalog, usePreview } from "./useSimulation";
+import type { App } from "../controller";
 
 type Row = GearEntry & {
   name: string;
   origin: string;
+  worn: string;
   stats: string;
   issue?: string;
   removed?: string;
@@ -118,40 +124,60 @@ const columns: ColumnDef<DataGridFeatures, Row>[] = [
     accessorKey: "origin",
     header: "Source",
     size: 155,
-    cell: ({ row }) => <span className="text-muted-foreground text-xs">{row.original.origin}</span>,
+    cell: ({ row }) => <span className="text-muted-foreground text-xs whitespace-normal">{row.original.origin}</span>,
+    meta: { skeleton: <Skeleton className="h-4 w-24" /> },
+  },
+  {
+    accessorKey: "worn",
+    header: "Worn at capture",
+    size: 190,
+    cell: ({ row }) => <span className="text-muted-foreground text-xs whitespace-normal">{row.original.worn}</span>,
     meta: { skeleton: <Skeleton className="h-4 w-24" /> },
   },
 ];
 
 type GearProps = ReturnType<typeof useCatalog> & {
   profileGear: ProfileGearItem[];
+  worn?: ProfileGearItem[];
+  previous?: Profile["gear"]["previous"];
   config: TrainerConfig;
   change: (next: TrainerConfig) => boolean | void;
   rejection?: { config: TrainerConfig; message: string };
 };
 
-export function Gear({ catalog, error, retry, profileGear, config, change, rejection }: GearProps) {
+export function Gear({ catalog, error, retry, profileGear, worn, previous, config, change, rejection }: GearProps) {
   const [removed, setRemoved] = useState<{ slot: string; gear: GearEntry[]; message: string }>();
   const data = useMemo<Row[]>(() => {
     if (!catalog) return [];
-    return Object.keys(slots).map((slot) => {
+    const weapons = ["mainHand", "offHand"];
+    return [...weapons, ...Object.keys(slots).filter((slot) => !weapons.includes(slot))].map((slot) => {
       const entry = config.gear.find((piece) => piece.slot === slot);
       const attempted = rejection?.config.gear.find((piece) => piece.slot === slot);
       const id = entry?.id ?? 0;
       const item = catalog.items.find((item) => item.id === id);
+      const captured = worn?.find((piece) => piece.slot === slot);
+      const source = profileGear.find((piece) => piece.slot === slot && piece.id === id);
+      const earlier = previous?.worn.find((piece) => piece.slot === slot && piece.id === id);
+      const origin = !source && captured?.id === id ? "Worn at capture" :
+        !source && earlier && previous ? "Worn at " + previous.capturedAt.slice(-8) : originFor(profileGear, slot, id);
+      const original = source ?? earlier;
+      const changedEnchant = original && entry && original.enchant !== entry.enchant;
       return {
         slot,
         id,
         enchant: entry?.enchant ?? 0,
         name: id ? item?.name ?? `Item ${id}` : "Choose item",
         stats: item ? itemStats(item) : "—",
-        origin: id ? originFor(profileGear, slot, id) : "—",
+        origin: !id ? "—" : origin + (changedEnchant ? " (custom enchant)" : ""),
+        worn: !worn ? "Unknown" : !captured ? "Empty" : captured.id !== id ? captured.name :
+          captured.enchant === entry?.enchant ? "Same item and enchant" :
+            "Same item, " + (catalog.enchants.find(({ id }) => id === captured.enchant)?.name ?? "no enchant"),
         options: enchantsFor(catalog, slot, item),
         removed: removed?.slot === slot && config.gear === removed.gear ? removed.message : undefined,
         issue: attempted?.id !== entry?.id || attempted?.enchant !== entry?.enchant ? rejection?.message : undefined,
       };
     });
-  }, [catalog, config.gear, profileGear, rejection, removed]);
+  }, [catalog, config.gear, profileGear, worn, previous, rejection, removed]);
 
   function update(entry: GearEntry) {
     if (catalog && entry.id && !enchantFits(catalog, entry.slot, entry.id, entry.enchant)) {
@@ -189,7 +215,7 @@ export function Gear({ catalog, error, retry, profileGear, config, change, rejec
         width: "fixed",
       }}
       tableClassNames={{
-        base: "min-w-[960px]",
+        base: "min-w-[1180px]",
         edgeCell: "first:ps-3 last:pe-3 lg:first:ps-4 lg:last:pe-4",
       }}
     >
@@ -204,5 +230,74 @@ export function Gear({ catalog, error, retry, profileGear, config, change, rejec
         </FramePanel>
       </Frame>
     </DataGrid>
+  );
+}
+
+export function GearReview({ setup, preview }: {
+  setup: App["setup"]; preview: Pick<ReturnType<typeof usePreview>, "change" | "rejection" | "error">;
+}) {
+  const { draft: config, reviewed, snapshot } = setup.current;
+  const { gear, capturedAt } = setup.source;
+  const { worn, previous, differences, gearLabel, spec, wasFury } = profileStatus(setup);
+  const proposed = gear.planned ?? (wasFury ? undefined : gear.trainer);
+  const plan = proposed && practiceGear(proposed);
+  const changes = plan && changedSlots(plan, config.gear, Object.keys(slots));
+  const compared = plan && changedSlots(gear.worn, plan, Object.keys(slots));
+  const prior = gear.previous;
+  const count = (n: number) => n === 1 ? "1 slot differs" : n + " slots differ";
+  const has = (slot: string, id: number, enchant?: number) =>
+    config.gear.some((g) => g.slot === slot && g.id === id && (enchant === undefined || g.enchant === enchant));
+  const speedCheck = has("mainHand", 22384) && has("offHand", 19103) && snapshot.swing.off;
+  const rapidity = config.gear.filter((g) => g.enchant === 2543).length;
+  return (
+    <Alert variant={worn || reviewed || previous ? "default" : "warning"}>
+      <AlertTitle className="line-clamp-none">
+        {gearLabel}. {worn ? `Items and enchants match the ${capturedAt} snapshot.` :
+          `${count(differences.length)} from the ${spec} snapshot (${capturedAt}).`}
+      </AlertTitle>
+      <AlertDescription>
+        {!wasFury && "No Fury set was captured. "}
+        {compared && <span>
+          Earlier Fury plan · {count(compared.length)} from the worn set. Switching gear preserves your other settings.
+        </span>}
+        {speedCheck && (
+          <span className="tabular-nums">
+            This setup has {rapidity} Arcanum{rapidity === 1 ? "" : "s"} of Rapidity. Initial swings are{" "}
+            {snapshot.swing.main.total.toFixed(3)} / {speedCheck.total.toFixed(3)} s.
+          </span>
+        )}
+        {speedCheck && [earlierFuryCapture, furyCapture].includes(capturedAt) && <>
+          <span className="tabular-nums">
+            Dec 13 · You confirmed Persuader, Frostbite and both Arcanums for all five pulls. Logged swings fit about
+            2.80 / 2.70 s. The model predicts 2.745 / 2.647 s before buffs. Buffs on those pulls and the cause of the difference remain unknown.
+          </span>
+          <span className="tabular-nums">
+            Dec 14, 20:04:23 · The Fury sheet shows both Arcanums, 2.01% gear haste, 17.31% melee haste and
+            2.39 / 2.30 s swings. {worldBuffs}
+          </span>
+        </>}
+      </AlertDescription>
+      <AlertAction className="max-w-80 flex-wrap">
+        {!worn && gear.worn.length > 0 && (
+          <Button type="button" size="sm" variant="outline" onClick={() => preview.change(withGear(config, gear.worn))}>
+            Use worn gear
+          </Button>
+        )}
+        {prior && !previous && (
+          <Button type="button" size="sm" variant="outline" onClick={() => preview.change(withGear(config, prior.worn))}>
+            Use {prior.capturedAt.slice(-8)} gear
+          </Button>
+        )}
+        {plan && !!changes?.length && (
+          <Button type="button" size="sm" variant="outline" onClick={() => preview.change({ ...config, gear: plan })}>
+            Use planned gear
+          </Button>
+        )}
+        {!worn && !previous && <Button type="button" size="sm" variant="outline" disabled={!!preview.rejection || !!preview.error}
+          onClick={() => preview.change(config, false, !reviewed)}>
+          {reviewed ? "Clear review" : "Mark reviewed"}
+        </Button>}
+      </AlertAction>
+    </Alert>
   );
 }

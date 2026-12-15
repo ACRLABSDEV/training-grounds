@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>local.forever.practice.barcapture</string>
+    <key>CFBundleName</key>
+    <string>Practice reference</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Record only the selected game's output for a local 30-second practice clip.</string>
+</dict>
+</plist>

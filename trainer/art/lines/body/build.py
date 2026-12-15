@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -9,21 +10,28 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 sys.dont_write_bytecode = True
 sys.path.insert(1, str(here.parent / "skeleton"))
-from loops import blender, body
-from study import setup, render, intersections
+sys.path.insert(2, str(here.parent / "skeleton/r4"))
+import refit
+from loops import blender
+from study import setup, intersections
 from pose import guard, neutral, exercise, cases
-import subprocess, hashlib
 
-out = here.parents[1] / "out"
+out = here.parents[1] / "next"
 frozen = (out / "skeleton.json").read_bytes()
-assert hashlib.sha256(frozen).hexdigest() == "291225d449afbd191a54e810f18604e232fa43af25fd8b432f5d0d686ea97a65"
+assert hashlib.sha256(frozen).hexdigest() == "5976e9242f243e3f227b3751927a8cde1d4f63d94d301e8c53f763c51112d1af"
+original = (here.parent / "skeleton/r4/source/skeleton.json").read_bytes()
+assert hashlib.sha256(original).hexdigest() == "291225d449afbd191a54e810f18604e232fa43af25fd8b432f5d0d686ea97a65"
+source = json.loads(original)
 spec = json.loads(frozen)
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-revision = int(next((a for a in args if a.isdigit()), 3))
-folder = here / f"pass{revision}"
-folder.mkdir(exist_ok=True)
-work = here / ".work"
-work.mkdir(exist_ok=True)
+revision = int(next((a for a in args if a.isdigit()), 4))
+folder = here.parents[2] / "gauntlet/rounds/r5/body" / f"pass{revision}"
+if "audit" not in args or not any("@" in a for a in args):
+    folder.mkdir(exist_ok=True, parents=True)
+work = here / ".work/r5"
+if revision >= 4:
+    work /= f"pass{revision}"
+work.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.unit_settings.system = "METRIC"
@@ -89,18 +97,21 @@ def bind(obj):
 
 
 def load():
-    import anatomy
-
-    g = body(spec)
+    g, pattern = refit.cage(source, spec)
     obj = g.object("Reef", rig)
+    obj.data.attributes.new("Reef pattern", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", pattern.ravel())
     for k, label in enumerate(regions):
         obj.data.materials.append(material(label, (0.045, 0.297, 0.305) if k != 5 else (0.048, 0.024, 0.031)))
     print("Zones", [sum(1 for f in obj.data.polygons if f.material_index == i) for i in range(9)])
     apply(obj, "Surface", "SUBSURF", levels=2, render_levels=2)
-    anatomy.carve(obj, revision)
+    refit.sculpt(obj, revision)
     print("hi", len(obj.data.vertices), len(obj.data.loop_triangles))
     apply(obj, "Silhouette", "DECIMATE", ratio=96000 / len(obj.data.loop_triangles), use_collapse_triangulate=True)
     bind(obj)
+    if revision >= 3:
+        from drape import refine
+
+        refine(obj, revision)
     print("rest", intersections(obj), flush=True)
     from collisions import locations
 
@@ -116,22 +127,30 @@ def load():
     return obj
 
 
-if "sheets" in args:
-    from proof import sheets, compare
+if "equipped" in args:
+    from dressed import evaluate
 
-    sheets(here)
-    compare(here)
+    setup(scene)
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = 4
+    scene.render.use_persistent_data = True
+    source_glb = (work if "preview" in args else out) / "warrior_body.glb"
+    actions = [(key.split("@")[0], int(t)) for key in args if "@" in key for t in key.split("@")[1].split(",")]
+    kit = next((Path(arg[4:]) for arg in args if arg.startswith("kit=")), out)
+    travel = next((Path(arg[7:]) for arg in args if arg.startswith("travel=")), out)
+    evaluate(rig, spec, folder, source_glb, actions, kit, travel, "retakes" in args)
     sys.exit(0)
 if "audit" in args:
     from audit import run
 
-    run(rig, out, folder, here, "quick" in args)
+    path = (work if "preview" in args else out) / "warrior_body.glb"
+    kind = next((k for k in args if k in ("clips", "locomotion")), None)
+    views = [k for k in args if "@" in k]
+    source_file = next((Path(a) for a in args if a.endswith(".glb")), out / f"warrior_{kind or 'clips'}.glb")
+    run(rig, out, folder, path, "quick" in args, kind, views, source_file)
     sys.exit(0)
 model = load()
-from detail import additions
-from mane import hair
-
-parts = [d.create(rig, material, bind) for d in additions(spec) + hair(spec, revision)]
+parts = [d.create(rig, material, bind) for d in refit.detail_forms(source, spec, revision)]
 full = not args or "proof" in args
 if "maps" in args or full:
     from pigment import apply_maps
@@ -140,7 +159,7 @@ if "maps" in args or full:
     if "export" in args or full:
         from publish import publish
 
-        publish(model, parts, base, regions, rig, out, work, spec, dry="proof" in args or "dry" in args)
+        publish(model, parts, base, regions, rig, out, work, spec, dry=True)
 if "uv" in args:
     import atlas
 
@@ -148,10 +167,10 @@ if "uv" in args:
     np.save(work / "field.npy", field)
 setup(scene)
 scene.render.threads_mode = "FIXED"
-scene.render.threads = 8
+scene.render.threads = 4
 scene.render.use_persistent_data = True
 if "blend" in args or full:
-    cage = body(spec).object("Control loops", rig)
+    cage = refit.cage(source, spec)[0].object("Control loops", rig)
     cage.data.materials.append(material("Maquette", (0.05, 0.235, 0.256)))
     cage.modifiers.new("Subdivision", "SUBSURF").levels = 2
     cage.modifiers.new("Bind", "ARMATURE").object = rig
@@ -175,9 +194,9 @@ if "blend" in args or full:
             area.spaces.active.shading.color_type = "TEXTURE"
     bpy.ops.file.pack_all()
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(here / "Reef.blend"), compress=True, copy=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(work / "Reef.blend"), compress=True, copy=True)
     rig.hide_set(False)
-if "contact" in args or full:
+if "contact" in args:
     from contact import inspect_hand
 
     inspect_hand(rig, model, spec, folder, material)
@@ -187,11 +206,11 @@ if "hands" in args:
     exercise(rig, "digits", 1)
     grab(model, spec)
     detail_views(rig, folder, material, spec)
-if "measure" in args or full:
+if "measure" in args:
     from stress import measure
 
     measure(model, rig, spec, folder)
-if "draw" in args or full:
+if "draw" in args:
     from stress import draw
 
     draw(model, rig, folder, material, spec)
@@ -200,48 +219,7 @@ if "test" in args:
         exercise(rig, key, 1)
         print(key, intersections(model), flush=True)
     neutral(rig)
-if "fast" not in args:
-    render(folder / "portrait.png", 720, 690, (0, 2.22, 0.24), 21, 2, 0.67, samples=7)
-    render(folder / "face.png", 700, 640, (0, 2.22, 0.24), 0, 0, 0.67, samples=6)
-    render(folder / "front.png", 700, 1000, (0, 1.23, 0.09), 0, 0, 2.68, samples=5)
-    render(folder / "side.png", 450, 1000, (0, 1.23, 0.09), 90, 0, 2.68, samples=5)
-    render(folder / "back.png", 700, 1000, (0, 1.23, 0.09), 180, 0, 2.68, samples=5)
-    guard(rig, 3)
-    render(folder / "play.png", 1728, 1117, (0, 1.21, 0.07), 180, 29.22, 13.35, True, 8)
-    render(folder / "guard.png", 740, 800, (0, 1.19, 0.14), 145, 13, 2.8, samples=6)
-    neutral(rig)
-    live = here.parents[2] / "gauntlet/bar/screens/live_out_of_combat.jpg"
-    subprocess.run(
-        [
-            "magick",
-            "(",
-            str(live),
-            "-resize",
-            "1728x1117",
-            "-crop",
-            "166x146+781+503",
-            "+repage",
-            ")",
-            "(",
-            str(folder / "play.png"),
-            "-crop",
-            "166x146+781+485",
-            "+repage",
-            "-background",
-            "#683823",
-            "-alpha",
-            "remove",
-            ")",
-            "+append",
-            "-sample",
-            "400%",
-            str(folder / "comparison.png"),
-        ],
-        check=True,
-    )
+if "fast" not in args or "landmarks" in args:
+    from staged import record
 
-    if full:
-        from proof import sheets, compare
-
-        sheets(here)
-        compare(here)
+    record(rig, model, parts, spec, folder, "fast" not in args)

@@ -1,17 +1,14 @@
+use super::recording::Recording;
 use super::*;
-use crate::live::PressResult;
 pub(super) const GCD: f64 = 1.5;
-use std::collections::BTreeSet;
 
-struct Repair {
-    cooldown: f64,
-    finding: Finding,
-    command: String,
-    omit: Vec<usize>,
+pub(super) struct Repair {
+    pub finding: Finding,
+    pub command: String,
 }
 
 impl Repair {
-    fn new(
+    pub(super) fn new(
         id: &str,
         title: &str,
         detail: String,
@@ -23,6 +20,12 @@ impl Repair {
         evidence["idleSeconds"] = json!(idle);
         evidence["command"] = json!(command);
         evidence["rageSource"] = json!("Trainer session");
+        if evidence.get("priority").is_none() {
+            evidence["priority"] = json!(100);
+        }
+        if evidence.get("cost").is_none() {
+            evidence["cost"] = json!(spans[0].cost);
+        }
         let mut finding = info(id, title, detail, evidence);
         finding.spans = spans;
         if let Some((p, t)) = finding
@@ -38,20 +41,24 @@ impl Repair {
         Self {
             finding,
             command: command.into(),
-            omit: vec![],
-            cooldown: 0.,
         }
     }
 }
 
-fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]) -> Vec<Repair> {
+fn detect(
+    review: &Review,
+    e: &Expectation,
+    p: &Player,
+    commands: &[CommandInfo],
+    credited: &TallySummary,
+) -> Vec<Repair> {
     let r = review.r;
     let end = r.tally.seconds;
     let exec = review.trace.execute_at.min(end);
     let reaction = p.opts.reaction.max(0.1);
     let mut out = vec![];
     for (i, w) in review.gaps.iter().enumerate() {
-        let span = review.silence(w);
+        let mut span = review.silence(w);
         let duration = w.end - w.start;
         let until = if w.end == end {
             "the end".to_string()
@@ -72,8 +79,14 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
         let mut evidence = json!({"seconds":duration,"wasted":span.cap_loss,"trainerDamage":review.sample(w.end,false).damage-review.sample(w.start,true).damage});
         let next = if let Some((t, name)) = first {
             evidence["firstMove"] = json!(name);
+            evidence["priority"] = json!(if duration >= 6.0 { 140 } else { 80 });
+            span.ask = name.clone();
+            span.asked_at = t;
+            span.first_ready = Some(t);
+            span.ready_rage = Some(review.sample(t, true).rage);
             format!("Resume with {name} at {t:.1} s and follow the advisor.")
         } else {
+            evidence["unpriced"] = json!("No advised global could be established.");
             "Resume the rotation when possible.".into()
         };
         out.push(Repair::new(
@@ -92,7 +105,10 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
         let Some(lane) = review.lane(&c.id) else {
             continue;
         };
-        let actual = casts(&r.tally, c);
+        let actual = casts(credited, c).max(lane.casts.len() as f64);
+        if actual > 0. && (c.id == "death_wish" || c.id.starts_with("use_")) {
+            continue;
+        }
         let target = casts(&e.per_fight, c);
         let (from, to) = match c.id.as_str() {
             "execute" => (exec, end),
@@ -106,7 +122,37 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
             }
             _ => (0., end),
         };
-        let mut spans = review.spans(c, from, to);
+        let mut advised_at = None;
+        let mut spans = if c.id == "death_wish"
+            && let Some((span, advised)) = recorded::cooldown(review, lane, from, to)
+        {
+            advised_at = Some(advised);
+            vec![span]
+        } else {
+            review.spans(c, from, to)
+        };
+        if c.id == "heroic_strike" {
+            for m in &mut spans {
+                if let Some(t) = std::iter::once(m.start)
+                    .chain(
+                        review
+                            .trace
+                            .samples
+                            .iter()
+                            .filter(|s| s.t > m.start && s.t < m.end)
+                            .map(|s| s.t),
+                    )
+                    .find(|t| review.sample(*t, true).rage >= p.opts.heroic_strike_threshold)
+                {
+                    m.asked_at = t;
+                    m.ready_rage = Some(review.sample(t, true).rage);
+                    m.first_ready = Some(t);
+                    m.cost = format!("{:.1} rage lost at cap", m.cap_loss);
+                    m.answer = "No Heroic Strike queue while rage capped".into();
+                    m.answered_at = None;
+                }
+            }
+        }
         spans.retain(|m| {
             if m.refused.is_some() {
                 return true;
@@ -139,22 +185,29 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
             }
             match c.id.as_str() {
                 "execute" => {
-                    m.ready_seconds >= reaction
-                        && (m.idle_seconds >= reaction
-                            || m.ready_seconds >= GCD - reaction
-                            || skipped)
+                    skipped
+                        || m.ready_seconds >= reaction
+                            && (m.idle_seconds >= reaction || m.ready_seconds >= GCD - reaction)
                 }
                 "heroic_strike" => {
                     m.cap_loss > 0.
                         && m.ready_seconds >= reaction
-                        && m.rage.max(m.ready_rage.unwrap_or_default())
-                            >= p.opts.heroic_strike_threshold
+                        && m.ready_rage
+                            .is_some_and(|rage| rage >= p.opts.heroic_strike_threshold)
+                        && m.end - m.asked_at >= reaction
                 }
-                "bloodrage" => actual < target && m.ready_seconds >= GCD && m.rage < 90.,
+                "bloodrage" => {
+                    actual == 0.
+                        && target > 0.
+                        && m.ready_seconds >= GCD
+                        && m.rage < 90.
+                        && (m.end > end - 2. || end - m.start > 60.)
+                }
                 "overpower" => m.idle_seconds >= reaction || skipped,
                 "death_wish" => {
-                    m.ready_seconds >= reaction
-                        && (lane.casts.is_empty() || m.idle_seconds >= GCD || skipped)
+                    skipped
+                        || m.ready_seconds >= reaction
+                            && (lane.casts.is_empty() || m.idle_seconds >= GCD)
                 }
                 _ if c.id.starts_with("use_") => {
                     target > 0. && actual == 0. && m.ready_seconds >= reaction
@@ -165,6 +218,7 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
                 _ => m.idle_seconds >= reaction || skipped,
             }
         });
+        choices::narrow(review, c, &mut spans);
         if spans.is_empty() {
             continue;
         }
@@ -174,6 +228,9 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
             _ => format!("cast.{}", c.id),
         };
         let mut evidence = json!({"ability":c.name,"yourCasts":actual,"expectedCasts":target,"rule":rule,"windows":spans.len()});
+        if let Some(t) = advised_at {
+            evidence["advisedAt"] = json!(t);
+        }
         if c.id == "heroic_strike" {
             evidence["wasted"] = json!(r.tally.rage_wasted);
             evidence["queued"] = json!(utility(&r.tally, "Heroic Strike queues"));
@@ -182,13 +239,25 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
         if c.id == "overpower" {
             evidence["opened"] = json!(r.overpower_windows.opened);
             evidence["used"] = json!(r.overpower_windows.used);
-            evidence["missed"] = json!(
+            evidence["unusedDodges"] = json!(
                 r.overpower_windows
                     .opened
                     .saturating_sub(r.overpower_windows.used)
             );
         }
-        let title = if c.id == "heroic_strike" {
+        let priority = c.id == "whirlwind"
+            && spans.iter().all(|m| {
+                m.end - m.asked_at <= 2. * GCD + reaction
+                    && r.decisions.iter().any(|d| {
+                        d.t >= m.start
+                            && d.t <= m.end
+                            && d.pressed == "bloodthirst"
+                            && d.advised.as_deref() == Some("whirlwind")
+                    })
+            });
+        let title = if priority {
+            "Whirlwind before Bloodthirst".into()
+        } else if c.id == "heroic_strike" {
             "Heroic Strike · rage at cap".into()
         } else {
             format!(
@@ -197,172 +266,111 @@ fn detect(review: &Review, e: &Expectation, p: &Player, commands: &[CommandInfo]
                 if actual == 1. { "cast" } else { "casts" }
             )
         };
-        let mut action = Repair::new(&id, &title, rule, &c.id, spans, evidence);
-        action.cooldown = c.cooldown;
-        for span in &action.finding.spans {
-            if let Some(key) = &span.refused
-                && let Some(i) = r
-                    .presses
-                    .iter()
-                    .position(|p| p.command == c.id && p.t == key.t)
-            {
-                action.omit.push(i);
-            }
+        let command = if priority { "priority" } else { &c.id };
+        if matches!(
+            c.id.as_str(),
+            "execute" | "death_wish" | "whirlwind" | "heroic_strike"
+        ) && actual == 0.
+        {
+            evidence["priority"] = json!(125);
         }
-        out.push(action);
+        out.push(Repair::new(&id, &title, rule, command, spans, evidence));
     }
-    let swaps = review.swaps(false);
+    let mut swaps = review.swaps(false);
     if !swaps.is_empty() {
-        let omit = r
-            .presses
-            .iter()
-            .enumerate()
-            .filter_map(|(i, p)| {
-                (matches!(p.command.as_str(), "battle_stance" | "berserker_stance")
-                    && swaps
-                        .iter()
-                        .any(|m| p.t >= m.start - 0.001 && p.t <= m.end + 0.001))
-                .then_some(i)
-            })
-            .collect();
-        let mut plan = Repair::new(
+        for m in &mut swaps {
+            m.ask = "Wait for Overpower or Rend before switching".into();
+            m.asked_at = m.start;
+            m.answer = "Entered Battle Stance without either follow-up".into();
+            m.answered_at = Some(m.start);
+            m.cost = format!("{:.1} rage lost on stance changes", m.swap_loss);
+        }
+        out.push(Repair::new(
             "stance.rage",
             "Battle Stance · no follow-up",
             "Stay in Berserker Stance until you can use Overpower or Rend.".into(),
             "omit",
             swaps,
-            json!({"ability":"Battle Stance","rageLost":r.stance_changes.rage_lost}),
-        );
-        plan.omit = omit;
-        out.push(plan);
+            json!({"ability":"Battle Stance","keyAbility":"Berserker Stance", "rageLost":r.stance_changes.rage_lost, "unpriced":"The observed rage loss has no fixed damage value."}),
+        ));
     }
     out
-}
-
-fn start(r: &SessionReport, seed: u64, fast: bool) -> Result<LiveSession, String> {
-    let mut config = r.config.clone();
-    if seed != r.seed || config.encounter.variation == 0. {
-        config.encounter.duration = r.tally.seconds;
-        config.encounter.variation = 0.;
-    }
-    let mut s = LiveSession::new(config, seed, Mode::Manual)?;
-    if fast {
-        s.skip_measurements();
-    }
-    if let Some(tr) = &r.timeline
-        && let Some(pull) = tr.pull_at
-    {
-        let mut last = 0.;
-        s.advance(0.);
-        for action in &tr.prep_presses {
-            s.advance(action.t - last);
-            s.press(&action.command);
-            s.advance(0.);
-            last = action.t;
-        }
-        s.advance(pull - last);
-    } else {
-        s.start();
-    }
-    Ok(s)
 }
 
 fn starvation(
     review: &Review,
     p: &Player,
     commands: &[CommandInfo],
+    tape: &Recording,
+    queues: &[(usize, f64)],
 ) -> Result<Option<Repair>, String> {
     let r = review.r;
     let threshold = p.opts.heroic_strike_threshold;
     let mut lost = Vec::new();
-    let mut omit = vec![];
-    let mut observed = start(r, r.seed, true)?;
-    let mut prev = 0.;
-    for (i, key) in r.presses.iter().enumerate() {
-        observed.advance(key.t - prev);
-        prev = key.t;
-        let before = if key.command == "heroic_strike" && key.outcome == PressOutcome::Queued {
-            Some(observed.snapshot().rage)
-        } else {
-            None
-        };
-        observed.press(&key.command);
-        if key.command != "heroic_strike"
-            || key.outcome != PressOutcome::Queued
-            || key.t >= review.trace.execute_at
-        {
+    let mut low = Vec::new();
+    for &(i, rage) in queues {
+        let key = &r.presses[i];
+        if key.t >= review.trace.execute_at {
             continue;
         }
-        let Some(rage) = before else {
+        let Some(active) = review
+            .active
+            .iter()
+            .find(|w| key.t >= w.start && key.t < w.end)
+        else {
             continue;
         };
         let both_delayed = ["whirlwind", "bloodthirst"].iter().all(|id| {
-            let cd = commands
-                .iter()
-                .find(|c| c.id == *id)
-                .map_or(0., |c| c.cooldown);
+            let Some(c) = commands.iter().find(|c| c.id == *id) else {
+                return true;
+            };
             review
                 .lane(id)
                 .and_then(|l| l.casts.iter().rev().find(|&&t| t <= key.t))
-                .is_some_and(|&t| t + cd >= key.t + GCD)
+                .is_some_and(|&t| t + c.cooldown >= key.t + GCD)
         });
         if rage >= threshold || both_delayed && rage > p.opts.heroic_strike_delay_threshold {
             continue;
         }
+        low.push((key.t, rage));
         let horizon = r.presses[i + 1..]
             .iter()
             .find(|v| matches!(v.command.as_str(), "heroic_strike" | "cleave"))
             .map_or(review.trace.execute_at, |v| v.t)
             .min(key.t + 8.0)
             .min(review.trace.execute_at);
-        let horizon = review
-            .gaps
-            .iter()
-            .filter(|w| w.start >= key.t)
-            .map(|w| w.start)
-            .fold(horizon, f64::min);
+        let horizon = horizon.min(active.end);
         if horizon - key.t < p.opts.reaction {
             continue;
         }
-        let mut s = start(r, r.seed, false)?;
-        let mut now = 0.;
-        for (j, k) in r
-            .presses
-            .iter()
-            .enumerate()
-            .take_while(|(_, k)| k.t < horizon)
-        {
-            if i == j {
-                continue;
-            }
-            s.advance(k.t - now);
-            s.press(&k.command);
-            now = k.t;
-        }
-        s.advance(horizon - now);
-        let alt = s.finish();
+        let alt = tape.play(Some(i), horizon)?.report;
         let Some(trace) = alt.timeline else { continue };
         let opening = trace
             .lanes
             .iter()
             .filter(|l| matches!(l.command.as_str(), "whirlwind" | "bloodthirst"))
             .flat_map(|l| l.advised.iter().map(move |w| (l, w)))
-            .find(|(l, w)| {
+            .filter(|(l, w)| {
                 let cost = commands
                     .iter()
                     .find(|c| c.id == l.command)
                     .and_then(|c| c.rage_cost)
                     .unwrap_or_default();
                 w.start >= key.t
-                    && w.end - w.start >= p.opts.reaction
+                    && w.end - w.start >= p.opts.reaction.max(0.1)
                     && review.sample(w.start, true).rage < cost
                     && review.lane(&l.command).is_some_and(|orig| {
                         !orig
-                            .ready
+                            .casts
                             .iter()
-                            .any(|u| u.start <= w.start && w.start < u.end)
+                            .any(|&t| t >= key.t && t <= w.start + p.opts.reaction)
+                            && !orig
+                                .ready
+                                .iter()
+                                .any(|u| u.start <= w.start && key.t < u.end)
                     })
-            });
+            })
+            .min_by(|(_, a), (_, b)| a.start.total_cmp(&b.start));
         if let Some((lane, w)) = opening {
             let Some(hs) = review.lane("heroic_strike") else {
                 continue;
@@ -378,289 +386,92 @@ fn starvation(
                 .map(|sample| sample.rage);
             m.rage = rage;
             m.ready_seconds = w.end - w.start;
-            omit.push(i);
+            m.ask = format!("Save rage for {}", lane.name);
+            m.asked_at = key.t;
+            m.answer = format!("Queued Heroic Strike at {rage:.1} rage");
+            m.answered_at = Some(key.t);
+            m.cost = format!(
+                "Without this queue, {} was advised at {:.2} s on the recorded seed",
+                lane.name, w.start
+            );
             lost.push(m);
         }
     }
     if lost.is_empty() {
-        return Ok(None);
+        let Some(&(first, rage)) = low.first() else {
+            return Ok(None);
+        };
+        let count = low.len();
+        let title = format!("Heroic Strike · {count} below {threshold} rage");
+        let detail = format!(
+            "First queued at {first:.2} s with {rage:.1} rage. The script normally waits for {threshold}. No earlier Whirlwind or Bloodthirst was established by skipping one queue."
+        );
+        return Ok(Some(Repair {
+            command: "heroic_strike".into(),
+            finding: info(
+                "heroic.threshold",
+                &title,
+                detail,
+                json!({"ability":"Heroic Strike","command":"heroic_strike","threshold":threshold,"count":count,
+                    "firstAt":first,"rage":rage,"unpriced":"An early queue alone establishes no damage loss."}),
+            ),
+        }));
     }
     lost.sort_by(|a, b| b.ready_seconds.total_cmp(&a.ready_seconds));
-    let mut repair = Repair::new(
+    let count = lost.len();
+    let lowest = low
+        .iter()
+        .map(|(_, rage)| *rage)
+        .fold(f64::INFINITY, f64::min);
+    let repair = Repair::new(
         "starved",
         "Heroic Strike · short on rage",
         format!(
-            "Wait for {threshold} rage. Skipping these queues opened an earlier Whirlwind or Bloodthirst on this roll."
+            "Wait for {threshold} rage. Skipping each marked queue separately opened an earlier Whirlwind or Bloodthirst on this seed."
         ),
-        "omit",
+        "starved",
         lost,
-        json!({"ability":"Heroic Strike","threshold":threshold,"starved":omit.len()}),
+        json!({"ability":"Heroic Strike","threshold":threshold,"starved":count,"lowest":lowest,"priority":130}),
     );
-    repair.omit = omit;
     Ok(Some(repair))
 }
 
-enum Event<'a> {
-    Original(&'a PressResult),
-    Try(&'a str),
-    Return,
-}
-
-struct Schedule<'a>(Vec<(f64, Event<'a>)>);
-
-impl<'a> Schedule<'a> {
-    fn build(
-        r: &'a SessionReport,
-        e: &Expectation,
-        repairs: impl IntoIterator<Item = &'a Repair>,
-    ) -> Self {
-        let mut events = vec![];
-        let mut omit = BTreeSet::new();
-        for x in repairs {
-            omit.extend(x.omit.iter().copied());
-            let cmd = x.command.as_str();
-            if cmd == "omit" {
-                continue;
-            }
-            for m in &x.finding.spans {
-                let mut at = if cmd == "pause" {
-                    m.start + 0.001
-                } else {
-                    m.first_ready.unwrap_or(m.start)
-                };
-                let to = if matches!(cmd, "whirlwind" | "bloodthirst")
-                    && r.presses
-                        .iter()
-                        .any(|p| p.command == cmd && (p.t - m.end).abs() < 0.001)
-                {
-                    let cd = x.cooldown;
-                    (m.end - cd + r.config.session.queue_window_ms / 1000.).max(at + 0.001)
-                } else {
-                    m.end
-                };
-                while at < to - 1e-7 {
-                    events.push((at, Event::Try(cmd)));
-                    if matches!(cmd, "overpower" | "rend" | "pause") && at + 1.0 < r.tally.seconds {
-                        events.push((at + 1.0, Event::Return));
-                    }
-                    at += 0.25;
-                }
-            }
-        }
-        for (i, p) in r.presses.iter().enumerate() {
-            if !omit.contains(&i) {
-                let when = e
-                    .press_clock
-                    .as_ref()
-                    .and_then(|v| v.get(i))
-                    .and_then(|s| s.parse::<f64>().ok())
-                    .filter(|t| (t - p.t).abs() < 1e-9)
-                    .unwrap_or(p.t);
-                events.push((when, Event::Original(p)));
-            }
-        }
-        events.sort_by(|a, b| a.0.total_cmp(&b.0));
-        Self(events)
-    }
-
-    fn run(&self, r: &SessionReport, seed: u64) -> Result<TallySummary, String> {
-        let mut s = start(r, seed, true)?;
-        let mut last = 0.;
-        let mut back = false;
-        for (at, event) in &self.0 {
-            s.advance(*at - last);
-            last = *at;
-            match event {
-                Event::Original(p) => {
-                    s.press(&p.command);
-                }
-                Event::Return => {
-                    if back && s.ready_now("berserker_stance") {
-                        s.press("berserker_stance");
-                        back = false;
-                    }
-                }
-                Event::Try(id) => {
-                    let next;
-                    let cmd = match *id {
-                        "pause" => {
-                            let Some(advice) = s.advise() else { continue };
-                            next = advice;
-                            next.as_str()
-                        }
-                        "heroic_strike" => {
-                            if !s.ready_now(id)
-                                || s.snapshot().rage < r.config.rotation.heroic_strike_threshold
-                            {
-                                continue;
-                            }
-                            *id
-                        }
-                        "bloodrage" => {
-                            if !s.ready_now(id) || s.snapshot().rage >= 90. {
-                                continue;
-                            }
-                            *id
-                        }
-                        name if name.starts_with("use_") => name,
-                        name => {
-                            if !matches!(name, "overpower" | "rend") && !s.ready_now(name) {
-                                continue;
-                            }
-                            if s.advise().as_deref() != Some(name) {
-                                continue;
-                            }
-                            name
-                        }
-                    };
-                    if matches!(cmd, "overpower" | "rend")
-                        && !s.ready_now(cmd)
-                        && s.ready_now("battle_stance")
-                    {
-                        s.press("battle_stance");
-                        back = true;
-                    }
-                    if s.ready_now(cmd) {
-                        s.press(cmd);
-                    }
-                }
-            }
-        }
-        s.advance(r.tally.seconds - last + 0.001);
-        Ok(s.finish().tally)
-    }
-}
-
-#[derive(Default, Clone, Copy)]
-struct Stats {
-    sum: f64,
-    squares: f64,
-    n: u32,
-}
-impl Stats {
-    fn add(&mut self, x: f64) {
-        self.n += 1;
-        self.sum += x;
-        self.squares += x * x;
-    }
-    fn mean(&self) -> f64 {
-        self.sum / f64::from(self.n)
-    }
-    fn error(&self) -> f64 {
-        let n = f64::from(self.n);
-        ((self.squares - self.sum * self.mean()).max(0.) / (n * (n - 1.))).sqrt()
-    }
-}
-
 pub(super) fn analyze(
-    review: &Review,
+    review: &mut Review,
     e: &Expectation,
     p: &Player,
     commands: &[CommandInfo],
 ) -> Result<Vec<Finding>, String> {
     let r = review.r;
-    let mut plans = detect(review, e, p, commands);
-    if r.presses.iter().any(|x| x.command == "heroic_strike")
-        && let Some(hs) = starvation(review, p, commands)?
+    let tape = Recording::new(r, e);
+    let check = tape.reproduce()?;
+    let prepared = obligations::preparation(review, check.as_ref().map(|play| &play.report));
+    let mut plans = obligations::movement(review);
+    plans.extend(obligations::opener(review, p, prepared));
+    plans.extend(obligations::stance(review));
+    plans.extend(detect(review, e, p, commands, &prepared.tally));
+    if let Some(played) = &check
+        && !played.queues.is_empty()
+        && let Some(hs) = starvation(review, p, commands, &tape, &played.queues)?
     {
         plans.push(hs);
     }
-    let samples = e
-        .coaching_samples
-        .unwrap_or(if e.replay == Some(true) { 512 } else { 0 });
-    if samples == 0 {
-        for x in &mut plans {
-            x.finding.evidence["pending"] = json!(1);
-        }
-        return Ok(plans.into_iter().map(|x| x.finding).collect());
+    if check.is_some() {
+        recorded::measure(review, &tape, commands, &mut plans)?;
     }
-    let n = samples.clamp(2, 8192);
-    let unchanged = Schedule::build(r, e, []);
-    let check = unchanged.run(r, r.seed)?;
-    let mut base = vec![];
-    let mut counts = BTreeMap::<String, f64>::new();
-    let mut by_source = BTreeMap::<String, f64>::new();
-    let seed =
-        |i: u32| 0x524f5400 + u64::from(e.coaching_offset.unwrap_or_default()) + u64::from(i);
-    let mut average = Stats::default();
-    for i in 0..n {
-        let t = unchanged.run(r, seed(i))?;
-        average.add(t.dps);
-        base.push(t.dps);
-        for src in t.sources {
-            *counts.entry(src.source.clone()).or_default() += src.count / f64::from(n);
-            *by_source.entry(src.source).or_default() +=
-                src.damage / r.tally.seconds / f64::from(n);
-        }
-    }
-    let paired = |schedule: Schedule, source: Option<&str>| -> Result<(Stats, f64), String> {
-        let mut stats = Stats::default();
-        let mut casts = 0.;
-        for i in 0..n {
-            let changed = schedule.run(r, seed(i))?;
-            stats.add(changed.dps - base[i as usize]);
-            if let Some(id) = source {
-                casts += count(&changed, id) / f64::from(n);
-            }
-        }
-        Ok((stats, casts))
-    };
-    let mut joint = Stats {
-        n,
-        ..Default::default()
-    };
-    for x in &mut plans {
-        let source = match x.command.as_str() {
-            "whirlwind" => Some("whirlwind_mh"),
-            "bloodthirst" | "execute" | "overpower" | "hamstring" => Some(x.command.as_str()),
-            _ => None,
-        };
-        let (delta, casts) = paired(Schedule::build(r, e, [&*x]), source)?;
-        joint = delta;
-        let f = &mut x.finding;
-        if let Some(id) = source {
-            f.evidence["extraCasts"] = json!(casts - counts.get(id).copied().unwrap_or_default());
-        }
-        f.evidence["effect"] = json!(delta.mean());
-        f.evidence["standardError"] = json!(delta.error());
-        f.evidence["samples"] = json!(n);
-        if delta.mean() > 0. && (x.command != "pause" || delta.mean() >= 1.) {
-            f.dps_gap = Some(delta.mean());
-            f.severity = if delta.mean() >= 20. {
-                "high"
-            } else {
-                "medium"
-            };
-        }
-    }
-    if plans.len() > 1 {
-        joint = paired(Schedule::build(r, e, &plans), None)?.0;
-    }
-    plans.sort_by(|a, b| {
-        b.finding.evidence["effect"]
-            .as_f64()
-            .unwrap()
-            .total_cmp(&a.finding.evidence["effect"].as_f64().unwrap())
-    });
-    let total: f64 = plans
-        .iter()
-        .map(|x| x.finding.evidence["effect"].as_f64().unwrap())
-        .sum();
-    base.sort_by(f64::total_cmp);
-    let source = |id: &str| {
-        damage(&r.tally, id) / r.tally.seconds - by_source.get(id).copied().unwrap_or_default()
-    };
-    let mut rows: Vec<_> = plans.into_iter().map(|x| x.finding).collect();
-    rows.push(info("paired","Same presses on different rolls",format!("{} paired fights per repair.",n),
-      json!({"samples":n,"mean":average.mean(),"standardError":average.error(),"p10":quantile(&base,0.1),"p90":quantile(&base,0.9),"roll":r.tally.dps-average.mean(),"referenceGap":e.dps.mean-average.mean(),"sum":total,"joint":joint.mean(),"jointError":joint.error(),"interaction":joint.mean()-total,"remaining":e.dps.mean-average.mean()-joint.mean(),"mainHandRoll":source("mh_white"),"offHandRoll":source("oh_white"),"windfuryRoll":source("windfury"),"itemRoll":source("item_proc"),"reproducedDps":check.dps})));
-    if e.coaching_offset.is_some() {
-        rows.last_mut().unwrap().rolls = base;
-    }
-    Ok(rows)
+    choices::explain(review, &mut plans);
+    trials::measure(
+        plans,
+        review,
+        e,
+        commands,
+        check.map(|p| p.report.tally.dps),
+    )
 }
 
 #[cfg(test)]
 mod tests {
+    use super::trials::Stats;
     use super::*;
     use crate::config::defaults;
 
@@ -704,7 +515,8 @@ mod tests {
         assert_eq!(first.iter().filter(|f| f.dps_gap.is_some()).count(), 1);
         let price = first[0].dps_gap.unwrap();
         assert!(price > 10.);
-        close(price, paired(&first)["joint"].as_f64().unwrap());
+        close(price, first[0].evidence["effect"].as_f64().unwrap());
+        assert_eq!(first[0].evidence["changed"], 24);
         close(
             r.tally.dps,
             paired(&first)["reproducedDps"].as_f64().unwrap(),
@@ -714,8 +526,9 @@ mod tests {
         e.dps.p10 = 5.;
         let high = findings(&r, &e).unwrap();
         close(high[0].dps_gap.unwrap(), price);
-        assert!(paired(&high)["roll"].as_f64().unwrap() > 0.);
-        assert!(paired(&first)["standardError"].as_f64().unwrap() > 0.);
+        assert_eq!(paired(&high), paired(&first));
+        assert!(paired(&high).get("roll").is_none());
+        assert!(first[0].evidence["standardError"].as_f64().unwrap() > 0.);
     }
 
     #[test]
@@ -739,7 +552,12 @@ mod tests {
         close(r.presses[0].t, 0.);
         close(r.tally.seconds, 60.);
         let e = estimate(&cfg);
-        let again = Schedule::build(&r, &e, []).run(&r, r.seed).unwrap();
+        let again = Recording::new(&r, &e)
+            .reproduce()
+            .unwrap()
+            .unwrap()
+            .report
+            .tally;
         close(r.tally.damage, again.damage);
         close(r.tally.rage_gained, again.rage_gained);
         assert!(
@@ -767,9 +585,12 @@ mod tests {
             s.advance(61.);
             let r = s.finish();
             assert!(r.timeline.as_ref().unwrap().pull_at.is_some());
-            let again = Schedule::build(&r, &estimate(&cfg), [])
-                .run(&r, r.seed)
-                .unwrap();
+            let again = Recording::new(&r, &estimate(&cfg))
+                .reproduce()
+                .unwrap()
+                .unwrap()
+                .report
+                .tally;
             close(r.tally.damage, again.damage);
             close(r.tally.rage_gained, again.rage_gained);
         }
@@ -801,12 +622,15 @@ mod tests {
         assert!(exec.dps_gap.unwrap() > 0.);
         assert!(exec.evidence["standardError"].as_f64().unwrap() > 0.);
         let all = paired(&rows);
-        let v = |id: &str| all[id].as_f64().unwrap();
-        close(v("joint"), v("sum") + v("interaction"));
-        close(
-            e.dps.mean - r.tally.dps,
-            v("joint") + v("remaining") - v("roll"),
+        assert_eq!(all["method"], "adaptive");
+        assert_eq!(all["samples"], 24);
+        assert!(
+            ["mean", "roll", "joint", "sum", "interaction", "remaining"]
+                .iter()
+                .all(|key| all.get(key).is_none())
         );
+        assert!(exec.evidence["extraCasts"].as_f64().unwrap() > 1.);
+        assert!(exec.evidence["trial"].as_str().unwrap().contains("Execute"));
     }
 
     #[test]

@@ -33,9 +33,9 @@ function duck(bus: GainNode, at: number, floor: number, hold: number, release: n
   gain.setTargetAtTime(1, at + hold, release);
 }
 
-export function graph(ctx: BaseAudioContext, buffers: Buffers, volume: number) {
+export function graph(ctx: BaseAudioContext, buffers: Buffers, volume: number, output: AudioNode = ctx.destination) {
   const tail = ctx.createGain();
-  tail.connect(ctx.destination);
+  tail.connect(output);
   const master = ctx.createGain();
   master.gain.value = volume / 100;
   master.connect(tail);
@@ -58,16 +58,29 @@ export function graph(ctx: BaseAudioContext, buffers: Buffers, volume: number) {
     const { kind, variant, gain } = note;
     const sound = ctx.createBufferSource();
     const buffer = buffers[kind][variant];
+    const duration = Math.min(buffer.duration, note.span ?? Infinity);
     sound.buffer = buffer;
     sound.loop = isBed(kind);
     const peak = catalog[kind].peak;
     const heavy = peak >= -17 && !sound.loop;
-    const bus = sound.loop ? bed : heavy || peak > -20 || kind.startsWith("deny_") ? dry : detail;
-    if (gain === 1) sound.connect(bus);
+    const alert = /^(deny_|facing_lost|melee_lost|engaged|opening|queue|cleave_queue|cancel|buffered|marker|cast|interrupt|area)/.test(kind);
+    const bus = sound.loop ? bed : heavy || peak > -20 || alert ? dry : detail;
+    let destination: AudioNode = bus;
+    if (note.pan) {
+      const stereo = ctx.createStereoPanner();
+      stereo.pan.value = note.pan;
+      stereo.connect(bus);
+      destination = stereo;
+    }
+    if (gain === 1 && duration === buffer.duration) sound.connect(destination);
     else {
       const trim = ctx.createGain();
       trim.gain.value = gain;
-      trim.connect(bus);
+      if (duration < buffer.duration) {
+        trim.gain.setValueAtTime(gain, at + duration - Math.min(0.038, duration / 3));
+        trim.gain.linearRampToValueAtTime(0, at + duration);
+      }
+      trim.connect(destination);
       sound.connect(trim);
     }
     if (sound.loop && !bedStarted) {
@@ -87,8 +100,9 @@ export function graph(ctx: BaseAudioContext, buffers: Buffers, volume: number) {
       playing.delete(sound);
       sound.disconnect();
     };
-    sound.start(at);
-    return { ...note, contextTime: at, duration: buffer.duration };
+    if (duration < buffer.duration) sound.start(at, 0, duration);
+    else sound.start(at);
+    return { ...note, contextTime: at, duration };
   }
 
   function adjust(volume: number) {

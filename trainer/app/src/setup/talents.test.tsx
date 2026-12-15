@@ -1,24 +1,16 @@
-import { readFile } from "node:fs/promises";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, expect, it } from "vitest";
-import init, * as wasm from "../../../engine-wasm/pkg/forever_trainer_engine.js";
-import profileJson from "../../../profile/profile.json";
-import type { Profile } from "../../../contracts/profile";
 import type { TrainerConfig } from "../../../contracts/engine";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { wrap } from "../engine/wasmEngine";
+import { engine, profile } from "./testEngine";
 import { createSetup } from "./config";
 import { hasLayout, TalentTree } from "./TalentTree";
 import { ranks, type Trees } from "./talents";
 
-const profile = profileJson as Profile;
-const engine = wrap(wasm);
 let trees: Trees;
 let initial: TrainerConfig;
 
-beforeAll(async () => {
-  const path = new URL("../../../engine-wasm/pkg/forever_trainer_engine_bg.wasm", import.meta.url);
-  await init({ module_or_path: await readFile(path) });
+beforeAll(() => {
   trees = engine.catalog().talentTrees!;
   initial = createSetup(engine, profile, "").defaults;
 });

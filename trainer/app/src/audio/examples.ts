@@ -1,16 +1,17 @@
 import { catalog, isBed, kinds, type Kind } from "./catalog";
 import { variations, type Note } from "./score";
 
-type Beat = [number, Kind];
+type Beat = [number, Kind, number?, number?];
 export type Example = "mix" | "isolated" | "stress" | "variants" | "recognition";
 const buffs: Kind[] = ["death_wish", "recklessness", "berserking", "berserker_rage",
   "bloodrage", "reckless_swings", "potion", "battle_shout", "flurry"];
 
 export const bed: Beat[] = [[0, "yard"], [0, "banners"]];
 const demo: Beat[] = [
-  ...bed, [0.12, "battle_shout"], [0.69, "intercept"], [0.96, "pull"],
+  ...bed, [0.03, "scuff", -0.4], [0.12, "battle_shout"], [0.38, "scuff", -0.23],
+  [0.69, "intercept", 0, 0.53], [0.69, "pull"], [1.22, "arrive"],
   [1.22, "mh_hit"], [1.64, "oh_glance"], [1.91, "queue"], [2.21, "bloodthirst"],
-  [2.8, "oh_dodge"], [3.09, "battle_stance"], [3.36, "overpower"], [3.89, "berserker_stance"],
+  [2.8, "oh_dodge"], [2.8, "opening"], [3.09, "battle_stance"], [3.36, "overpower"], [3.89, "berserker_stance"],
   [4.09, "heroic_strike_crit"], [4.09, "flurry"], [4.19, "windfury"], [4.62, "deep_wounds"],
   [4.88, "death_wish"], [5.12, "oh_hit"], [5.73, "spin"], [5.8, "whirlwind_mh"],
   [5.8, "whirlwind_oh_crit"], [6.18, "cap"], [6.54, "mh_miss"], [6.89, "execute_phase"],
@@ -50,9 +51,9 @@ function recognition() {
 
 export function sequence(beats: Beat[], origin: "state" | "preview" = "preview"): Note[] {
   const take = variations();
-  return beats.map(([at, kind]) => ({
+  return beats.map(([at, kind, pan, span]) => ({
     event: { kind: origin, id: kind, t: at },
-    kind, startTime: at, contactTime: at, variant: take(kind), gain: 1,
+    kind, startTime: at, contactTime: at, variant: take(kind), gain: 1, pan, span,
   }));
 }
 
@@ -72,6 +73,6 @@ export function example(id: Example | Kind) {
 }
 
 export function duration(notes: readonly Note[]) {
-  return notes.reduce((end, { kind, startTime }) => Math.max(end,
-    startTime + (isBed(kind) ? 0 : catalog[kind].seconds) + 0.07), 0);
+  return notes.reduce((end, { kind, startTime, span }) => Math.max(end,
+    startTime + (isBed(kind) ? 0 : Math.min(catalog[kind].seconds, span ?? Infinity)) + 0.07), 0);
 }

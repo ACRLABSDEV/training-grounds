@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { PlayIcon, SquareIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement,
@@ -34,6 +34,7 @@ const choices = kinds.map((value) => ({ label: catalog[value].label, value }));
 function Panel({ settings, change, saved, ready, error, running, stalled, fighting, playing, play, stop, retry }: Controls) {
   const [open, setOpen] = useState(() => !fighting && new URLSearchParams(location.search).has("sound"));
   const [choice, select] = useState<Kind>("mh_hit");
+  const popup = useRef<HTMLDivElement>(null);
   const silent = settings.muted || !settings.volume;
   const Icon = silent || error ? VolumeXIcon : Volume2Icon;
   const message = stalled ? "Sound paused" : error ? "Sound blocked" : silent ? "Muted" :
@@ -42,7 +43,10 @@ function Panel({ settings, change, saved, ready, error, running, stalled, fighti
   return (
     <Popover open={open} onOpenChange={(shown) => {
       setOpen(shown);
-      if (!shown) stop();
+      if (shown) return;
+      const focused = document.activeElement;
+      if (fighting && focused instanceof HTMLElement && focused.closest(".trainer-sound")) focused.blur();
+      stop();
     }}>
       <div className="trainer-sound fixed top-5 right-5 z-20">
         <span className="sr-only" role="status">{!open && error}</span>
@@ -50,13 +54,14 @@ function Panel({ settings, change, saved, ready, error, running, stalled, fighti
           <Icon aria-hidden /> {message}
         </PopoverTrigger>
       </div>
-      <PopoverContent align="end" className="trainer-sound"
+      <PopoverContent align="end" className="trainer-sound" ref={popup} initialFocus={fighting ? popup : undefined}
+        finalFocus={fighting ? false : undefined}
         sideOffset={fighting ? ({ anchor, positioner }) =>
           window.innerWidth * (1 - layout.buffs.right) > positioner.width + 20
             ? 4 : Math.max(4, window.innerHeight * layout.buffs.bottom + 4 - anchor.height) : 4}
         onWheel={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.stopPropagation()}
-        onKeyDown={(event) => { if (open && event.key !== "Escape") event.stopPropagation(); }}>
+        onKeyDown={(event) => { if (open && !fighting && event.key !== "Escape") event.stopPropagation(); }}>
         <PopoverHeader>
           <PopoverTitle>Sound settings</PopoverTitle>
         </PopoverHeader>

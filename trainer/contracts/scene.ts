@@ -1,4 +1,4 @@
-import type { CombatEvent, GearEntry, Snapshot } from "./engine";
+import type { ActorView, AreaView, CastView, CombatEvent, GearEntry, PressResult, Snapshot, Vec3 } from "./engine";
 import type {
   AnimationClip,
   Bone,
@@ -12,9 +12,34 @@ import type {
 
 export type SceneEvent = CombatEvent & { contactTime: number };
 
+export type SceneActor = Pick<ActorView, "id" | "position" | "velocity" | "facing" | "grounded" | "turn"> &
+  Partial<Pick<ActorView, "name" | "health" | "maxHealth" | "auras">>;
+
+export interface SceneWorld {
+  actors: readonly SceneActor[];
+  player: SceneActor;
+  target: SceneActor;
+  areas: readonly AreaView[];
+  casts: readonly CastView[];
+}
+
+export interface ScenePick {
+  target: boolean;
+  actorId?: ActorView["id"];
+  ground?: Vec3;
+}
+
+export type MotionSample = Pick<Snapshot, "travel" | "airborne" | "phase" | "finished"> & {
+  time: number;
+  player: SceneActor;
+};
+
 export interface SceneFrame {
   dt: number;
   time: number;
+  world?: SceneWorld;
+  motion?: readonly MotionSample[];
+  selected?: boolean;
   endingStart?: number;
   endingDuration?: number;
   snapshot: Snapshot | null;
@@ -28,6 +53,7 @@ export type AssetKey =
   | "warriorBody"
   | "warriorArmor"
   | "warriorClips"
+  | "warriorLocomotion"
   | "warrior"
   | "weapons"
   | "target"
@@ -102,14 +128,24 @@ export type Actor = "warrior" | "target";
 interface ClipPlayer extends SceneModule {
   pose(clip: string, seconds: number): void;
   play(clip: string): void;
+  reset?(): void;
 }
 
 export type AnimationSetup = SceneSetup & { warrior: WarriorModule };
-export interface AnimationModule extends ClipPlayer {
-  contacts: readonly SceneEvent[];
+export interface Footfall {
+  side: "l" | "r";
+  time: number;
+  gait: string;
+  strength: number;
 }
 
-export type TargetSetup = SceneSetup & { warrior: WarriorModule; animation: AnimationModule };
+export interface AnimationModule extends ClipPlayer {
+  contacts: readonly SceneEvent[];
+  footfalls?: readonly Footfall[];
+  pressed?(press: PressResult): void;
+}
+
+export type TargetSetup = SceneSetup & { warrior: WarriorModule; animation: AnimationModule; controlled?: boolean };
 export type Anchor = "numbers" | "nameplate" | "impact_l" | "impact_r" | "impact_c" | "debuff";
 export interface TargetModule extends ClipPlayer {
   root: Group;
@@ -118,9 +154,34 @@ export interface TargetModule extends ClipPlayer {
   standIn: boolean;
 }
 
-export type CameraSetup = TargetSetup & { target: TargetModule; environment: EnvironmentModule };
+export interface LookInput {
+  dx: number;
+  dy: number;
+  left: boolean;
+  right: boolean;
+}
+
+export interface CameraState {
+  heading: number;
+  pitch: number;
+  distance: number;
+  requested: number;
+  obstruction: number | null;
+  focus: Point;
+  position: Point;
+}
+
+export type CameraSetup = TargetSetup & {
+  target: TargetModule;
+  environment: EnvironmentModule;
+};
 export interface CameraModule extends SceneModule {
   camera: PerspectiveCamera;
+  sample?(snapshot: Omit<Snapshot, "commands">): void;
+  cameraState?(): CameraState;
+  playerDepth?(distance: number): number;
+  look?(input: LookInput): number | undefined;
+  resetCamera?(): void;
   home(on: boolean): void;
   zoom(out: boolean): void;
   view(view: SceneView): void;
@@ -129,6 +190,7 @@ export interface CameraModule extends SceneModule {
 export type EffectsSetup = CameraSetup & { camera: PerspectiveCamera };
 export interface EffectsModule extends SceneModule {
   reset(): void;
+  pressed?(press: PressResult): void;
 }
 
 export type RenderSetup = EffectsSetup;
@@ -167,8 +229,38 @@ export interface SceneStats {
   estimatedTextureBytes: number;
 }
 
+export interface ActorState extends SceneActor {
+  rotationY: number;
+  screen: Point;
+  visible: boolean;
+}
+
+export interface SceneDiagnostics {
+  time: number;
+  dt: number;
+  motion?: readonly MotionSample[];
+  frozen: boolean;
+  camera: CameraState & { direction: Point; fov: number; aspect: number };
+  actors: ActorState[];
+  player: ActorState;
+  target: ActorState;
+  sockets: Partial<Record<Socket, Point>>;
+  anchors: Record<Anchor, Point>;
+  bones: Record<string, Point>;
+  tips: Partial<Record<Socket, Point>>;
+  poses: Partial<Record<Actor, { clip: string; seconds: number }>>;
+  rigHeight?: number;
+  clips: string[];
+  standIn: boolean;
+  contacts: SceneEvent[];
+  recentContacts: SceneEvent[];
+  footfalls: Footfall[];
+}
+
 export interface SceneHooks {
   ready: Promise<void>;
+  scene(): SceneDiagnostics;
+  contact(hand: "main" | "off"): { time: number; point: Point; screen: Point } | null;
   view(view: SceneView): void;
   hud(visible: boolean): void;
   freeze(on: boolean): void;
@@ -185,10 +277,17 @@ export interface Stage {
   readonly previewing?: boolean;
   readonly ending?: { endingStart: number; endingDuration: number; remaining: number };
   show(event: CombatEvent): void;
+  sample?(snapshot: Omit<Snapshot, "commands">): void;
+  pressed?(press: PressResult): void;
+  pick?(clientX: number, clientY: number): ScenePick | undefined;
+  select?(id: "target" | null): void;
   frame(dt: number, snapshot: Snapshot | null): void;
+  step(seconds: number, snapshot: Snapshot | null): void;
   stepPreview(seconds: number): void;
-  home(on: boolean): void;
+  home(on: boolean, initial?: Snapshot): void;
   zoom(out: boolean): void;
+  look(input: LookInput): number | undefined;
+  resetCamera(): void;
   equip(loadout: Loadout): void;
   run(tick: (now: number) => void): void;
   hooks: Omit<SceneHooks, "ready">;

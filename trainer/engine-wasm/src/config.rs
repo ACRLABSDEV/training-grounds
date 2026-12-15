@@ -15,6 +15,8 @@ pub fn defaults(race: &str) -> Result<TrainerConfig, String> {
         reference::prebis_gear(),
         Encounter::default(),
     );
+    config.rotation.starting_rage = 0.0;
+    config.session.prepull_rage = true;
     config.session.starting_distance = Some(15.0);
     config.session.auto_prepull = false;
     config.session.repeat_heroic_strike_cancels = Some(false);
@@ -32,7 +34,7 @@ fn label(key: &str) -> String {
         "mobType" => "Target type",
         "inFront" => "Attack from the front",
         "autoPrepull" => "Automatic pre-pull",
-        "repeatHeroicStrikeCancels" => "Repeat Heroic Strike to cancel",
+        "repeatHeroicStrikeCancels" => "Repeat to cancel a queued strike",
         "stopCastingClearsQueue" => "Stop Casting clears the queued attack",
         "replaceQueuedAttack" => "Replace the queued attack",
         "reaction" => "Reaction time (seconds)",
@@ -141,7 +143,8 @@ fn bounds(key: &str) -> Option<(f64, f64, f64)> {
         "raidBattleShout" => (0.0, 3.0, 1.0),
         "battleShoutAp" => (9.0, 169.0, 1.0),
         "heroicStrikeBonus" => (11.0, 157.0, 1.0),
-        "startingDistance" | "startingRage" | "heroicStrikeDelayThreshold"
+        "startingDistance" => (0.0, 100.0, 0.1),
+        "startingRage" | "heroicStrikeDelayThreshold"
         | "heroicStrikeThreshold" | "overpowerRageLimit" | "rendRageLimit" => (0.0, 100.0, 1.0),
         "reaction" => (0.01, 5.0, 0.001),
         "queueDelay" => (0.0, 5.0, 0.01),
@@ -155,14 +158,17 @@ fn bounds(key: &str) -> Option<(f64, f64, f64)> {
     })
 }
 
-pub fn validate_estimate(config: &TrainerConfig) -> Result<(), String> {
+pub fn validate(config: &TrainerConfig) -> Result<(), String> {
     let data = serde_json::to_value(config).map_err(|e| e.to_string())?;
     for group in ["buffs", "debuffs", "consumables", "rotation", "encounter", "session"] {
         for (key, value) in data[group].as_object().ok_or_else(|| format!("missing {group}"))? {
             let Some(number) = value.as_f64() else { continue };
             let (min, max, step) = bounds(key).ok_or_else(|| format!("Missing range for {key}"))?;
-            if !(min..=max).contains(&number) || (step == 1.0 && number.fract() != 0.0) {
+            if !(min..=max).contains(&number) {
                 return Err(format!("{} must be {min} to {max}.", label(key)));
+            }
+            if step == 1.0 && number.fract() != 0.0 {
+                return Err(format!("{} must be a whole number from {min} to {max}.", label(key)));
             }
         }
     }
@@ -189,6 +195,9 @@ pub fn fields() -> Result<Vec<Value>, String> {
             .ok_or_else(|| format!("missing {group}"))?
         {
             let path = format!("{group}.{key}");
+            if matches!(path.as_str(), "encounter.events" | "session.prepullRage") {
+                continue;
+            }
             let mut field = json!({"group":group,"path":path,"label":label(key)});
             if value.is_boolean() {
                 field["type"] = json!("boolean");
@@ -208,15 +217,15 @@ pub fn fields() -> Result<Vec<Value>, String> {
                 "graceOfAir" => Some("Off, +77 or +89 agility."),
                 "strengthOfEarth" => Some("Off, +42 or +53 strength."),
                 "raidBattleShout" => Some("Off, +115, +139 or +169 attack power. Only the stronger shout applies."),
-                "inFront" => Some("The target can parry attacks from the front."),
-                "ragePotion" => Some("The script and damage estimate use this potion. Your key drinks the one on your bar. None disables both."),
-                "prepull" => Some("Run the reference rotation's pre-pull in the damage estimate."),
+                "inFront" => Some("Start in front of the target. Move behind it to avoid parries."),
+                "ragePotion" => Some("Practice and its estimate use the potion on your bar. A different rank is a hypothetical comparison. None disables both."),
+                "prepull" => Some("Use the scripted opener before the pull in both the demonstration and the damage estimate."),
                 "autoPrepull" => Some("Prepare and pull for me. Leave off to press my own opener."),
-                "repeatHeroicStrikeCancels" => Some("Leave off to keep one Heroic Strike queued through repeated wheel inputs."),
-                "stopCastingClearsQueue" => Some("The Stop macro always turns off auto attack. Turn this on to also clear Heroic Strike or Cleave."),
+                "repeatHeroicStrikeCancels" => Some("Trainer input preference. Off holds Heroic Strike and Cleave through wheel rolls. On lets repeats cancel either. A button press still toggles Cleave."),
+                "stopCastingClearsQueue" => Some("Stop Casting interrupts Slam. Turn this on to also clear a queued Heroic Strike or Cleave."),
                 "replaceQueuedAttack" => Some("Let Heroic Strike replace Cleave and vice versa when you have enough rage."),
-                "startingDistance" => Some("Yards from the boss. Charge or Intercept from 8–25 yards, or move forward with W."),
-                "startingRage" => Some("Rage for the reference simulation. Manual preparation starts at zero."),
+                "startingDistance" => Some("Starts below 3.5 yards begin at 3.5 yards from the dummy’s center. In combat you can run through the stationary dummy. Charge or Intercept from 8–25 yards."),
+                "startingRage" => Some("You and the script start preparation with this much rage."),
                 "battleShoutAp" => Some("At level 60, the trained shout gives 115 AP and the manual gives 139. Three pieces of Wrath add 30."),
                 "heroicStrikeBonus" => Some("At level 60, rank 8 adds 138 damage and rank 9 adds 157."),
                 "targetArmor" => Some("Before reductions. Damage reduction caps at 75% with 16,500 armor after reductions."),
@@ -225,7 +234,7 @@ pub fn fields() -> Result<Vec<Value>, String> {
                 "queueDelay" => Some(
                     "Scripted Heroic Strike queue delay in seconds. Live presses queue immediately.",
                 ),
-                "reaction" => Some("Script reaction time in seconds."),
+                "reaction" => Some("The script and the damage estimate use the same reaction time in seconds."),
                 _ => None,
             } {
                 field["help"] = json!(help);

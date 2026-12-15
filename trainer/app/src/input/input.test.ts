@@ -82,6 +82,11 @@ it("handles target fallbacks, adjacent conditions, rank suffixes, and ordered sk
     selectClause("[@mouseover,harm,nodead] A; [stance:1/2,combat,harm,nodead] B; C", state),
   ).toBe("B");
   expect(selectClause("[@mouseover][] D", state)).toBe("D");
+  const taunt = "/cast [@mouseover,harm,nodead][] Taunt";
+  expect(interpret(taunt, state)).toEqual([{ action: "Taunt" }]);
+  expect(interpret(taunt, { ...state, mouseover: true })).toEqual([
+    { action: "Taunt", target: "mouseover" },
+  ]);
   const steps = interpret(
     "#showtooltip\n/stopattack\n/stopcasting\n/use [@player] 13\n/cast [@cursor] Strike(Rank 2)\n/equipslot 17 Axe\n/castsequence X\n/itemrack Z\n/tm 1\n/target X\n/targetexact Y\n/cleartarget",
     state,
@@ -89,8 +94,8 @@ it("handles target fallbacks, adjacent conditions, rank suffixes, and ordered sk
   expect(steps.slice(0, 4)).toEqual([
     { action: "stopattack" },
     { action: "stopcasting" },
-    { action: "13" },
-    { action: "Strike" },
+    { action: "13", target: "player" },
+    { action: "Strike", target: "cursor" },
   ]);
   expect(steps.filter((x) => x.skip).map((x) => x.action)).toEqual([
     "/equipslot 17 Axe",

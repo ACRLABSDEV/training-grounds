@@ -1,9 +1,14 @@
-import type { Catalog, ConfigField, GearEntry, Snapshot, TrainerConfig, TrainerEngine } from "../../../contracts/engine";
+import type { Catalog, ConfigField, GearEntry, TrainerConfig, TrainerEngine } from "../../../contracts/engine";
 import type { Profile, ProfileGearItem } from "../../../contracts/profile";
 import { editField, fieldValue, numericIssue, rangesFor, validItems } from "./fields";
 import { ranks, talentError } from "./talents";
 import { enchantFits } from "./catalog";
-import { commandLookup, equipment, resolveSlot } from "../input/macros";
+import { commandLookup, equipment, liveEquipment, resolveSlot } from "../input/macros";
+import { markerIssue } from "./markers";
+import { createEstimates } from "./simulation";
+import { bagStatus, practiceConfig } from "./stock";
+import { scriptedOpening } from "./opening";
+import { confirmedContact, passThrough } from "./evidence";
 
 export const slots: Record<string, string> = {
   head: "Head", neck: "Neck", shoulder: "Shoulder", back: "Back", chest: "Chest",
@@ -13,6 +18,17 @@ export const slots: Record<string, string> = {
 };
 
 export { editField, fieldValue } from "./fields";
+
+export function practiceGear(items: ProfileGearItem[]) {
+  const order = Object.keys(slots);
+  return items.filter((piece) => piece.id > 0 && piece.origin !== "missing" && Object.hasOwn(slots, piece.slot))
+    .map(({ slot, id, enchant }) => ({ slot, id, enchant }))
+    .sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
+}
+
+export function withGear(config: TrainerConfig, items: ProfileGearItem[]) {
+  return { ...config, gear: practiceGear(items) };
+}
 
 export function editGear(config: TrainerConfig, entry: GearEntry): TrainerConfig {
   const gear = config.gear.filter((piece) => piece.slot !== entry.slot);
@@ -27,10 +43,9 @@ function characterConfig(engine: TrainerEngine, profile: Profile, search: string
   config.talents = profile.talents.trainer.string;
   if (profile.ragePotion && "ragePotion" in config.consumables)
     config.consumables.ragePotion = profile.ragePotion;
-  const gear = profile.gear.trainer.filter(
-    (g) => g.origin !== "missing" && g.id > 0 && Object.hasOwn(slots, g.slot),
-  );
-  if (gear.length) config.gear = gear.map(({ slot, id, enchant }) => ({ slot, id, enchant }));
+  config.consumables = bagStatus(profile, config).corrected;
+  const gear = practiceGear(profile.gear.trainer);
+  if (gear.length) config.gear = gear;
   config.encounter.variation = 0;
   const supported = (path: string, value: number) => {
     const field = fields.find((f) => f.path === path);
@@ -53,15 +68,23 @@ function validateEnchants(catalog: Catalog, gear: GearEntry[]) {
 const version = 1;
 
 export function createSetup(engine: TrainerEngine, profile: Profile, search: string) {
-  const fields = engine.describeConfig();
+  const fields = engine.describeConfig().map((field) =>
+    field.path === "session.startingDistance" && confirmedContact(profile)
+      ? { ...field, help: `Starts below 3.5 yd begin at 3.5 yd from the dummy’s center. Charge or Intercept from 8–25 yd. ${passThrough}` }
+      : field,
+  );
   const defaults = characterConfig(engine, profile, search, fields);
   const storageKey = "forever.trainer.setup." + profile.character.name + "." + defaults.race;
   let names: Map<number, string> | undefined;
 
   let catalog: Catalog | undefined;
   const metadata = () => catalog ??= engine.catalog();
+  const gearKey = (config: TrainerConfig) => JSON.stringify([
+    profile.capturedAt, config.gear.map(({ slot, id, enchant }) => [slot, id, enchant]),
+  ]);
 
-  function prepare(config: TrainerConfig, confirmed = false) {
+  function prepare(draft: TrainerConfig, confirmed = false, reviewed = false) {
+    const config = practiceConfig(profile, draft);
     for (const field of fields) {
       const issue = numericIssue(config, field);
       if (issue) throw Error(issue);
@@ -71,6 +94,8 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
       const issue = numericIssue(config, variation);
       if (issue) throw Error(issue);
     }
+    const invalidMarker = markerIssue(config.encounter);
+    if (invalidMarker) throw Error(invalidMarker);
     if (fields.length) validateEnchants(metadata(), config.gear);
     let commands;
     try {
@@ -82,7 +107,8 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
       throw err;
     }
     const trainer = config.gear.map((piece): ProfileGearItem => {
-      const source = profile.gear.trainer.find((g) => g.slot === piece.slot && g.id === piece.id);
+      const source = [...profile.gear.trainer, ...profile.gear.planned ?? [], ...profile.gear.worn, ...profile.gear.previous?.worn ?? []]
+        .find((g) => g.slot === piece.slot && g.id === piece.id);
       if (source) return { ...source, ...piece };
       names ??= new Map(metadata().items.map((item) => [item.id, item.name]));
       return { ...piece, name: names.get(piece.id) ?? String(piece.id), origin: "worn" };
@@ -105,7 +131,7 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
         if (label === imported?.ability) {
           if (race?.ability && lookup(race.ability)) slots[key] = { ...slot, trainerName: race.ability };
           else delete slots[key];
-        } else if (unlearned.has(label.replaceAll(" ", ""))) {
+        } else if (unlearned.has(label.replaceAll(" ", "")) && slot.name !== "ToSpear" && !lookup(label)) {
           delete slots[key];
         }
       }
@@ -122,12 +148,14 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
     }
     const preview = engine.createSession(config, 1, "manual");
     try {
+      const snapshot = preview.snapshot();
       return {
-        config, confirmed, slots, lookup, hud, plan: engine.talentPlan?.(config.talents),
+        config, draft, confirmed, reviewed, slots, lookup, hud, plan: engine.talentPlan?.(config.talents),
         race: race?.label ?? profile.character.race,
         weapons: trainer.filter((g) => g.slot === "mainHand" || g.slot === "offHand").map((g) => g.name),
-        equipped,
-        warnings: (preview.snapshot() as Snapshot & { warnings?: string[] }).warnings ?? [],
+        equipped: liveEquipment(equipped, snapshot),
+        snapshot,
+        warnings: snapshot.warnings ?? [],
       };
     } finally {
       preview.dispose();
@@ -151,10 +179,16 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
       config.session.repeatHeroicStrikeCancels ??= defaults.session.repeatHeroicStrikeCancels;
       config.session.stopCastingClearsQueue ??= defaults.session.stopCastingClearsQueue;
       config.session.replaceQueuedAttack ??= defaults.session.replaceQueuedAttack;
+      const inheritedRage = defaults.session.prepullRage && !config.session.prepullRage;
+      if (defaults.session.prepullRage) config.session.prepullRage = true;
+      if (defaults.encounter.events && config.encounter.events === undefined) config.encounter.events = [];
       if ("ragePotion" in defaults.consumables && "mightyRagePotion" in config.consumables) {
         config.consumables.ragePotion ??= config.consumables.mightyRagePotion === false
           ? "none" : defaults.consumables.ragePotion;
         delete config.consumables.mightyRagePotion;
+      }
+      if (saved.hypotheticalPotion === "great" || saved.hypotheticalPotion === "mighty") {
+        config.consumables.ragePotion = saved.hypotheticalPotion;
       }
       const explosives = fields.find((f) => f.path === "consumables.dynamiteName")?.choices;
       const match = explosives?.find((option) => option.value === config.consumables.dynamiteName);
@@ -165,6 +199,10 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
           if (field.path === "consumables.statItems" && validItems(field, value)) continue;
           if (!field.choices?.some((option) => option.value === (value ?? ""))) return;
         } else if (typeof value !== field.type) return;
+      }
+      if (typeof config.rotation.inFront === "boolean" && config.rotation.inFront !== config.encounter.inFront) {
+        config.rotation.inFront = true;
+        config.encounter.inFront = true;
       }
       const repaired: string[] = [];
       function restoreNumber(field: ConfigField) {
@@ -183,7 +221,25 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
           removed.push(slots[entry.slot]);
         }
       }
-      const restored = prepare(config, saved.confirmed === true || config.talents !== defaults.talents);
+      const invalidMarker = markerIssue(config.encounter);
+      if (invalidMarker) {
+        const events = config.encounter.events;
+        config.encounter.events = [];
+        if (Array.isArray(events)) {
+          const seen = new Set<string>();
+          for (const event of events) {
+            if (markerIssue({ ...config.encounter, events: [event] })) continue;
+            const id = event.id.trim();
+            if (!seen.has(id)) config.encounter.events.push({ ...event, id });
+            seen.add(id);
+          }
+        }
+      }
+      const restored = prepare(config, saved.confirmed === true && saved.talentSnapshot === profile.capturedAt,
+        saved.reviewedGear === gearKey(config));
+      if (invalidMarker) restored.warnings.push(`Invalid saved markers were skipped. ${invalidMarker}`);
+      if (inheritedRage && config.rotation.startingRage)
+        restored.warnings.push(`Your saved ${config.rotation.startingRage} starting rage now applies to you and the script. Change it in Rotation.`);
       if (repaired.length) restored.warnings.push(`Saved values outside the supported range. ${repaired.join(" ")}`);
       if (removed.length) restored.warnings.push(`Incompatible saved enchants were removed from ${removed.join(", ")}.`);
       return restored;
@@ -198,17 +254,29 @@ export function createSetup(engine: TrainerEngine, profile: Profile, search: str
   return {
     defaults,
     fields,
+    source: profile,
+    gearCatalog: metadata,
+    engineVersion: engine.version(),
+    opening: () => scriptedOpening(engine, current.config),
+    ...createEstimates(engine, fields.length > 0),
     get current() { return current; },
     get previous() { return previous; },
-    apply(config: TrainerConfig, confirm = false) {
-      const confirmed = confirm || (config !== defaults && (current.confirmed || config.talents !== current.config.talents));
-      const accepted = prepare(config, confirmed);
-      if (JSON.stringify(current.config) !== JSON.stringify(config)) previous = current.config;
+    apply(config: TrainerConfig, confirm = false, review?: boolean) {
+      const reset = config === defaults && !confirm && review === undefined;
+      const confirmed = confirm || (!reset && current.confirmed && config.talents === current.config.talents);
+      const reviewed = review ?? (!reset && current.reviewed && gearKey(current.config) === gearKey(config));
+      const accepted = prepare(config, confirmed, reviewed);
+      if (JSON.stringify(current.draft) !== JSON.stringify(config)) previous = current.config;
       current = accepted;
       if (typeof window === "undefined") return false;
       try {
-        if (config === defaults && !confirmed) window.localStorage.removeItem(storageKey);
-        else window.localStorage.setItem(storageKey, JSON.stringify({ version, config, confirmed }));
+        if (reset) window.localStorage.removeItem(storageKey);
+        else window.localStorage.setItem(storageKey, JSON.stringify({
+          version, config: accepted.config, confirmed,
+          hypotheticalPotion: accepted.config === config ? undefined : config.consumables.ragePotion,
+          talentSnapshot: confirmed ? profile.capturedAt : undefined,
+          reviewedGear: reviewed ? gearKey(config) : undefined,
+        }));
         return true;
       } catch {
         return false;

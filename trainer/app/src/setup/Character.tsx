@@ -43,7 +43,9 @@ function LoadingCharacter() {
 export function Character({ app, preview, catalog, error, retry }: Props) {
   const { config, change, rejection } = preview;
   const { confirmed, plan } = app.setup.current;
-  const note = !confirmed && app.profile.assumptions.find((item) => item.id === "talents");
+  const saved = app.setup.source.talents.trainer.origin === "saved";
+  const edited = config.talents !== app.setup.defaults.talents;
+  const note = !confirmed && !edited && app.profile.assumptions.find((item) => item.id === "talents");
   const races = catalog?.raceDetails;
   const trees = catalog?.talentTrees;
   const budget = catalog?.talentPoints;
@@ -55,7 +57,7 @@ export function Character({ app, preview, catalog, error, retry }: Props) {
   const build = ranks(config.talents, trees);
   const spent = build.flat().reduce((sum, value) => sum + value, 0);
   const issue = rejection && rejection.config.talents !== config.talents ? rejection.message : undefined;
-  const setCode = (talents: string) => change({ ...config, talents }, true);
+  const setCode = (talents: string) => change({ ...config, talents });
   async function copy() {
     try {
       await navigator.clipboard.writeText(config.talents);
@@ -119,8 +121,19 @@ export function Character({ app, preview, catalog, error, retry }: Props) {
                 <span>{note.text} {note.usedInstead}</span>
                 <Button type="button" size="sm" variant="outline" onClick={() => change(config, true)}>Confirm talents</Button>
               </div>
+            ) : edited && !issue ? (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <Badge variant="info-light">{confirmed ? "You confirmed this build" : "Custom talents"}</Badge>
+                <Button type="button" size="sm" variant="outline" onClick={() => setCode(app.setup.defaults.talents)}>
+                  {saved ? "Use saved talents" : "Use Fury defaults"}
+                </Button>
+                {!saved && !confirmed && <Button type="button" size="sm" variant="outline" onClick={() => change(config, true)}>Confirm talents</Button>}
+              </div>
             ) : !issue && (
-              <FieldDescription className="flex min-h-7 items-center text-xs">Paste a whole build to test it, including builds outside the game’s rules.</FieldDescription>
+              <FieldDescription className="flex min-h-7 items-center text-xs">
+                {saved ? "Talents saved " + app.setup.source.capturedAt + ". " : confirmed ? "You confirmed this build. " : ""}
+                Paste a whole build to test it.
+              </FieldDescription>
             )}
             {issue && <FieldError className="text-xs leading-none" id="talent-error">String not applied. {issue}</FieldError>}
           </Field>

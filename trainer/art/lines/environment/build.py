@@ -14,8 +14,10 @@ from mesh import Mesh,random
 import paint
 import land
 import valley
+import basin
+import stations
 
-OUT = DIR.parents[1]/'out'
+OUT = paint.WORK/'assets'
 CACHE = paint.CACHE
 ARGS = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 
@@ -23,16 +25,29 @@ ARGS = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 def yard():
     random.seed(5294)
     outcrops = Mesh('Tumbled slate')
-    land.stonework(outcrops)
-    grass = land.Wind()
-    land.meadow(grass)
-    parts = [outcrops,grass]
-    import lodge
-    structure,banners = lodge.build(grass)
-    floor = land.ground([*parts,structure,banners])
-    structure.combine(outcrops)
+    basin.boulders(outcrops)
+    basin.forest(outcrops)
+    grass = land.Wind(basin.height)
+    basin.meadow(grass)
+    structure,banners = stations.buildings(grass)
+    stations.millwheel()
+    walkway = Mesh('Footstones')
+    contacts = basin.paving(walkway)
+    railing = Mesh('Perimeter')
+    contacts.extend(stations.perimeter(railing))
+    contacts.extend((x*basin.METRES,-z*basin.METRES,.94,.73) for x,z in basin.PIERS)
+    if 'cached' not in ARGS:
+        paint.earth(contacts)
+    piers = Mesh('Moorings')
+    stations.piers(piers)
+    stations.crossing(structure,outcrops)
+    stations.millhouse(structure)
+    stations.landing(structure)
     grass.attach(banners)
-    for piece in [structure,grass,floor]:
+    pieces = [structure,grass,outcrops,railing,piers,walkway]
+    floor = basin.terrace(pieces)
+    basin.tussocks(outcrops)
+    for piece in [*pieces,floor]:
         piece.finish()
 
 
@@ -45,6 +60,20 @@ def export(name,build):
         export_morph_normal=False,export_tangents=True)
     assert 'FINISHED' in result
     return verify(name)
+
+
+def check_clearance(xz,active,margin):
+    p = xz[active]
+    if not len(p):
+        return
+    edge = np.roll(p,1,axis=1)-p
+    t = -(p*edge).sum(2)/np.maximum(1e-16,(edge*edge).sum(2))
+    nearest = p+np.clip(t,0,1)[:,:,None]*edge
+    disk = np.linalg.norm(nearest,axis=2).min(1)-basin.RADIUS
+    lane = np.maximum.reduce((p[:,:,0].min(1)-basin.LANE,-p[:,:,0].max(1)-basin.LANE,
+                              -p[:,:,1].max(1),p[:,:,1].min(1)-basin.END))
+    free = np.minimum(disk,lane)-margin[active]
+    assert free.min()>0,(free.min(),p[free.argmin()])
 
 
 def verify(name):
@@ -69,12 +98,15 @@ def verify(name):
         return np.frombuffer(data,dtype,acc['count']*size,offset).reshape(-1,size)
     bounds = []
     objects = {}
-    for item in doc['meshes']:
+    for index,item in enumerate(doc['meshes']):
+        node = next(n for n in doc['nodes'] if n.get('mesh')==index)
+        assert 'rotation' not in node and 'scale' not in node
         count = 0
         for prim in item['primitives']:
             attr = prim['attributes']
-            pos = read(attr['POSITION'])
+            pos = read(attr['POSITION'])+np.asarray(node.get('translation',[0,0,0]))
             tri = read(prim['indices']).reshape(-1,3)
+            drift = np.zeros(len(pos))
             assert np.isfinite(pos).all() and max(tri.max(),0)<len(pos)
             bounds += [pos.min(0),pos.max(0)]
             count += len(tri)
@@ -83,6 +115,7 @@ def verify(name):
                 assert len(prim['targets'])==2
                 for shape in prim['targets']:
                     delta = read(shape['POSITION'])
+                    drift += (delta**2).sum(1)
                     assert np.all(np.isfinite(delta))
                     assert np.max(np.abs(delta))<.41
                     assert (np.abs(delta[:,0])>.005).sum()>10000
@@ -95,6 +128,8 @@ def verify(name):
                 d2 = np.square(np.maximum(np.maximum(minimum,-maximum),0)).sum(1)
                 if item['name']=='Worn clay and banks':
                     assert np.all(test[d2<4.4**2,:,1]==0)
+                    lane = (minimum[:,0]<basin.LANE)&(maximum[:,0]>-basin.LANE)&(minimum[:,1]<basin.END)&(maximum[:,1]>0)
+                    assert np.all(test[(d2<basin.RADIUS**2)|lane,:,1]==0), 'Walkable triangle off the physics plane'
                     assert np.ptp(pos[:,1])>5
                     uv = read(attr['TEXCOORD_0'])[tri]
                     edges = uv[:,1:]-uv[:,0:1]
@@ -105,6 +140,17 @@ def verify(name):
                     assert np.all(pos[:,(0,2)].min(0)<-14) and np.all(pos[:,(0,2)].max(0)>14)
                 else:
                     assert min(d2)>=4.4**2,(item['name'],np.sqrt(min(d2)),test[np.argmin(d2)])
+                    if item['name']!='Moorings':
+                        sweep = np.sqrt(drift[tri].max(1))
+                        check_clearance(xz,test[:,:,1].max(1)+sweep>.74,sweep)
+                if item['name']=='Moorings':
+                    centers = np.array(basin.PIERS)*basin.METRES
+                    dist = np.linalg.norm(pos[:,None,(0,2)]-centers,axis=2)
+                    assert np.max(dist.min(axis=1))<=1.5*basin.METRES+.00001
+                    for j in range(len(centers)):
+                        zone = dist[:,j]<1
+                        assert np.isclose(dist[zone,j].max(),1.5*basin.METRES)
+                        assert pos[zone,1].min()<0 and pos[zone,1].max()>1.95
         objects[item['name']] = count
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(CACHE/(name+'.glb')))
@@ -119,11 +165,15 @@ def verify(name):
     if name=='yard':
         entry['clearRadiusMeters'] = 4.4
         entry['groundY'] = 0
+        entry['boundsYards'] = dict(radius=50,laneHalfWidth=12,laneEnd=110,piers=basin.PIERS,pierRadius=1.5)
+        entry['rowans'] = [(x,basin.height(x,y),-y,h) for x,y,h in basin.ROWANS]
+        entry['braziers'] = [(x*basin.METRES,1.86,z*basin.METRES) for x,z in (basin.PIERS[i] for i in basin.BRAZIERS)]
     print(json.dumps(entry),flush=True)
     return entry
 
 
 def publish(entries):
+    OUT.mkdir(exist_ok=True)
     for name,entry in entries.items():
         temp = CACHE/(name+'.publish')
         temp.write_bytes((CACHE/entry['path']).read_bytes())
@@ -137,7 +187,6 @@ def publish(entries):
 def main():
     start = time.monotonic()
     if 'cached' not in ARGS:
-        paint.earth()
         paint.workshop()
         valley.paint()
     entries = {'horizon':export('horizon',valley.build),'yard':export('yard',yard)}

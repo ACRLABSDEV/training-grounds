@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode=True
-from asset import Glb, V, out, spec, np, here, write, Matrix
+from asset import Glb, V, out, spec, np, here, proof, write, Matrix
 from pose import Performer
 from contact import Targets
 from score import body
@@ -12,7 +12,8 @@ import json
 
 views = {
   "critic": (18,0,.5,1.2,60,.9,1728,1117),
-  "stage": (25.35*2.42/2.12,.415,.3855,1.36*2.42/2.12,54,2.32,1728,1117),
+  "stage": (12.65*spec["height"],.415,.3855,.664*spec["height"],54,2.32,1728,1117),
+  "play": (8.12*spec["height"],0,.81,.815*spec["height"],73,2.32,1728,1117),
   "side": (6,1.57,.1,1.2,45,1.1,864,558),
   "left": (6,-1.57,.1,1.2,45,1.1,864,558),
 }
@@ -97,7 +98,7 @@ if __name__=='__main__':
     else:
         rig=Glb(out/'warrior_rig.glb')
         actor=actor_for(rig)
-        dest=here/'r4/probe.glb'
+        dest=proof/'probe.glb'
         write(rig,actor,{k:body[k] for k in names},dest)
         asset=Glb(dest)
         for name in names:
@@ -109,4 +110,4 @@ if __name__=='__main__':
         name=clip['name']
         if name in names:
             data[name]=view_path(asset,name,ts,tracks,target,'detail' in args)
-    (here/'r4/probe.json').write_text(json.dumps(data,indent=2))
+    (proof/'probe.json').write_text(json.dumps(data,indent=2))

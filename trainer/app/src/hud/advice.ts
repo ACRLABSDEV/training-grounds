@@ -1,4 +1,5 @@
 import type { Snapshot, TrainerConfig } from "../../../contracts/engine";
+import { activeShout, strongerShout } from "./effects";
 
 type StackChange = { before: number; now: number; t: number };
 
@@ -66,8 +67,8 @@ export function visibleAdvice(s: Snapshot, config: TrainerConfig, change: StackC
     (c.berserker_rage?.usable || (swapBack && c.berserker_rage?.cooldown.remaining === 0))
   )
     return "berserker_rage";
-  const shout = s.auras.find((a) => a.name === "Battle Shout");
-  if (delay && r.ownBattleShout && c.battle_shout?.usable && (shout?.remaining ?? 0) <= 10)
+  const shout = activeShout(s.auras, strongerShout(config));
+  if (delay && r.ownBattleShout && c.battle_shout?.usable && (!shout || shout.remaining !== null && shout.remaining <= 10))
     return "battle_shout";
   return null;
 }

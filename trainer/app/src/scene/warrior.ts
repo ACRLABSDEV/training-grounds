@@ -8,6 +8,7 @@ import type {
   WarriorSetup,
 } from "../../../contracts/scene";
 import { placeholderGrip } from "./standins";
+import { itemProps } from "./warriorProps";
 
 function skeletonOf(root: T.Group) {
   const bones = new Map<string, T.Bone>();
@@ -48,11 +49,12 @@ async function loadBody(assets: SceneAssets) {
   const { manifest } = assets;
   const rig = assets.rig();
   if (manifest.warriorBody && manifest.warriorArmor && manifest.warriorClips) {
-    const [body, armor, clips, definition] = await Promise.all([
+    const [body, armor, clips, definition, movement] = await Promise.all([
       assets.model("warriorBody"),
       assets.model("warriorArmor"),
       assets.model("warriorClips"),
       rig,
+      manifest.warriorLocomotion ? assets.model("warriorLocomotion") : undefined,
     ]);
     if (body && armor && clips?.animations.length) {
       const { bones, skeleton } = skeletonOf(body.scene);
@@ -62,12 +64,12 @@ async function loadBody(assets: SceneAssets) {
         body.scene.add(armor.scene);
         return {
           root: body.scene,
-          clips: clips.animations,
+          clips: clips.animations.concat(movement?.animations ?? []),
           bones,
           skeleton,
           rig: definition,
           armor: armor.scene,
-          standIn: false,
+          standIn: !!manifest.warriorLocomotion && !movement?.animations.length,
         };
       } catch (error) {
         console.warn("Using legacy warrior", error);
@@ -108,6 +110,7 @@ export async function warrior({ scene, assets, loadout }: WarriorSetup): Promise
   sockets.hand_l ??= root.getObjectByName(names?.off ?? "hand_l");
   root.rotation.y = Math.PI;
   scene.add(root);
+  if (sockets.hand_r && weapons) itemProps(sockets.hand_r, weapons.scene);
 
   const attached: T.Object3D[] = [];
   let standIn = false;
@@ -139,7 +142,7 @@ export async function warrior({ scene, assets, loadout }: WarriorSetup): Promise
     function mount(socket: Socket, slot: string, fallback: string) {
       const id = worn.get(slot);
       if (gear.length && !id) return;
-      const name = manifest.weapons?.models?.[id ?? slot] ?? fallback;
+      const name = slot === "offHand" && shield ? "shield" : manifest.weapons?.models?.[id ?? slot] ?? fallback;
       const parent = sockets[socket];
       const item = weapons?.scene.getObjectByName(name);
       if (socket === "back" && (!item || !parent)) return;
@@ -147,6 +150,7 @@ export async function warrior({ scene, assets, loadout }: WarriorSetup): Promise
       if (!parent) return;
       const copy = item?.clone() ?? new T.Group();
       if (!item) placeholderGrip(copy);
+      copy.userData.equippedSlot = slot;
       parent.add(copy);
       attached.push(copy);
     }

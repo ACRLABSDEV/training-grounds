@@ -10,6 +10,11 @@ use std::collections::BTreeMap;
 pub(super) struct Moment {
     pub start: f64,
     pub end: f64,
+    pub ask: String,
+    pub asked_at: f64,
+    pub answer: String,
+    pub answered_at: Option<f64>,
+    pub cost: String,
     pub ready: String,
     pub rage: f64,
     pub pressed_instead: Vec<Press>,
@@ -41,7 +46,7 @@ pub(super) struct Review<'a> {
     pub r: &'a SessionReport,
     pub trace: &'a Timeline,
     pub gaps: Vec<Interval>,
-    active: Vec<Interval>,
+    pub active: Vec<Interval>,
 }
 
 impl<'a> Review<'a> {
@@ -50,7 +55,34 @@ impl<'a> Review<'a> {
         let mut gaps = Vec::new();
         let mut active = Vec::new();
         let mut start = 0.0;
-        for end in r.presses.iter().map(|p| p.t).chain([r.tally.seconds]) {
+        let mut boundaries = r
+            .presses
+            .iter()
+            .map(|p| p.t)
+            .chain([r.tally.seconds])
+            .collect::<Vec<_>>();
+        for w in trace.out_of_range.iter().chain(&trace.wrong_facing) {
+            boundaries.push(w.start);
+            boundaries.push(w.end);
+        }
+        boundaries.sort_by(f64::total_cmp);
+        for end in boundaries {
+            if end <= last {
+                continue;
+            }
+            if trace
+                .out_of_range
+                .iter()
+                .chain(&trace.wrong_facing)
+                .any(|w| w.start <= last && end <= w.end)
+            {
+                if last > start {
+                    active.push(Interval { start, end: last });
+                }
+                start = end;
+                last = end;
+                continue;
+            }
             let advised = trace
                 .lanes
                 .iter()
@@ -126,6 +158,10 @@ impl<'a> Review<'a> {
         self.trace.lanes.iter().find(|l| l.command == id)
     }
 
+    pub fn name<'b>(&'b self, id: &'b str) -> &'b str {
+        self.lane(id).map_or(id, |l| l.name.as_str())
+    }
+
     pub fn measure(&self, start: f64, end: f64, lane: Option<&Lane>) -> Moment {
         let gap = lane.is_none();
         let before = self.sample(start, gap);
@@ -140,7 +176,7 @@ impl<'a> Review<'a> {
                 }
             }
         }
-        let idle_seconds = lane.map_or_else(|| idle_by_ability.values().sum(), advised);
+        let idle_seconds: f64 = lane.map_or_else(|| idle_by_ability.values().sum(), advised);
         let ready = match lane {
             Some(l) => l.name.clone(),
             None if idle_by_ability.is_empty() => "No move advised".into(),
@@ -161,14 +197,62 @@ impl<'a> Review<'a> {
                 .map(|w| w.start.max(start))
                 .min_by(f64::total_cmp)
         });
-        let first_ready = first_ready.or_else(|| {
-            let command = &lane?.command;
-            self.r
-                .decisions
-                .iter()
-                .find(|d| d.t >= start && d.t < end && d.advised.as_ref() == Some(command))
-                .map(|d| d.t)
+        let decision = self.r.decisions.iter().find(|d| {
+            d.t >= start
+                && d.t < end
+                && lane.is_some_and(|l| d.advised.as_ref() == Some(&l.command))
         });
+        let first_ready = first_ready
+            .into_iter()
+            .chain(decision.map(|d| d.t))
+            .min_by(f64::total_cmp);
+        let asked_at = lane
+            .into_iter()
+            .flat_map(|l| &l.advised)
+            .filter(|w| overlap(w, start, end) > 0.)
+            .map(|w| w.start.max(start))
+            .chain(decision.map(|d| d.t))
+            .min_by(f64::total_cmp)
+            .or(first_ready)
+            .unwrap_or(start);
+        let actual = self
+            .r
+            .decisions
+            .iter()
+            .find(|d| d.t >= asked_at && d.t < end);
+        let next_cast = lane.and_then(|l| l.casts.iter().copied().find(|t| *t >= end));
+        let next_press = self
+            .r
+            .presses
+            .iter()
+            .find(|p| p.t >= end && p.t < self.r.tally.seconds);
+        let (answer, answered_at) = if gap {
+            match next_press {
+                Some(p) => (format!("Pressed {}", self.name(&p.command)), Some(p.t)),
+                None => ("No more presses".into(), None),
+            }
+        } else if let Some(d) = actual {
+            (format!("Cast {}", self.name(&d.pressed)), Some(d.t))
+        } else if let Some(t) = next_cast {
+            (format!("Cast {ready} later"), Some(t))
+        } else if lane.is_some_and(|l| {
+            !l.casts.is_empty()
+                || self.trace.prep_casts.iter().any(|c| c.command == l.command)
+                || super::utility(&self.r.tally, &l.name) > 0.
+        }) {
+            (format!("No repeat of {ready} in this opening"), None)
+        } else {
+            (format!("No {ready} cast in this opening"), None)
+        };
+        let cost = if gap {
+            format!("{idle_seconds:.1} s with an advised global ready")
+        } else if let Some(t) = next_cast {
+            format!("{ready} followed {:.1} s after the opening", t - asked_at)
+        } else if idle_seconds > 0.05 {
+            format!("{idle_seconds:.1} s of advised time unused")
+        } else {
+            format!("{ready} went unused in this window")
+        };
         let pressed_instead = self
             .r
             .presses
@@ -191,6 +275,11 @@ impl<'a> Review<'a> {
         Moment {
             start,
             end,
+            ask: ready.clone(),
+            asked_at,
+            answer,
+            answered_at,
+            cost,
             ready,
             rage: before.rage,
             pressed_instead,
@@ -207,6 +296,33 @@ impl<'a> Review<'a> {
 
     pub fn silence(&self, gap: &Interval) -> Moment {
         self.measure(gap.start, gap.end, None)
+    }
+
+    pub fn without(&self, spans: &[Interval]) -> Vec<Interval> {
+        let mut active = self.active.clone();
+        for w in spans {
+            let mut next = Vec::new();
+            for part in active {
+                if overlap(w, part.start, part.end) <= 0. {
+                    next.push(part);
+                } else {
+                    if part.start < w.start {
+                        next.push(Interval {
+                            start: part.start,
+                            end: w.start,
+                        });
+                    }
+                    if part.end > w.end {
+                        next.push(Interval {
+                            start: w.end,
+                            end: part.end,
+                        });
+                    }
+                }
+            }
+            active = next;
+        }
+        active
     }
 
     pub fn swaps(&self, returns: bool) -> Vec<Moment> {
@@ -317,7 +433,7 @@ impl<'a> Review<'a> {
                     end: to.min(end),
                 });
             }
-            from = to + c.cooldown;
+            from = cast + c.cooldown;
         }
         if from < end {
             windows.push(Interval { start: from, end })
@@ -364,6 +480,32 @@ impl<'a> Review<'a> {
                     });
                 }
                 spans.push(m);
+            }
+        }
+        for d in &self.r.decisions {
+            if !c.on_gcd
+                || d.advised.as_ref() != Some(&c.id)
+                || d.pressed == c.id
+                || d.t < start
+                || d.t >= end
+                || spans.iter().any(|s| s.start <= d.t && d.t < s.end)
+            {
+                continue;
+            }
+            let Some(active) = self.active.iter().find(|w| w.start <= d.t && d.t < w.end) else {
+                continue;
+            };
+            let to = lane
+                .casts
+                .iter()
+                .copied()
+                .find(|t| *t > d.t)
+                .unwrap_or(end)
+                .min(end)
+                .min(active.end)
+                .min(d.t + GCD);
+            if to > d.t {
+                spans.push(self.measure(d.t, to, Some(lane)));
             }
         }
         let score = |m: &Moment| {

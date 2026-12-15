@@ -77,20 +77,22 @@ export function glance(s: Instrument, off: boolean) {
 export function strike(s: Instrument, id: Impact, crit: boolean) {
   const off = id === "oh_hit" || id === "whirlwind_oh";
   const pan = (off ? -1 : 1) * s.between(0.135, 0.215);
-  if (id !== "explosive" && id !== "item_proc") {
+  if (id !== "explosive" && id !== "item_proc" && id !== "pummel" && id !== "shield_bash" && id !== "thunder_clap") {
     if (off || id === "hamstring") axe(s, pan);
     else mace(s, pan);
   }
   if (crit) fracture(s, pan);
   switch (id) {
     case "bloodthirst":
-      for (const at of [0, 0.112]) {
-        const a = at ? 0.84 : 1;
+      for (const at of [0, 0.132]) {
+        const a = at ? 1.04 : 1;
         s.mode(at, 161, a, 0.061, 0, 74, 0.004);
         s.brush(at, 630, 0.64 * a, 0.043, -0.09, 107, 0.008, 2.35);
         s.mode(at + 0.012, 331, 0.33 * a, 0.034, -0.08, 141);
       }
-      s.brush(0.081, 228, 0.45, 0.032, 0.17, 856, 0.019, 3.77, -0.15);
+      s.brush(0.081, 228, 0.68, 0.032, 0.17, 856, 0.037, 3.77, -0.15);
+      s.mode(0.137, 392 * s.pitch, 0.71, 0.042, 0.05, 131, 0.002);
+      s.brush(0.136, 1237, 0.44, 0.032, 0.05, 327, 0.004, 2.75);
       break;
     case "whirlwind_mh":
     case "whirlwind_oh": {
@@ -98,6 +100,8 @@ export function strike(s: Instrument, id: Impact, crit: boolean) {
       s.brush(0, off ? 2650 : 880, 0.69, 0.06, dir * 0.46, off ? 680 : 161, 0.019, 1.38, -dir * 0.54);
       s.brush(off ? 0.082 : 0.045, off ? 564 : 203, 0.41, 0.042, -dir * 0.5, off ? 2240 : 951,
         0.036, 2, dir * 0.47);
+      s.brush(off ? 0.13 : 0.106, off ? 2616 : 1163, 0.42, 0.053, dir * 0.68, off ? 987 : 425,
+        0.052, 3.4, -dir * 0.78);
       if (off) s.chime(0.046, 1647, 0.39, 0.049, -0.31);
       else timber(s, 0.008, 0.61, 0.2, 0.77);
       break;
@@ -115,6 +119,9 @@ export function strike(s: Instrument, id: Impact, crit: boolean) {
       timber(s, 0.039, 1, 0, 0.71);
       s.brush(0.04, 145, 1.1, 0.082, 0, 62, 0.007);
       s.chime(0.058, 365, 0.46, 0.102, -0.12);
+      s.mode(0.041, 738 * s.pitch, 0.57, 0.068, 0.12, 134, 0.004);
+      s.brush(0.064, 3024, 0.56, 0.049, 0.26, 370, 0.01, 3.72, -0.19);
+      s.brush(0.164, 145, 0.49, 0.081, 0, 62, 0.016);
       chips(s, 0.032, 17, 0.34, 0.154);
       break;
     case "overpower":
@@ -130,6 +137,26 @@ export function strike(s: Instrument, id: Impact, crit: boolean) {
     case "intercept_hit":
       s.brush(0, 107, 1.25, 0.062, 0, 265);
       s.chime(0.009, 534, 0.46, 0.045, -0.25);
+      break;
+    case "pummel":
+      timber(s, 0, 1.34, 0.12, 0.93);
+      s.brush(0, 2431, 0.87, 0.011, 0.06, 219, 0.0005, 1.93);
+      s.mode(0.002, 246, 0.94, 0.028, 0, 92);
+      s.brush(0.031, 430, 0.54, 0.037, 0, 103);
+      break;
+    case "shield_bash":
+      timber(s, 0, 1.12, -0.28, 0.72);
+      s.chime(0, 448, 0.97, 0.092, -0.25);
+      s.chime(0.007, 251, 0.76, 0.061, -0.12);
+      s.brush(0.017, 2446, 0.61, 0.031, -0.22, 610, 0.002, 1.32, 0.12);
+      break;
+    case "thunder_clap":
+      s.mode(0, 171, 1.43, 0.127, 0, 64);
+      s.brush(0, 4560, 0.78, 0.015, 0, 1302);
+      for (const side of [-0.53, 0.53]) {
+        s.brush(0, 486, 0.9, 0.093, 0, 119, 0.015, 1.38, side);
+        timber(s, s.between(0.053, 0.103), 0.77, side, 0.72);
+      }
       break;
     case "windfury":
     case "extra_attack":

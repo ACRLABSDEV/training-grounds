@@ -7,33 +7,33 @@ from finish import families
 from surface import blender, blend
 
 X,Y,Z=V((1,0,0)),V((0,1,0)),V((0,0,1))
-iron=("steel","394747")
-rimsteel=("steel","435051")
-rivet=("steel","606e6b")
-edgehide=("leather","4c3831")
-pearl=("steel","73807f")
-silver=("steel","c8d4d3")
-navy=("steel","232f30")
-black=("steel","13191a")
-brass=("brass","946f45")
-gold=("brass","cca675")
-bronze=("brass","635444")
-copper=("brass","df8351")
-dark=("leather","211d1d")
-bark=("leather","643124")
-hide=("leather","82432c")
-raw=("leather","b68a5a")
-coal=("leather","181719")
-wine=("cloth","731330")
-red=("cloth","833235")
-ink=("cloth","291929")
-silk=("cloth","b3946b")
+iron=("steel","567397")
+rimsteel=("steel","839cb7")
+rivet=("steel","dfb278")
+edgehide=("leather","985331")
+pearl=("steel","b6c9db")
+silver=("steel","f8f6e8")
+navy=("steel","233555")
+black=("steel","17243b")
+brass=("brass","d28b3d")
+gold=("brass","ffcf70")
+bronze=("brass","8f4b30")
+copper=("brass","f78036")
+dark=("leather","38232d")
+bark=("leather","632e21")
+hide=("leather","98512f")
+raw=("leather","e9ad66")
+coal=("leather","29344b")
+wine=("cloth","74152e")
+red=("cloth","ba283a")
+ink=("cloth","451c29")
+silk=("cloth","ffcb70")
 silverfur=("cloth","eddbba")
 umber=("cloth","6b4940")
-timber=("wood","5c3728")
-heartwood=("wood","321e18")
-rare=("steel","39a9c1")
-epic=("steel","9968d3")
+timber=("wood","995129")
+heartwood=("wood","562b21")
+rare=("steel","31dbe7")
+epic=("steel","b86cf7")
 ruby=("steel","ff2b46")
 
 def clamp(x):return min(1,max(0,x))
@@ -80,19 +80,24 @@ class Mesh:
         self.weights=[]
         self.faces=[]
         self.looks=[]
+        self.panels=[]
         self.uv=[]
+        self.plated=set()
+        self.sewn=set()
         self.rng=random.Random(name)
         self.pivot=V()
         self.lining=0
         self.matrix=Matrix.Identity(3)
         self.line=None
-    def add(self,pt,uv=None,tint=1):
+    def add(self,pt,uv=None,tint=1,plated=False):
         v=self.matrix@pt.p + self.pivot
+        if plated:self.plated.add(len(self.xyz))
         self.xyz.append(blender(v))
         self.weights.append(pt.w)
         self.uv.append((uv,tint))
         return len(self.xyz)-1
     def face(self,f,m,smooth=True):
+        if m[0]=="brass" and self.name in {"armor_back","mace","axe"}:m=("steel",m[1])
         self.faces.append(f)
         self.looks.append((m,smooth))
     def grid(self,rows,m,loop=False,smooth=True):
@@ -100,13 +105,17 @@ class Mesh:
             for i in range(len(a)-(not loop)):
                 k=(i+1)%len(a)
                 self.face([a[i],a[k],b[k],b[i]],m(i,j) if callable(m) else m,smooth)
-    def patch(self,func,m,nu=16,nv=6,depth=.006,loop=False,smooth=True,uvscale=(1,1),shade=True):
+    def patch(self,func,m,nu=16,nv=6,depth=.006,loop=False,smooth=True,uvscale=(1,1),shade=True,lining=None):
         U=series(nu)[:-1] if loop else series(nu)
         front,back=[],[]
+        first=len(self.faces)
         for j,v in enumerate(series(nv)):
             a,b=[],[]
             for i,u in enumerate(U):
                 pt=func(u,v)
+                if i==nu//2 and j==nv//2:
+                    center=first+j*nu+i
+                    outward=blender(pt.n)
                 t=1
                 if shade:
                     t=(.77+.23*sin(pi*v)**.52)*(.90+.10*sin(pi*u)**.5 if not loop else 1)
@@ -117,12 +126,13 @@ class Mesh:
             front.append(a)
             back.append(b)
         self.grid(front,m,loop,smooth)
-        if not depth:return
-        edge=m(0,0) if callable(m) else m
-        self.grid(back,edge,loop,smooth)
-        for i in (0,-1):
-            self.grid([front[i],back[i]],edge,loop,False)
-            if not loop:self.grid([[a[i],b[i]] for a,b in zip(front,back)],edge,False,False)
+        if depth:
+            edge=m(0,0) if callable(m) else m
+            self.grid(back,lining or edge,loop,smooth)
+            for i in (0,-1):
+                self.grid([front[i],back[i]],edge,loop,False)
+                if not loop:self.grid([[a[i],b[i]] for a,b in zip(front,back)],edge,False,False)
+        self.panels.append((first,len(self.faces),center,outward))
     def pipe(self,path,r,m,n=7,closed=False,smooth=True,taper=1):
         rows=[]
         if closed and (path[0].p-path[-1].p).length<1e-5:path=path[:-1]
@@ -190,6 +200,10 @@ class Mesh:
                 if not u or not smooth and len(coords)>4:
                     u=(v.dot(h)*1.75,v.dot(k)*1.75)
                 if wrap and u[0]==0:u=(1,u[1])
+                if self.name.startswith("armor_") and fam in ("steel","brass") and i not in self.plated:
+                    u=(.524+.45*u[0],.502+.471*u[1])
+                if self.name.startswith("armor_") and fam=="leather":
+                    u=(u[0],.8125+.15625*u[1] if i in self.sewn else .015+.73*clamp(u[1]))
                 if fam=="cloth":
                     a0,b0=u
                     if self.name=="armor_back":
@@ -197,10 +211,16 @@ class Mesh:
                     else:
                         u=((3104+960*clamp(a0))/4096,b0)
                 uv.data[j].uv=u
-                col.data[j].color=(*(min(1,g*tint) for g in a),1)
+                dye=tint if isinstance(tint,tuple) else (tint,tint,tint)
+                col.data[j].color=(*(min(1,g*t) for g,t in zip(a,dye)),1)
         bm=bmesh.new()
         bm.from_mesh(mesh)
-        bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces)[self.lining:])
+        faces=list(bm.faces)
+        bmesh.ops.recalc_face_normals(bm,faces=faces[self.lining:])
+        bm.normal_update()
+        for start,stop,center,outward in self.panels:
+            if faces[center].normal.dot(outward)<0:
+                bmesh.ops.reverse_faces(bm,faces=faces[start:stop])
         bm.to_mesh(mesh)
         bm.free()
         mesh.update()
@@ -235,7 +255,9 @@ def strap(g,f,v,h,leather=dark,offset=.012,buckle=.29,m=rimsteel):
         p=f(u,v)
         tangent=(f(u,v+.001).p-f(u,v-.001).p).normalized()
         return p.slide(tangent*(h*(t-.5)))+offset
-    g.patch(st,leather,28,2,.007,True,uvscale=(1,.07))
+    start=len(g.xyz)
+    g.patch(st,leather,28,2,.016,True)
+    g.sewn.update(range(start,len(g.xyz)))
     for j in [0,1]:hem(g,st,j,.0025,edgehide,True,28)
     if buckle is not None:
         p=st(buckle,.5)

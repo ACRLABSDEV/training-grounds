@@ -1,11 +1,13 @@
 from pathlib import Path
+import os
 import numpy as np
 import bpy
 from math import tau
 
 DIR = Path(__file__).resolve().parent
-CACHE = DIR / '.bakes'
-CACHE.mkdir(exist_ok=True)
+WORK = Path(os.environ.get('TRAINER_ENVIRONMENT_WORK', DIR.parents[2]/'gauntlet'/'rounds'/'r5'/'environment'))
+CACHE = WORK/'.bakes'
+CACHE.mkdir(parents=True,exist_ok=True)
 
 
 def sat(x):
@@ -84,11 +86,28 @@ def maps(color,h,rough,metal,ao):
 
 def bake(name,images):
     for role,data,q in zip(['color','normal','orm'],images,[94,96,90]):
-        save(name+'_'+role,data,q)
+        save(name+'_'+role,data,0 if data.shape[2]==4 else q)
 
 
 def coord(t):
-    return 3.72*t+9.48*t**5+26.8*t**11
+    rim = np.maximum(0,(np.abs(t)-.81)/.19)
+    return 36*t+84*np.sign(t)*rim**3
+
+
+def approach(x,y):
+    return x+.42*np.sin(.57*y+.46)+.19*np.sin(.88*y)
+
+
+def verge(x,y):
+    waves = .29*np.sin(1.31*x+.53*y)+.21*np.cos(.62*x-.98*y)+.11*np.sin(2.51*x+1.71*y)
+    south = abs(approach(x,y))-1.83+.32*np.sin(.34*y)+np.maximum(0,y+3)
+    bell = .82*abs(x+.71*y+.55*np.cos(.48*y))-1.25+np.maximum(0,2-y)
+    shed = .79*abs(x-.77*y+.64*np.sin(y*.51))-1.37+np.maximum(0,3-y)
+    west = .86*abs(y-.54*x+.44*np.cos(x*.47))-1.18+np.maximum(0,x+2)
+    east = abs(y+.21*x+.66*np.cos(x*.57))-.96+np.maximum(0,2-x)
+    paths = np.minimum(np.minimum(south,bell),np.minimum(shed,np.minimum(west,east)))
+    clearing = np.hypot(x,y)-6.19+.38*np.cos(.68*x-.42*y)+.55*waves
+    return np.minimum(paths+waves,clearing)
 
 
 def brush_marks(n):
@@ -124,74 +143,204 @@ def brush_marks(n):
             t = angle+.1*np.sin(r)
             offset = (.12*(-1)**i)+rng.normal(0,.062)
             mark(r*np.sin(t)+offset*np.cos(t),r*np.cos(t)-offset*np.sin(t),t+rng.normal(0,.19),.076,.171,True,rng.uniform(.35,1.13))
+    for i in range(29):
+        y = -2.79-i*.54
+        x = -approach(0,y)+.13*(-1)**i+rng.uniform(-.07,.07)
+        mark(x,y,-.19*np.cos(.57*y)+rng.uniform(-.2,.2),.083,.192,True,rng.uniform(.32,.88))
     return pressure,scrape
 
 
-def earth():
+def contact_shade(axis,contacts):
+    shade = np.zeros((len(axis),len(axis)),'f')
+    for x,y,r,weight in contacts:
+        y += 1.1
+        a,b = np.searchsorted(axis,[x-r*1.56,x+r*1.56])
+        c,d = np.searchsorted(axis,[y-r*1.56,y+r*1.56])
+        u,v = (axis[None,a:b]-x)/r,(axis[c:d,None]-y)/r
+        falloff = ease(1.16-.48*(u*u+v*v))
+        shade[c:d,a:b] = np.maximum(shade[c:d,a:b],weight*falloff)
+    return shade
+
+
+def earth(contacts):
     n = 3072
     marks,scrapes = brush_marks(n)
     out = np.zeros((3,n,n,3),'B')
     axis = coord(np.arange(n,dtype='f')*2/n-1)
-    for lo in range(0,n,256):
-        start,end = max(0,lo-5),min(n,lo+261)
+    roots = contact_shade(axis,contacts)
+    for lo in range(0,n,192):
+        start,end = max(0,lo-5),min(n,lo+197)
         x,y = np.broadcast_arrays(axis[None,:],axis[start:end,None]-1.1)
         u,v = x/16,y/16
         def f(k,s=0):
             return field(u,v,k,seed=60*k+s)
-        dust = f(2218)+.47*f(4467)
-        grit = f(701)
-        clods = f(297)+.47*grit
-        ripple = f(66)+.55*f(134)+.31*clods
-        stain = f(9)+.44*f(17)+.23*f(30)+.099*ripple
-        a = u+.0017*f(33)+.00068*f(99)+.00025*clods
-        b = v+.0021*f(31)+.00083*f(114)+.00028*grit
-        split = cells(a,b,41,144)
-        hair = cells(a,b,87,113)
         radius = np.hypot(x,y)
-        wear = ease((4.62-radius+.19*stain)/1.9)
-        r = radius+.019*ripple+.035*f(16)+.006*grit
-        foot = sat(marks[start:end]*(.8+.3*clods+.29*grit))
-        chalk = sat(1.25-abs(r-4.18)/.061)+sat(1-abs(r-4.37)/.033)
-        chalk *= sat(.55+.47*f(22)-.23*ripple+.31*grit+.11*dust)
-        scuff = sat(scrapes[start:end])
-        wash = sat(.71+.41*f(13)-.31*stain+.2*clods)
-        fissure = sat(1.3-24*split)*wash+sat(1-12*hair)*sat(.47-.38*ripple)*.68
-        seams = sat(1-3*split)*wash
-        cracks = (fissure+.24*seams)*(1-.4*wear)
-        aggregate = sat((clods-1.03)*2)*sat(.85-.39*ripple)
-        speck = sat((grit+.5*dust-1.2)*1.7)
-        fine = .83+.17*f(15)-.31*wear
-        h = (1.3*ripple+.38*clods+.34*grit+.208*dust+.75*aggregate+.3*speck-1.5*cracks)*fine
-        h += .45*scuff-.99*foot
-        color = mix([107,61,44],[184,116,69],.48+(.29-.129*wear)*stain+.169*ripple+.144*wear)
-        color = mix(color,[194,148,101],sat(.14+.295*wear+.143*f(12)+.09*ripple))
-        color = mix(color,[110,96,84],sat(.139+.27*f(10)+.15*clods)*(1-wear*.75))
-        color = mix(color,[244,202,131],chalk*.86)
-        shade = (6*dust+11*grit+7*clods+5*ripple+29*aggregate+29*speck)*fine
-        shade += 22*scuff-39*foot-44*cracks+15*sat(.75+5*(radius-4.44))*sat(1-3*abs(r-4.58))
-        rough = .82+.05*ripple+.04*grit-.136*wear+.1*foot
-        apron = ease((.404*x-.915*(y+2.32)+3.3)/4.6)
-        court = ease((radius-3.2)/2.4)
-        quiet = .26+.39*apron+.104*court
-        ruts = np.sin(8.3*(r+.18*stain)+1.44*ripple)
-        silt = f(4)+.5*f(8)+.31*stain
-        dry = mix([105,72,59],[180,128,81],.61+.19*silt+.078*stain+.051*ripple)
-        dry = mix(dry,[139,128,103],sat(.24-.26*f(5)+.26*ripple))
-        rim = sat(.69+.28*f(21)+.3*wash-.29*stain+.26*grit)
-        spokes = np.cos(np.arctan2(y,x)*32+.56*ripple)
-        ticks = sat((spokes-.85)*11)*sat(1-abs(r-4.23)*4.9)
-        gauge = sat(1-abs(r-7.66)*7.4)+.51*sat(1-abs(r-7.41)*8)
-        gouge = sat(1-abs(r-4.49)*5.1)+.57*sat(1-abs(r-4.65)*7.1)
-        chalk = chalk+.61*ticks+.42*gauge
-        dry += (4*ruts*wash+rim*(25*chalk-12*gouge)+6*scuff-14*foot-14*cracks+4*clods)[...,None]
-        dry = mix(dry,[85,83,60],.38*ease((radius-7.2)/6.9)*ease(.87+.44*f(6)+.12*stain+.19*ripple))
-        h = h+.21*chalk-.35*gouge
-        color = mix(color+shade[...,None],dry,quiet)
-        relief = (1-.64*apron*ease((radius-1.82)/2.3))*.82
-        data = maps(color,h*relief,.88+.29*(rough-.8),0,1-.13*cracks-.05*foot)
+        dust = f(627)
+        grit = f(381)
+        grain = f(211)+.36*grit
+        broken = f(99)+.45*grain
+        ripple = f(41)+.44*broken
+        wash = f(12)+.47*f(23)+.26*ripple
+        seam = f(5)+.46*wash
+        silt = field(u+.071*v,v*2.6,9,seed=128)+.41*ripple
+        a = u+.0017*ripple+.0007*broken
+        b = v+.0018*f(36)+.00065*grain
+        split = cells(a,b,42,144)
+        hair = cells(a,b,84,113)
+        apron = ease((radius-2.65)/3.23)
+        quiet = .32+.34*apron
+        distance = ease((np.maximum(abs(x),abs(y))-28)/9)
+        bank = verge(x,y)
+        edge = bank+.14*wash+.091*ripple+.047*broken+.029*grain
+        grass = ease(.5+4.1*edge+.29*grit)
+        fringe = ease(.61+1.13*edge)
+        shoulder = ease((edge+1.22)*.71)
+        high = ease((edge-.14+.41*seam)*.94)
+        step = ease((radius-1.5)/2.1)
+        route = approach(x,y)+.056*wash+.022*broken
+        road = ease((-y-2.64)/2.63)
+        rut = abs(abs(route)-.862-.135*np.sin(.76*y))
+        track = road*ease(1.1-rut*3.84)*sat(.72+.25*silt-.11*broken)
+        lane = road*ease(1.05-.54*abs(route))
+        sweep = radius+.033*ripple+.056*seam+.013*grain
+        circle = ease(1-abs(sweep-4.18)*1.52)
+        turn = ease(1-abs(sweep-4.4)*7.7)*sat(.47+.39*wash+.26*silt)
+        pressure = sat(marks[start:end]*(.85+.24*grain+.24*grit))
+        scrape = sat(scrapes[start:end]*(.81+.21*broken))
+        trampled = sat(.27+.41*lane+.24*circle+.49*track+.32*turn+.38*pressure-.18*wash)
+        cuts = sat(1.24-19*split)*sat(.73-.41*wash+.18*ripple)
+        cracks = (cuts+.51*sat(1-13*hair)*sat(.51-.36*ripple))*(1-.65*trampled)
+        shale = ease((broken+.42*wash-1.01)*1.47)*(.17+.83*shoulder)
+        chip = ease((grain+.58*grit-1.13)*1.55)*sat(.49+.17*ripple+.39*shoulder)
+        pebbles = ease((grit+.43*dust-1.24)*1.4)
+        clay = mix([117,79,63],[170,112,79],sat(.53+.21*seam+.091*wash+.068*ripple))
+        clay = mix(clay,[180,146,105],trampled*.64)
+        clay = mix(clay,[133,110,96],sat(.34+.42*silt-.25*seam)*(.27+.54*apron))
+        clay = mix(clay,[102,78,66],shoulder*.76)
+        clay = mix(clay,[163,146,131],.72*shale)
+        clay += (5*broken+5*grain+6*grit+4*dust+34*chip+22*pebbles-35*cracks)[...,None]*quiet[...,None]
+        clay += (7*scrape-26*pressure-14*track-15*turn+9*circle)[...,None]
+        turf = mix([50,78,44],[111,137,65],sat(.45+.25*seam-.18*silt+.078*ripple))
+        turf = mix(turf,[158,136,67],sat(.17-.23*wash+.18*seam+.076*broken))
+        straw = field(u+.46*v+.0038*f(14),v,394,88,seed=209)
+        straw += .69*field(u-.53*v+.0021*f(22),v,323,81,seed=219)
+        hay = ease(1.45*(straw-1.47))*sat(.62+.28*ripple+.29*seam)
+        turf += (7*broken+5*grain+7*straw+4*grit+3*dust+8*high)[...,None]
+        turf = mix(turf,[201,171,83],.56*hay)
+        edgeShade = ease(1-abs(edge+.029)*6.5)
+        dry = mix(clay,[139,112,66],.57*fringe)
+        color = mix(dry,turf,grass)
+        color *= (1-.24*edgeShade-.14*track-.09*shoulder+.075*high)[...,None]
+        folds = field(u*.33,v*.33,24,seed=553)+.46*f(14)+.22*f(23)
+        upland = mix([63,87,55],[131,148,76],.48+.19*f(3)+.27*folds)
+        slate = mix([78,73,71],[164,146,123],.52+.27*folds+.17*f(11))
+        outcrop = ease((radius-25.1)/4.2)*ease(.53-.45*folds+.36*f(4))
+        upland = mix(upland,slate,outcrop)
+        distanceTint = mix([130,99,77],upland,grass)
+        color = mix(color,distanceTint,.89*distance)
+        shade = roots[start:end]
+        color *= (1-.58*shade)[...,None]
+        dirt = .61*ripple+.46*broken+.35*grain+.28*grit+.18*dust+.91*chip+.5*pebbles-1.39*cracks
+        sod = .94*ripple+.61*broken+.23*grain+.24*straw+.09*grit+.06*dust+.23*hay
+        h = dirt*quiet*(1-grass)+sod*grass+1.43*shale+1.93*grass+4.12*fringe+4.73*high
+        drift = 24+8*np.cos(.68*x-.46*y)+6*np.sin(.61*x+.73*y)
+        h += drift*ease(.13+.46*bank)*(1-distance)
+        h += 1.4*seam*step+1.2*silt*apron-1.73*track-.83*turn+.46*scrape-1.24*pressure
+        h = h*(.53-.47*distance)+.44*folds*distance
+        rough = .87+(.033*ripple+.036*grit-.1*trampled+.051*grass)*(1-distance)
+        ao = 1-(.21*cracks+.13*pressure+.18*edgeShade)*(1-distance)
+        data = maps(color,h,rough,0,ao*(1-shade))
         for j,img in enumerate(data):
-            out[j,lo:lo+256] = np.clip(img[lo-start:lo-start+256],0,255)
+            out[j,lo:lo+192] = np.clip(img[lo-start:lo-start+192],0,255)
     bake('Footwork',out)
+
+
+def needles():
+    rng = np.random.default_rng(707)
+    light = np.zeros((512,512),'f')
+    density = np.zeros_like(light)
+    def stroke(p,q,r,tint):
+        x,y = p
+        dx,dy = q-p
+        a,b = max(0,int(min(x,q[0])-r-1)),min(512,int(max(x,q[0])+r+2))
+        c,d = max(0,int(min(y,q[1])-r-1)),min(512,int(max(y,q[1])+r+2))
+        if a>=b or c>=d:
+            return
+        j,i = np.ogrid[c:d,a:b]
+        u,v = i-x,j-y
+        along = sat((u*dx+v*dy)/max(1,dx*dx+dy*dy))
+        edge = np.hypot(u-dx*along,v-dy*along)
+        ink = sat(.62+r*(1-.81*along)-edge)
+        tone = tint*(.67+.51*along)
+        light[c:d,a:b] = np.maximum(light[c:d,a:b],ink*tone)
+        density[c:d,a:b] = np.maximum(density[c:d,a:b],ink)
+    stem = np.array([256.,28.])
+    stroke(stem,np.array([255.,476.]),12,.52)
+    for j in range(8):
+        t = j/8
+        base = stem+np.array([6*np.sin(12*t),395*t])
+        for side in (-1,1):
+            arm = np.array([side*(173-114*t)*rng.uniform(.78,1.09),rng.uniform(74,126)-57*t])
+            stroke(base,base+arm,12,.58)
+            for k in range(7):
+                v = k/7
+                p = base+v*arm
+                tip = np.array([side*(1-v*.48)*rng.uniform(23,57),rng.uniform(24,59)])*(1-.4*t)
+                tip[1] *= -.52 if k%2 else 1
+                q = p+tip
+                luminance = rng.uniform(.48,1.23)*(.61+.61*v)
+                stroke(p,q,9,luminance)
+                for i in range(11):
+                    offset = p+(q-p)*rng.uniform(.02,.96)
+                    tangent = np.array([side*rng.uniform(1,26),rng.uniform(-15,21)])*(1-.38*t)
+                    stroke(offset,offset+tangent,rng.uniform(3,5.5),luminance*rng.uniform(.58,1.32))
+    y,x = np.indices(light.shape,dtype='f')/512
+    vein = field(x,y,155,211,seed=922)
+    needle = .66*light+.12*vein
+    tone = (116+113*light+17*vein+28*y)[...,None]*np.array([1,.99,.8],'f')
+    return maps(tone,needle,.83+.04*vein,0,.82+.19*light),density
+
+
+def blades():
+    rng = np.random.default_rng(114)
+    y,x = np.indices((256,512),dtype='f')
+    light = np.zeros_like(x)
+    mask = np.zeros_like(x)
+    for root,count in ((165,5),(242,7),(325,5)):
+        for i in range(count):
+            t = np.maximum(y-23,0)/rng.uniform(99,217)
+            splay = i/(count-1)-.5
+            spine = root+splay*(41+175*t)+(root-232)*.51*t+rng.uniform(-54,54)*t*t
+            half = (1-t**1.7)*rng.uniform(10,18)
+            d = x-spine
+            ink = sat(half-abs(d)+.6)
+            tint = rng.uniform(.78,1.05)*(.53+.52*t+.086*np.tanh(d))
+            light = light*(1-ink)+tint*ink
+            mask = np.maximum(mask,ink)
+    color = (115+137*light)[...,None]*np.array([.94,1,.94],'f')
+    return maps(color,.36*light,.89-.06*light,0,.93),mask
+
+
+def leaf_cluster():
+    rng = np.random.default_rng(345)
+    y,x = np.indices((256,256),dtype='f')-128
+    light = np.zeros_like(x)
+    mask = np.zeros_like(x)
+    for j in range(109):
+        a = j*2.4
+        radius = 86*np.sqrt((j+.5)/109)
+        dx,dy = x-radius*np.cos(a),y-radius*np.sin(a)
+        angle = a+rng.uniform(-1.25,1.25)
+        u = (dx*np.cos(angle)+dy*np.sin(angle))/rng.uniform(12,23)
+        v = (dy*np.cos(angle)-dx*np.sin(angle))/rng.uniform(7,14)
+        edge = abs(u)**1.39+abs(v)**1.4
+        lobes = .19*np.cos(9*u)*abs(v)
+        ink = sat(8*(1-edge+lobes))
+        brightness = rng.uniform(.42,1.17)+.17*u+.14*np.sign(v)
+        light = light*(1-ink)+brightness*ink
+        mask = np.maximum(mask,ink)
+    tone = (98+141*light)[...,None]*np.array([1,.97,.88],'f')
+    return maps(tone,light,.87-.12*light,0,.91),mask
 
 
 def workshop():
@@ -248,7 +397,21 @@ def workshop():
         tiles.append(maps(tint*tone[...,None],h,rough,metal,ao))
     for tile,dye in zip(tiles[1],weave()):
         tile[:,512:] = .5*(dye[:,::2]+dye[:,1::2])
-    bake('Joinery',[np.vstack([np.hstack([t[k] for t in tiles[j:j+2]]) for j in (0,2)]) for k in range(3)])
+    fir,mask = needles()
+    grass,tips = blades()
+    leaves,edges = leaf_cluster()
+    for tile,spray,tuft,cluster in zip(tiles[1],fir,grass,leaves):
+        tile[:256,:256] = tile[:,:512].reshape(256,4,256,2,3).mean((1,3))
+        tile[:256,256:512] = cluster
+        tile[256:512,:512] = tuft
+        tile[512:,:512] = spray
+    sheets = [np.vstack([np.hstack([t[k] for t in tiles[j:j+2]]) for j in (0,2)]) for k in range(3)]
+    coverage = np.ones((2048,2048),'f')
+    coverage[:256,1280:1536] = edges
+    coverage[256:512,1024:1536] = tips
+    coverage[512:1024,1024:1536] = mask
+    sheets[0] = np.dstack((sheets[0],255*coverage))
+    bake('Joinery',sheets)
 
 
 def weave():

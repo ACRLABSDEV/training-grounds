@@ -1,6 +1,9 @@
 const { app, BrowserWindow, Menu, net, protocol } = require("electron");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { routeShortcuts } = require("./shortcuts.cjs");
+
+app.commandLine.appendSwitch("force_high_performance_gpu");
 
 protocol.registerSchemesAsPrivileged([
   { scheme: "trainer", privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -13,8 +16,12 @@ function openWindow() {
     minWidth: 900,
     minHeight: 600,
     backgroundColor: "#101418",
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      backgroundThrottling: false,
+      sandbox: true, contextIsolation: true, nodeIntegration: false, preload: path.join(__dirname, "preload.cjs"),
+    },
   });
+  routeShortcuts(win.webContents);
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.loadURL(process.env.TRAINER_DEV_URL || "trainer://local/index.html");
 }

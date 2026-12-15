@@ -4,7 +4,7 @@ import { createSetup } from "../setup/config";
 import { wrap } from "../engine/wasmEngine";
 import { sunderChange, visibleAdvice } from "./advice";
 
-const pkg = process.cwd() + "/../engine-wasm/pkg/forever_trainer_engine";
+const pkg = (process.env.TRAINER_TEST_ENGINE ?? process.cwd() + "/../engine-wasm/pkg") + "/forever_trainer_engine";
 
 const profilePath = "../profile/profile.json";
 const runs = [1, 5, 7, 42, 99].flatMap((seed) =>

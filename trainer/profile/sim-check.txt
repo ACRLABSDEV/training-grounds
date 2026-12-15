@@ -1,9 +1,9 @@
 Slot       Item                               Enchant                      Source
 Head       Lionheart Helm                     Arcanum of Rapidity          [crafted] crafted: blacksmithing
-Neck       Mark of Fordring                                                [quest] quest: In Dreams
+Neck       Beads of Ogre Might                                             [quest] quest: Falrin's Vendetta
 Shoulder   Spaulders of Heroism                                            [vendor] vendor: Mokvar (Orgrimmar)
 Back       Howler's Furs                                                   [vendor] vendor: Pix Xizzix (Stranglethorn Vale)
-Chest      Timbermaw Tunic                    Chest - Stats                [crafted] crafted: leatherworking
+Chest      Premier Mortarplate Armor                                       [PvP rank] PvP
 Wrist      Battleborn Armbraces               Bracer - Greater Strength    [dungeon drop] drop: Warchief Rend Blackhand (Blackrock Spire)
 Hands      Gauntlets of Heroism               Gloves - Strength            [vendor] vendor: Mokvar (Orgrimmar)
 Waist      Valiant's Waistguard                                            [vendor] vendor: Pix Xizzix (Stranglethorn Vale)
@@ -11,35 +11,32 @@ Legs       Legplates of Heroism               Arcanum of Rapidity          [vend
 Feet       Battleboots of Heroism                                          [vendor] vendor: Mokvar (Orgrimmar)
 Ring 1     Cutthroat's Signet                                              [vendor] vendor: Pix Xizzix (Stranglethorn Vale)
 Ring 2     Don Julio's Band                                                [Alterac Valley reputation] vendor: Grunnda Wolfheart (Alterac Valley); vendor: Jekyll Flandring (Alterac Mountains)
-Trinket 1  Heart of Wyrmthalak                                             [dungeon drop] drop: Overlord Wyrmthalak (Blackrock Spire)
-Trinket 2  Darkmoon Card: Maelstrom                                        [quest] quest: Darkmoon Elementals Deck
+Trinket 1  Greater Insignia of the Horde                                   [no known source] no known source
+Trinket 2  Diamond Flask                                                   [quest] quest: Voodoo Feathers
 Main hand  Persuader                          Weapon - Crusader            [crafted] crafted: blacksmithing
 Off hand   Frostbite                          Weapon - Crusader            [Alterac Valley reputation] vendor: Grunnda Wolfheart (Alterac Valley); vendor: Jekyll Flandring (Alterac Mountains)
 Ranged     Bloodseeker                                                     [quest] quest: The Legend of Korrak; quest: Hero of the Frostwolf
-DPS 890.63 (+/- 0.70, 20000 iterations, 180s fights)
-Sheet: 438 strength, 338 agility, 1366 attack power, 37.90% crit, 8.00% hit, 0.00% expertise, haste x1.020
+DPS 813.10 (+/- 1.31, 5000 iterations, 180s fights)
+Sheet: 411 strength, 315 agility, 1310 attack power, 35.75% crit, 9.00% hit, 0.00% expertise, haste x1.020
 Source                          DPS   Share Per fight    Crit
-Main-hand swing               118.0   13.2%      56.7   32.6%
-Off-hand swing                116.4   13.1%      85.9   32.6%
-Execute                       110.3   12.4%      17.4   30.7%
-Windfury Totem hit            103.4   11.6%      33.8   30.7%
-Heroic Strike                  96.1   10.8%      26.5   30.8%
-Bloodthirst                    88.6    9.9%      19.3   30.7%
-Overpower                      57.9    6.5%      13.4   83.0%
-Whirlwind (main hand)          52.4    5.9%      16.1   30.7%
-Deep Wounds                    45.6    5.1%      58.8    0.0%
-Item procs                     36.8    4.1%      34.2    0.0%
-Whirlwind (off hand)           32.2    3.6%      16.1   30.8%
-Rend                           18.3    2.1%      41.9    0.0%
-Explosives                      7.6    0.9%       3.1    0.0%
-Hamstring                       7.2    0.8%      22.0   30.8%
-Rage: 2280.8 gained per fight, 4.0 wasted at the cap; Flurry up 84.2%, Enrage up 0.0%, Battle Stance 13.7% of the time
-Per fight: 9.2 Reckless Swings, 2.7 Bloodrage, 1.2 Berserker Rage, 1.0 Sunder Armor, 33.7 stance changes losing 168.9 rage
-Proc Heart of Wyrmthalak                       24.81 per fight,   19.1 DPS
-Proc Darkmoon Card: Maelstrom                  12.82 per fight,   17.7 DPS
-Proc Enchant Weapon - Crusader on Persuader     8.78 per fight,    0.0 DPS
-Proc Enchant Weapon - Crusader on Frostbite     3.94 per fight,    0.0 DPS
-Proc Battlegear of Heroism (4-piece bonus)      6.73 per fight,    0.0 DPS
+Main-hand swing               117.3   14.4%      58.9   30.4%
+Off-hand swing                111.7   13.7%      85.4   30.5%
+Execute                       107.8   13.3%      17.5   28.7%
+Windfury Totem hit            100.0   12.3%      33.9   28.7%
+Bloodthirst                    84.0   10.3%      19.2   29.0%
+Heroic Strike                  83.9   10.3%      24.0   28.8%
+Overpower                      58.2    7.2%      14.0   80.6%
+Whirlwind (main hand)          50.5    6.2%      16.2   28.8%
+Deep Wounds                    43.0    5.3%      58.7    0.0%
+Whirlwind (off hand)           31.0    3.8%      16.2   28.9%
+Rend                           18.7    2.3%      43.7    0.0%
+Hamstring                       7.0    0.9%      21.9   28.6%
+Rage: 2290.3 gained per fight, 1.6 wasted at the cap; Flurry up 82.2%, Enrage up 0.0%, Battle Stance 14.2% of the time
+Per fight: 9.4 Reckless Swings, 3.0 Bloodrage, 1.2 Berserker Rage, 1.1 Sunder Armor, 35.5 stance changes losing 162.5 rage
+Proc Enchant Weapon - Crusader on Persuader     8.85 per fight,    0.0 DPS
+Proc Enchant Weapon - Crusader on Frostbite     3.99 per fight,    0.0 DPS
+Proc Battlegear of Heroism (4-piece bonus)      6.91 per fight,    0.0 DPS
 Use  Berserking                                 1.00 per fight
 Use  Great Rage Potion                          2.00 per fight
-Use  SAF-T Clever Dynamite                      3.44 per fight
+Note: Greater Insignia of the Horde: special effect not reviewed, treated as having none (PvP Trinket (438273))
+Note: Diamond Flask: not modelled (CHUG! 363881 is a 5 s channel (the wearer cannot attack while channelling) healing 224 per second. The row also carries A_DUMMY 20 and links row 1318070 "Diamond Flask": +20 Strength for 60 s, presumably granted by the chug; when exactly is not stated.)

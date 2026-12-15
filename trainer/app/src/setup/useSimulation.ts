@@ -1,43 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { toast } from "sonner";
 import type { Expectation, TrainerConfig } from "../../../contracts/engine";
 import type { App } from "../controller";
 import type { GearCatalog } from "./catalog";
-import type { Job, Reply } from "./simulation.worker";
-
-function run<T extends GearCatalog | Expectation>(
-  request: { config: TrainerConfig } | { race: string },
-  complete: (reply: Reply<T>) => void,
-) {
-  let worker: Worker | undefined;
-  let watchdog: ReturnType<typeof setTimeout>;
-  let stopped = false;
-  function stop() {
-    if (stopped) return;
-    stopped = true;
-    clearTimeout(timer);
-    clearTimeout(watchdog);
-    worker?.terminate();
-  }
-  function finish(reply: Reply<T>) {
-    if (stopped) return;
-    stop();
-    complete(reply);
-  }
-  const timer = setTimeout(() => {
-    try {
-      worker = new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" });
-      worker.onmessage = ({ data }: MessageEvent<Reply<T>>) => finish(data);
-      worker.onerror = (event) => finish({ error: event.message || "Could not start the simulator." });
-      watchdog = setTimeout(() => finish({ error: "The simulator took more than a minute. Try again or shorten the fight." }), 60_000);
-      const url = new URL("./engine/forever_trainer_engine.js", document.baseURI).href;
-      worker.postMessage({ url, ...request } satisfies Job);
-    } catch (error) {
-      finish({ error: String(error) });
-    }
-  }, "config" in request ? 150 : 0);
-  return stop;
-}
+import type { Reply } from "./simulation.worker";
+import { run } from "./simulation";
+import { referenceKey } from "./reference";
 
 export function useCatalog(race: string) {
   const [reply, setReply] = useState<Reply<GearCatalog>>();
@@ -53,32 +21,37 @@ export function useCatalog(race: string) {
   };
 }
 
-export function usePreview(setup: App["setup"]) {
-  const [request, setRequest] = useState({ config: setup.current.config });
-  const cache = useRef(new Map<string, Expectation>());
+export function usePreview(setup: App["setup"], compare = true) {
+  const [request, setRequest] = useState({ current: setup.current });
   const [values, setValues] = useState<{ accepted?: Expectation; previous?: Expectation; baseline?: Expectation;
-    pendingPrevious?: boolean; pendingBaseline?: boolean }>({});
+    hypothetical?: Expectation; pendingHypothetical?: boolean; pendingPrevious?: boolean; pendingBaseline?: boolean }>({});
   const [rejection, setRejection] = useState<{ config: TrainerConfig; message: string }>();
   const [error, setError] = useState<string>();
   const [comparisonError, setComparisonError] = useState<string>();
   const [loading, setLoading] = useState(true);
 
   useLayoutEffect(() => {
+    if (!setup.fields.length) return;
+    let subscribed = true;
     const jobs = new Map<string, TrainerConfig>();
     const remember = (config: TrainerConfig) => {
-      const key = JSON.stringify(config);
+      const key = referenceKey(config);
       jobs.set(key, config);
       return key;
     };
-    const current = remember(request.config);
-    const baseline = remember(setup.defaults);
-    const previous = setup.previous && remember(setup.previous);
-    const results = cache.current;
-    for (const key of results.keys()) if (!jobs.has(key)) results.delete(key);
+    const { config, draft } = request.current;
+    const current = remember(config);
+    const hypothetical = draft !== config ? remember(draft) : undefined;
+    const baseline = compare ? remember(setup.defaults) : current;
+    const previous = compare && setup.previous && remember(setup.previous);
+    const results = setup.estimates;
+    if (compare) for (const key of results.keys()) if (!jobs.has(key)) results.delete(key);
     const finish = () => {
-      if (!results.has(current)) return;
+      if (!subscribed || !results.has(current)) return;
       setValues({
         accepted: results.get(current),
+        hypothetical: hypothetical ? results.get(hypothetical) : undefined,
+        pendingHypothetical: !!hypothetical && !results.has(hypothetical),
         baseline: results.get(baseline),
         previous: previous ? results.get(previous) : undefined,
         pendingPrevious: !!previous && !results.has(previous),
@@ -88,29 +61,30 @@ export function usePreview(setup: App["setup"]) {
     };
     const stops = Array.from(jobs, ([key, config]) => {
       if (results.has(key)) return;
-      return run<Expectation>({ config }, (reply) => {
+      return setup.preview(config, key, (reply) => {
         if ("error" in reply) {
+          if (!subscribed) return;
           if (key === current) {
             setError(reply.error);
             setLoading(false);
           } else setComparisonError(reply.error);
-        } else {
-          results.set(key, reply.result);
-          finish();
-        }
+        } else finish();
       });
     });
     finish();
-    return () => stops.forEach((stop) => stop?.());
-  }, [request, setup]);
+    return () => {
+      subscribed = false;
+      stops.forEach((stop) => stop?.());
+    };
+  }, [request, setup, compare]);
 
-  function change(next: TrainerConfig, confirm = false) {
+  function change(next: TrainerConfig, confirm = false, review?: boolean) {
     try {
-      if (!setup.apply(next, confirm)) {
+      if (!setup.apply(next, confirm, review)) {
         toast.error("Couldn’t save setup", { description: "Changes apply until you restart." });
       }
       setRejection(undefined);
-      setRequest({ config: next });
+      setRequest({ current: setup.current });
       setError(undefined);
       setComparisonError(undefined);
       setLoading(true);
@@ -122,8 +96,13 @@ export function usePreview(setup: App["setup"]) {
   }
 
   return {
-    config: request.config, change, ...values, error, comparisonError, loading, rejection,
+    config: request.current.draft, change, ...values, error, comparisonError, loading, rejection,
     dismiss: () => setRejection(undefined),
-    retry: () => change(request.config, setup.current.confirmed),
+    retry: () => {
+      setError(undefined);
+      setComparisonError(undefined);
+      setLoading(true);
+      setRequest({ current: request.current });
+    },
   };
 }

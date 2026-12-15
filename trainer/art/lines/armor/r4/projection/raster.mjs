@@ -12,6 +12,7 @@ const colors={
 const labels=Object.keys(colors)
 const rgb=Object.values(colors).map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)))
 const parts=["scene / background"]
+export { layer, render, combine, analyze, write, alignment, labels }
 function layer(){
  return {ids:new Uint8Array(N),parts:new Uint16Array(N),z:new Float64Array(N).fill(100)}
 }

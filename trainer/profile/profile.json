@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "capturedAt": "2026-12-14 13:01:45",
-  "bankCapturedAt": "2026-12-14 06:17:04",
+  "capturedAt": "2026-12-14 20:04:23",
+  "bankCapturedAt": "2026-12-14 19:29:18",
   "character": {
     "name": "Quanta",
     "race": "Troll",
@@ -10,20 +10,40 @@
   },
   "talents": {
     "saved": {
-      "spec": "arms",
+      "spec": "fury",
       "nodes": [
         {
-          "name": "Enrage",
-          "rank": 5,
-          "maxRanks": 5
-        },
-        {
-          "name": "Piercing Howl",
+          "name": "Death Wish",
           "rank": 1,
           "maxRanks": 1
         },
         {
-          "name": "Booming Voice",
+          "name": "Flurry",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
+          "name": "Bloodthirst",
+          "rank": 1,
+          "maxRanks": 1
+        },
+        {
+          "name": "Enrage",
+          "rank": 4,
+          "maxRanks": 5
+        },
+        {
+          "name": "Improved Execute",
+          "rank": 2,
+          "maxRanks": 2
+        },
+        {
+          "name": "Dual Wield Specialization",
+          "rank": 5,
+          "maxRanks": 5
+        },
+        {
+          "name": "Unbridled Wrath",
           "rank": 5,
           "maxRanks": 5
         },
@@ -33,39 +53,9 @@
           "maxRanks": 5
         },
         {
-          "name": "Mortal Strike",
-          "rank": 1,
-          "maxRanks": 1
-        },
-        {
-          "name": "Improved Hamstring",
-          "rank": 3,
-          "maxRanks": 3
-        },
-        {
-          "name": "Weaponmaster",
-          "rank": 5,
-          "maxRanks": 5
-        },
-        {
-          "name": "Sweeping Strikes",
-          "rank": 1,
-          "maxRanks": 1
-        },
-        {
           "name": "Impale",
           "rank": 2,
           "maxRanks": 2
-        },
-        {
-          "name": "Two-Handed Weapon Specialization",
-          "rank": 3,
-          "maxRanks": 3
-        },
-        {
-          "name": "Spearing Strike",
-          "rank": 1,
-          "maxRanks": 1
         },
         {
           "name": "Deep Wounds",
@@ -83,6 +73,11 @@
           "maxRanks": 2
         },
         {
+          "name": "Furious Precision",
+          "rank": 3,
+          "maxRanks": 3
+        },
+        {
           "name": "Improved Tactical Mastery",
           "rank": 3,
           "maxRanks": 3
@@ -93,34 +88,39 @@
           "maxRanks": 3
         },
         {
-          "name": "Deflection",
+          "name": "Improved Heroic Strike",
           "rank": 3,
-          "maxRanks": 5
+          "maxRanks": 3
         },
         {
-          "name": "Bloodthrill",
+          "name": "Improved Whirlwind",
           "rank": 2,
           "maxRanks": 2
         },
         {
-          "name": "Improved Slam",
+          "name": "Improved Berserker Rage",
           "rank": 2,
           "maxRanks": 2
+        },
+        {
+          "name": "Reckless Swings",
+          "rank": 1,
+          "maxRanks": 1
         }
       ]
     },
     "trainer": {
       "string": "30303213002-050530045122100231",
-      "origin": "assumed-standard-fury"
+      "origin": "saved"
     }
   },
   "gear": {
     "worn": [
       {
         "slot": "head",
-        "id": 16731,
-        "name": "Helm of Valor",
-        "enchant": 0,
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "enchant": 2543,
         "origin": "worn"
       },
       {
@@ -223,8 +223,15 @@
       },
       {
         "slot": "mainHand",
-        "id": 19323,
-        "name": "The Unstoppable Force",
+        "id": 22384,
+        "name": "Persuader",
+        "enchant": 1900,
+        "origin": "worn"
+      },
+      {
+        "slot": "offHand",
+        "id": 19103,
+        "name": "Frostbite",
         "enchant": 1900,
         "origin": "worn"
       },
@@ -242,121 +249,417 @@
         "id": 12640,
         "name": "Lionheart Helm",
         "enchant": 2543,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "neck",
-        "id": 15411,
-        "name": "Mark of Fordring",
+        "id": 22150,
+        "name": "Beads of Ogre Might",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "shoulder",
         "id": 226858,
         "name": "Spaulders of Heroism",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "back",
         "id": 272414,
         "name": "Howler's Furs",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "chest",
-        "id": 252484,
-        "name": "Timbermaw Tunic",
-        "enchant": 928,
-        "origin": "planned-and-owned"
+        "id": 272479,
+        "name": "Premier Mortarplate Armor",
+        "enchant": 0,
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "wrist",
         "id": 12936,
         "name": "Battleborn Armbraces",
         "enchant": 927,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "hands",
         "id": 226861,
         "name": "Gauntlets of Heroism",
         "enchant": 927,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "waist",
         "id": 272403,
         "name": "Valiant's Waistguard",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "legs",
         "id": 226859,
         "name": "Legplates of Heroism",
         "enchant": 2543,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "feet",
         "id": 226857,
         "name": "Battleboots of Heroism",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "finger1",
         "id": 272408,
         "name": "Cutthroat's Signet",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "finger2",
         "id": 19325,
         "name": "Don Julio's Band",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "trinket1",
-        "id": 22321,
-        "name": "Heart of Wyrmthalak",
+        "id": 274444,
+        "name": "Greater Insignia of the Horde",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "trinket2",
-        "id": 19289,
-        "name": "Darkmoon Card: Maelstrom",
+        "id": 20130,
+        "name": "Diamond Flask",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "mainHand",
         "id": 22384,
         "name": "Persuader",
         "enchant": 1900,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "offHand",
         "id": 19103,
         "name": "Frostbite",
         "enchant": 1900,
-        "origin": "off-hand-macro"
+        "origin": "worn",
+        "source": "equipment"
       },
       {
         "slot": "ranged",
         "id": 19107,
         "name": "Bloodseeker",
         "enchant": 0,
-        "origin": "planned-and-owned"
+        "origin": "worn",
+        "source": "equipment"
       }
-    ]
+    ],
+    "planned": [
+      {
+        "slot": "head",
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "enchant": 2543,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "neck",
+        "id": 15411,
+        "name": "Mark of Fordring",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "shoulder",
+        "id": 226858,
+        "name": "Spaulders of Heroism",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "back",
+        "id": 272414,
+        "name": "Howler's Furs",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "chest",
+        "id": 252484,
+        "name": "Timbermaw Tunic",
+        "enchant": 928,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "wrist",
+        "id": 12936,
+        "name": "Battleborn Armbraces",
+        "enchant": 927,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "hands",
+        "id": 226861,
+        "name": "Gauntlets of Heroism",
+        "enchant": 927,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "waist",
+        "id": 272403,
+        "name": "Valiant's Waistguard",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "legs",
+        "id": 226859,
+        "name": "Legplates of Heroism",
+        "enchant": 2543,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "feet",
+        "id": 226857,
+        "name": "Battleboots of Heroism",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "finger1",
+        "id": 272408,
+        "name": "Cutthroat's Signet",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "finger2",
+        "id": 19325,
+        "name": "Don Julio's Band",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "trinket1",
+        "id": 22321,
+        "name": "Heart of Wyrmthalak",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "trinket2",
+        "id": 19289,
+        "name": "Darkmoon Card: Maelstrom",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "inventory"
+      },
+      {
+        "slot": "mainHand",
+        "id": 22384,
+        "name": "Persuader",
+        "enchant": 1900,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      },
+      {
+        "slot": "offHand",
+        "id": 19103,
+        "name": "Frostbite",
+        "enchant": 1900,
+        "origin": "off-hand-macro",
+        "source": "equipment"
+      },
+      {
+        "slot": "ranged",
+        "id": 19107,
+        "name": "Bloodseeker",
+        "enchant": 0,
+        "origin": "planned-and-owned",
+        "source": "equipment"
+      }
+    ],
+    "previous": {
+      "capturedAt": "2026-12-14 18:47:38",
+      "worn": [
+        {
+          "slot": "head",
+          "id": 16731,
+          "name": "Helm of Valor",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "neck",
+          "id": 22150,
+          "name": "Beads of Ogre Might",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "shoulder",
+          "id": 226858,
+          "name": "Spaulders of Heroism",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "back",
+          "id": 272414,
+          "name": "Howler's Furs",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "chest",
+          "id": 272479,
+          "name": "Premier Mortarplate Armor",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "wrist",
+          "id": 12936,
+          "name": "Battleborn Armbraces",
+          "enchant": 927,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "hands",
+          "id": 226861,
+          "name": "Gauntlets of Heroism",
+          "enchant": 927,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "waist",
+          "id": 272403,
+          "name": "Valiant's Waistguard",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "legs",
+          "id": 226859,
+          "name": "Legplates of Heroism",
+          "enchant": 2543,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "feet",
+          "id": 226857,
+          "name": "Battleboots of Heroism",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "finger1",
+          "id": 272408,
+          "name": "Cutthroat's Signet",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "finger2",
+          "id": 19325,
+          "name": "Don Julio's Band",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "trinket1",
+          "id": 274444,
+          "name": "Greater Insignia of the Horde",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "trinket2",
+          "id": 20130,
+          "name": "Diamond Flask",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "mainHand",
+          "id": 22384,
+          "name": "Persuader",
+          "enchant": 1900,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "offHand",
+          "id": 19103,
+          "name": "Frostbite",
+          "enchant": 1900,
+          "origin": "worn",
+          "source": "equipment"
+        },
+        {
+          "slot": "ranged",
+          "id": 19107,
+          "name": "Bloodseeker",
+          "enchant": 0,
+          "origin": "worn",
+          "source": "equipment"
+        }
+      ]
+    }
   },
   "binds": [
     {
@@ -939,6 +1242,34 @@
       "slot": null,
       "paged": true,
       "origin": "client-default"
+    },
+    {
+      "key": "Q",
+      "command": "TURNLEFT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
+    },
+    {
+      "key": "E",
+      "command": "TURNRIGHT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
+    },
+    {
+      "key": "A",
+      "command": "STRAFELEFT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
+    },
+    {
+      "key": "D",
+      "command": "STRAFERIGHT",
+      "slot": null,
+      "paged": false,
+      "origin": "owner-confirmed"
     }
   ],
   "stancePages": {
@@ -1119,8 +1450,8 @@
     },
     "54": {
       "type": "macro",
-      "name": "ToSpear",
-      "id": 1310222
+      "name": "Slam",
+      "id": 11605
     },
     "55": {
       "type": "macro",
@@ -1214,10 +1545,8 @@
     },
     "73": {
       "type": "spell",
-      "name": "Slam",
-      "id": 1310200,
-      "trainerName": "Reckless Swings",
-      "trainerReason": "KeybindMap places Reckless Swings at Battle Stance, key 1."
+      "name": "Reckless Swings",
+      "id": 1329555
     },
     "74": {
       "type": "macro",
@@ -1237,7 +1566,7 @@
     "77": {
       "type": "macro",
       "name": "Strike",
-      "id": 21553
+      "id": 23894
     },
     "78": {
       "type": "macro",
@@ -1255,9 +1584,9 @@
       "id": 11597
     },
     "81": {
-      "type": "spell",
-      "name": "Sweeping Strikes",
-      "id": 12292
+      "type": "macro",
+      "name": "FearBreak",
+      "id": 18499
     },
     "82": {
       "type": "spell",
@@ -1276,10 +1605,8 @@
     },
     "85": {
       "type": "spell",
-      "name": "Slam",
-      "id": 1310200,
-      "trainerName": "Reckless Swings",
-      "trainerReason": "KeybindMap places Reckless Swings at Defensive Stance, key 1."
+      "name": "Reckless Swings",
+      "id": 1329555
     },
     "86": {
       "type": "macro",
@@ -1299,7 +1626,7 @@
     "89": {
       "type": "macro",
       "name": "Strike",
-      "id": 21553
+      "id": 23894
     },
     "90": {
       "type": "spell",
@@ -1338,10 +1665,8 @@
     },
     "97": {
       "type": "spell",
-      "name": "Slam",
-      "id": 1310200,
-      "trainerName": "Reckless Swings",
-      "trainerReason": "KeybindMap places Reckless Swings at Berserker Stance, key 1."
+      "name": "Reckless Swings",
+      "id": 1329555
     },
     "98": {
       "type": "macro",
@@ -1361,7 +1686,7 @@
     "101": {
       "type": "macro",
       "name": "Strike",
-      "id": 21553
+      "id": 23894
     },
     "102": {
       "type": "macro",
@@ -1521,7 +1846,7 @@
       "body": "#showtooltip Revenge\n/startattack\n/cast Revenge\n"
     },
     "RS_MACRO": {
-      "body": "/targetexact Lumbering Horror\n/targetexact Spirit of the Damned\n/targetexact Bone Witch\n/targetexact Teremus the Devourer\n/targetexact Magronos the Unyielding\n/targetexact Ravage\n/targetexact Clack the Reaver\n/targetexact Dreadscorn"
+      "body": ""
     },
     "SetDamage": {
       "body": "/itemrack equip Damage\n"
@@ -1554,9 +1879,7 @@
       "body": "/stopattack\n/stopcasting\n"
     },
     "Strike": {
-      "body": "#showtooltip\n/startattack\n/cast Mortal Strike\n",
-      "trainerBody": "#showtooltip\n/startattack\n/cast Bloodthirst\n",
-      "trainerReason": "KeybindMap lists Bloodthirst for the Fury Strike macro."
+      "body": "#showtooltip\n/startattack\n/cast Bloodthirst\n"
     },
     "sunder": {
       "body": "#showtooltip Sunder Armor\n/startattack\n/cast [harm] Sunder Armor\n"
@@ -2108,93 +2431,9 @@
   },
   "assumptions": [
     {
-      "id": "talents",
-      "text": "Saved build is arms.",
-      "usedInstead": "Standard dual-wield Fury 30303213002-050530045122100231.",
-      "howToConfirm": "Confirm the Fury talent string or capture a Fury snapshot."
-    },
-    {
-      "id": "strike",
-      "text": "KeybindMap lists Bloodthirst for the Fury Strike macro.",
-      "usedInstead": "Cast Bloodthirst through Strike.",
-      "howToConfirm": "Capture the bars and macros in Fury."
-    },
-    {
-      "id": "slot-73",
-      "text": "KeybindMap places Reckless Swings at Battle Stance, key 1.",
-      "usedInstead": "Use Reckless Swings in slot 73 over Slam.",
-      "howToConfirm": "Capture the bars and macros in Fury."
-    },
-    {
-      "id": "slot-85",
-      "text": "KeybindMap places Reckless Swings at Defensive Stance, key 1.",
-      "usedInstead": "Use Reckless Swings in slot 85 over Slam.",
-      "howToConfirm": "Capture the bars and macros in Fury."
-    },
-    {
-      "id": "slot-97",
-      "text": "KeybindMap places Reckless Swings at Berserker Stance, key 1.",
-      "usedInstead": "Use Reckless Swings in slot 97 over Slam.",
-      "howToConfirm": "Capture the bars and macros in Fury."
-    },
-    {
-      "id": "saved-83",
-      "text": "Death Wish is absent from the saved spellbook.",
-      "usedInstead": "Keep its saved slots for standard Fury.",
-      "howToConfirm": "Capture the bars and macros in Fury."
-    },
-    {
-      "id": "gear",
-      "text": "There is no saved Fury set.",
-      "usedInstead": "Use owned plan items, the dual off hand and worn fallbacks.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
-      "id": "gear-head",
-      "text": "Saved head is Helm of Valor.",
-      "usedInstead": "Lionheart Helm from the owned Fury plan.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
-      "id": "gear-neck",
-      "text": "Saved neck is Beads of Ogre Might.",
-      "usedInstead": "Mark of Fordring from the owned Fury plan.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
-      "id": "gear-chest",
-      "text": "Saved chest is Premier Mortarplate Armor.",
-      "usedInstead": "Timbermaw Tunic from the owned Fury plan.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
-      "id": "gear-trinket1",
-      "text": "Saved trinket1 is Greater Insignia of the Horde.",
-      "usedInstead": "Heart of Wyrmthalak from the owned Fury plan.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
-      "id": "gear-trinket2",
-      "text": "Saved trinket2 is Diamond Flask.",
-      "usedInstead": "Darkmoon Card: Maelstrom from the owned Fury plan.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
-      "id": "gear-mainHand",
-      "text": "Saved mainHand is The Unstoppable Force.",
-      "usedInstead": "Persuader from the owned Fury plan.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
-      "id": "gear-offHand",
-      "text": "Saved offHand is empty.",
-      "usedInstead": "Frostbite from the KeybindMap dual off hand.",
-      "howToConfirm": "Confirm the Fury set in the gear editor."
-    },
-    {
       "id": "consumable-27",
       "text": "Slot 27 uses Dense Dynamite.",
-      "usedInstead": "The trainer uses SAF-T Clever Dynamite by default.",
+      "usedInstead": "The trainer maps this button to SAF-T Clever Dynamite. Enable it in Setup for practice stock. The macro keeps @cursor targeting.",
       "howToConfirm": "Compare the bar with the consumables in Setup."
     },
     {
@@ -2218,7 +2457,7 @@
     {
       "id": "approach",
       "text": "Pull 1 has 505 ms between Charge and the first swing. The logs omit distance.",
-      "usedInstead": "Start 15 yards away. Walk at 7 yards per second or dash at 21. Swing on arrival at 4.5 yards.",
+      "usedInstead": "Start 15 yards away. Run at 7 yards per second. Dash at triple run speed to 4.5 yards.",
       "howToConfirm": "Compare another opening Charge from a measured distance and adjust Starting distance."
     },
     {
@@ -2226,6 +2465,30 @@
       "text": "The reference omits out-of-combat decay. Pull 4 shows Bloodrage ticking before contact.",
       "usedInstead": "Pause decay during Bloodrage. After 3 seconds plus 1 per Lingering Rage rank, lose 1 rage each second.",
       "howToConfirm": "Record rage after Bloodrage ends outside combat, with and without Lingering Rage."
+    },
+    {
+      "id": "melee-contact",
+      "text": "You confirmed you can run through the stationary dummy in combat. The logs omit facing and melee reach.",
+      "usedInstead": "Swing within 5 yards with the target in the forward 180°. Hold overdue swings until contact returns.",
+      "howToConfirm": "Compare the first swing after stepping back into range or turning back toward the target."
+    },
+    {
+      "id": "movement-controls",
+      "text": "Mouse controls and any missing movement keys use trainer defaults.",
+      "usedInstead": "W moves forward. S moves back. Space jumps. Left drag orbits the camera. Right drag steers. Hold both buttons to run. Holding the right mouse button makes turn keys strafe.",
+      "howToConfirm": "Check these movement defaults against your in-game controls."
+    },
+    {
+      "id": "repeat-cleave",
+      "text": "The logs do not show individual wheel steps for Cleave.",
+      "usedInstead": "By default, repeated wheel steps keep Cleave queued. A second key press toggles it off.",
+      "howToConfirm": "With enough rage, scroll down twice before one swing and check the queued highlight."
+    },
+    {
+      "id": "practice-stock",
+      "text": "Bag counts come from your last snapshot and exclude bank and equipped items.",
+      "usedInstead": "Setup can supply practice items separately. Other named consumables need stock in your bags.",
+      "howToConfirm": "Compare your bags with the snapshot after a refresh. Practice never consumes your items."
     }
   ],
   "gaps": [
@@ -2260,6 +2523,18 @@
       "howToConfirm": "Check the in-game setting."
     },
     {
+      "id": "sim-40",
+      "text": "Note: Greater Insignia of the Horde: special effect not reviewed, treated as having none (PvP Trinket (438273))",
+      "usedInstead": "This warning applies to the stationary simulator.",
+      "howToConfirm": "Check the active setup for practice effects."
+    },
+    {
+      "id": "sim-41",
+      "text": "Note: Diamond Flask: not modelled (CHUG! 363881 is a 5 s channel (the wearer cannot attack while channelling) healing 224 per second. The row also carries A_DUMMY 20 and links row 1318070 \"Diamond Flask\": +20 Strength for 60 s, presumably granted by the chug; when exactly is not stated.)",
+      "usedInstead": "This warning applies to the stationary simulator.",
+      "howToConfirm": "Check the active setup for practice effects."
+    },
+    {
       "id": "repeat-heroic-strike",
       "text": "Does a second Heroic Strike press cancel the first?",
       "usedInstead": "Repeating Heroic Strike keeps one strike queued.",
@@ -2278,5 +2553,70 @@
       "howToConfirm": "Press Shift+= with a strike queued. Check the highlight and both swings, then try a bare melee ability."
     }
   ],
-  "ragePotion": "great"
+  "ragePotion": "great",
+  "itemCounts": {
+    "Deep Fried Plantains": 0,
+    "Dense Dynamite": 0,
+    "Free Action Potion": 0,
+    "Frostbite": 0,
+    "Goblin Sapper Charge": 0,
+    "Great Rage Potion": 8,
+    "Greater Fire Protection Potion": 0,
+    "Greater Stoneshield Potion": 0,
+    "Hearthstone": 1,
+    "Heavy Runecloth Bandage": 0,
+    "Limited Invulnerability Potion": 0,
+    "Major Frenzy Potion": 0,
+    "Major Healing Potion": 0,
+    "Major Healthstone": 0,
+    "SAF-T Clever Dynamite": 0,
+    "Swiftness Potion": 0,
+    "The Immovable Object": 1,
+    "Thorium Grenade": 0,
+    "Tough Jerky": 0,
+    "Whipper Root Tuber": 0
+  },
+  "savedSpells": [
+    "Attack",
+    "Battle Shout",
+    "Battle Stance",
+    "Berserker Rage",
+    "Berserker Stance",
+    "Berserking",
+    "Bloodrage",
+    "Bloodthirst",
+    "Challenging Shout",
+    "Charge",
+    "Cleave",
+    "Death Wish",
+    "Defensive Stance",
+    "Demoralizing Shout",
+    "Disarm",
+    "Execute",
+    "Hamstring",
+    "Heroic Strike",
+    "Intercept",
+    "Intimidating Shout",
+    "Mocking Blow",
+    "Overpower",
+    "Pummel",
+    "Rapid Regeneration",
+    "Reckless Swings",
+    "Recklessness",
+    "Rend",
+    "Retaliation",
+    "Revenge",
+    "Shield Bash",
+    "Shield Block",
+    "Shield Wall",
+    "Shoot Bow",
+    "Shoot Crossbow",
+    "Shoot Gun",
+    "Slam",
+    "Sunder Armor",
+    "Taunt",
+    "Thunder Clap",
+    "Victory Rush",
+    "Whirlwind"
+  ]
 }

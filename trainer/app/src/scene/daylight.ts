@@ -1,6 +1,12 @@
+import { bakeClay } from "./renderClay";
+import { AUTHORED_METRES_PER_YARD, METRES_PER_YARD } from "./travel";
 import * as T from "three";
 
-const sunDirection = new T.Vector3(-7, 9, -6);
+export const yardScale = METRES_PER_YARD / AUTHORED_METRES_PER_YARD;
+export const movingDepth = { near: 32 * yardScale, far: 176 * yardScale };
+export const groundWidth = 136 * yardScale;
+
+const sunDirection = new T.Vector3(-7, 10, -7);
 const skyBreak = new T.Vector3(0.54, 0.52, 1).normalize();
 const stoneBounce = new T.Vector3(-0.12, -0.42, 1).normalize();
 
@@ -46,17 +52,52 @@ function yardReflections() {
   return map;
 }
 
+const right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), sunDirection).normalize();
+const up = new T.Vector3().crossVectors(sunDirection, right).normalize();
+
+function depthMap(shadow: T.DirectionalLightShadow, size: number) {
+  shadow.mapSize.set(size, size);
+  shadow.camera.updateProjectionMatrix();
+  const depth = new T.DepthTexture(size, size, T.UnsignedIntType);
+  depth.compareFunction = T.LessEqualCompare;
+  depth.magFilter = depth.minFilter = T.LinearFilter;
+  shadow.map = new T.WebGLRenderTarget(size, size, { format: T.RedFormat, depthTexture: depth });
+}
+
+export function fitMovingShadow(shadow: T.DirectionalLightShadow, player: T.Vector3, target: T.Vector3) {
+  const camera = shadow.camera;
+  const heroX = player.dot(right);
+  const heroY = player.dot(up) + 1.35 * up.y;
+  const bossX = target.dot(right);
+  const bossY = target.dot(up) + 1.72 * up.y;
+  const width = Math.max(18, 6.4 + Math.abs(heroX - bossX));
+  const height = Math.max(18, 6.4 + Math.abs(heroY - bossY));
+  const stepX = width / shadow.mapSize.x;
+  const stepY = height / shadow.mapSize.y;
+  const x = Math.round(0.5 * (heroX + bossX) / stepX) * stepX;
+  const y = Math.round(0.5 * (heroY + bossY) / stepY) * stepY;
+  if (camera.left === x - width / 2 && camera.top === y + height / 2 &&
+      camera.right === x + width / 2 && camera.bottom === y - height / 2) return;
+  camera.left = x - width / 2;
+  camera.right = x + width / 2;
+  camera.top = y + height / 2;
+  camera.bottom = y - height / 2;
+  camera.updateProjectionMatrix();
+}
+
 export function daylight(scene: T.Scene, renderer?: T.WebGLRenderer | null) {
   scene.background = new T.Color(0x96afc7);
-  scene.fog = new T.Fog(0x334360, 15, 42);
-  const sun = new T.DirectionalLight(0xffe1b9, 4.05);
-  sun.position.copy(sunDirection).multiplyScalar(2);
+  scene.fog = new T.Fog(0x52769b, 15 * yardScale, 42 * yardScale);
+  const sun = new T.DirectionalLight(0xffe2bd, 4.1);
+  sun.position.copy(sunDirection).multiplyScalar(8 * yardScale);
   sun.castShadow = true;
   const yard = sun.shadow;
-  yard.mapSize.set(3072, 3072);
-  yard.normalBias = 0.015;
-  yard.bias = -0.000065;
-  Object.assign(yard.camera, { left: -19, right: 19, top: 19, bottom: -19, far: 54 });
+  yard.normalBias = 0.036 * yardScale;
+  yard.bias = -0.000044;
+  const extent = 70 * yardScale;
+  Object.assign(yard.camera, {
+    left: -extent, right: extent, top: extent, bottom: -extent, near: 4 * yardScale, far: 204 * yardScale,
+  });
   const fill = new T.HemisphereLight(0xbfdcff, 0xffcf9f, 1.65);
   scene.add(sun, fill);
   if (!renderer) {
@@ -64,10 +105,11 @@ export function daylight(scene: T.Scene, renderer?: T.WebGLRenderer | null) {
     return;
   }
 
+  depthMap(yard, Math.min(renderer.capabilities.maxTextureSize, 3072));
   yard.autoUpdate = false;
   yard.needsUpdate = true;
   const cube = new T.WebGLCubeRenderTarget(256, { colorSpace: T.LinearSRGBColorSpace });
-  const camera = new T.CubeCamera(0.1, 130, cube);
+  const camera = new T.CubeCamera(0.1, 340 * yardScale, cube);
   camera.position.set(0, 1.6, 1.15);
   camera.update(renderer, scene);
   const generator = new T.PMREMGenerator(renderer);
@@ -81,17 +123,16 @@ export function daylight(scene: T.Scene, renderer?: T.WebGLRenderer | null) {
   const moving = yard.clone();
   sun.shadow = moving;
   moving.autoUpdate = true;
-  moving.mapSize.set(1536, 1536);
-  moving.normalBias = 0.005;
-  moving.bias = -0.000048;
-  Object.assign(moving.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 17, far: 34 });
-  return yard;
+  moving.intensity = 0.93;
+  moving.normalBias = 0.011;
+  moving.bias = -0.000013 / yardScale;
+  Object.assign(moving.camera, { left: -5, right: 5, top: 5, bottom: -5, ...movingDepth });
+  depthMap(moving, 1024);
+  return { yard, moving };
 }
 
-const groundWidth = 76;
-
-export function groundVisibility(renderer: T.WebGLRenderer, terrain: T.Mesh, shadow: T.DirectionalLightShadow, clay: T.MeshStandardMaterial) {
-  const size = 1536;
+export function groundVisibility(renderer: T.WebGLRenderer, terrain: T.Mesh, shadow: T.DirectionalLightShadow) {
+  const size = 2048;
   const mask = new T.WebGLRenderTarget(size, size, {
     format: T.RedFormat,
     depthBuffer: false,
@@ -163,7 +204,7 @@ export function groundVisibility(renderer: T.WebGLRenderer, terrain: T.Mesh, sha
       }
     `,
   });
-  const detail = new T.WebGLRenderTarget(192, 192, {
+  const detail = new T.WebGLRenderTarget(768, 768, {
     format: T.RGBAFormat,
     depthBuffer: false,
     wrapS: T.RepeatWrapping,
@@ -173,43 +214,11 @@ export function groundVisibility(renderer: T.WebGLRenderer, terrain: T.Mesh, sha
     anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()),
   });
   const prefilter = new T.ShaderMaterial({
-    uniforms: {
-      surface: { value: clay.map },
-      cavity: { value: clay.aoMap },
-      sun: { value: sunDirection },
-    },
+    uniforms: { sun: { value: sunDirection } },
     depthTest: false,
     depthWrite: false,
     vertexShader: blur.vertexShader,
-    fragmentShader: `
-      uniform sampler2D surface, cavity;
-      uniform vec3 sun;
-      varying vec2 point;
-      vec4 clayValue(vec2 offset) {
-        vec2 sampleUV = (320.0 + 192.0 * offset) / 3072.0;
-        vec3 color = textureLod(surface, sampleUV, 0.0).rgb;
-        float grain = log2((dot(color, vec3(0.2126, 0.7152, 0.0722)) + 0.012) / 0.16);
-        vec2 uv = (vec2(454.0, 414.0) + 192.0 * offset) / 3072.0;
-        vec2 stepToSun = normalize(sun.xz) * (1.8 / 3072.0);
-        float crease = smoothstep(0.095, 0.23, 1.0 - textureLod(cavity, uv, 0.36).r);
-        float bank = smoothstep(0.095, 0.23, 1.0 - textureLod(cavity, uv + stepToSun, 0.36).r);
-        vec2 pore = (vec2(392.0, 382.0) + 192.0 * offset) / 3072.0;
-        float hollow = smoothstep(0.041, 0.148, 1.0 - textureLod(cavity, pore, 0.3).r);
-        float lit = smoothstep(0.041, 0.148, 1.0 - textureLod(cavity, pore + mat2(0.842, 0.54, -0.54, 0.842) * stepToSun, 0.3).r);
-        float scale = log2((dot(textureLod(surface, pore, 0.75).rgb, vec3(0.2126, 0.7152, 0.0722)) + 0.012) / 0.16);
-        float plane = log2((dot(textureLod(surface, pore, 2.25).rgb, vec3(0.2126, 0.7152, 0.0722)) + 0.012) / 0.16);
-        return vec4(grain * 0.21, 0.40 * bank - 0.48 * crease, (lit - hollow) * 0.265, (scale - plane) * 0.432);
-      }
-      void main() {
-        vec2 a = smoothstep(vec2(2.0 / 3.0), vec2(1.0), point);
-        vec2 b = 1.0 - a;
-        vec4 lo = mix(clayValue(point), clayValue(point - vec2(1.0, 0.0)), a.x);
-        vec4 hi = mix(clayValue(point - vec2(0.0, 1.0)), clayValue(point - 1.0), a.x);
-        vec2 power = a * a + b * b;
-        vec4 band = mix(lo, hi, a.y) * inversesqrt(power.x * power.y);
-        gl_FragColor = 0.5 + band;
-      }
-    `,
+    fragmentShader: bakeClay,
   });
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), blur);
   quad.frustumCulled = false;

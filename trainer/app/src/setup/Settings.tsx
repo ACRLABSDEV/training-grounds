@@ -154,9 +154,9 @@ export function Settings({ fields, groups, ...props }: SettingsProps & {
 }) {
   const adjusted = rangesFor(fields, props.config);
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className={groups.length > 1 ? "grid w-full min-w-0 gap-4 xl:grid-cols-2" : "flex w-full flex-col gap-4"}>
       {groups.map((group) => (
-        <Frame key={group} spacing="default">
+        <Frame key={group} spacing="default" className="min-w-0">
           <FrameHeader>
             <FrameTitle>{titles[group]}</FrameTitle>
           </FrameHeader>

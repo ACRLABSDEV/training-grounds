@@ -3,7 +3,9 @@ import subprocess
 import numpy as np
 import bpy
 import math
+import os
 
+os.environ["MAGICK_THREAD_LIMIT"]="2"
 here = Path(__file__).resolve().parent
 maps = here / "maps"
 families = ("steel", "brass", "leather", "cloth", "wood")
@@ -146,6 +148,49 @@ def materials(quick):
         link(split.outputs[1],bsdf.inputs["Roughness"])
         link(split.outputs[2],bsdf.inputs["Metallic"])
     return result
+
+def contact_shade(objects):
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    vertices=[]
+    faces=[]
+    for obj in objects:
+        mesh=obj.data
+        mesh.calc_loop_triangles()
+        offset=len(vertices)
+        vertices.extend(v.co.copy() for v in mesh.vertices)
+        faces.extend(tuple(offset+j for j in f.vertices) for f in mesh.loop_triangles)
+    tree=BVHTree.FromPolygons(vertices,faces,all_triangles=True)
+    directions=[]
+    for i in range(42):
+        y=(i+.5)/21-1
+        radius=math.sqrt(1-y*y)
+        a=i*2.39996322973
+        directions.append(Vector((radius*math.cos(a),radius*math.sin(a),y)))
+    for obj in objects:
+        mesh=obj.data
+        shade=np.empty((len(mesh.vertices),3),np.float32)
+        for v in mesh.vertices:
+            n=v.normal
+            p=v.co+n*.002
+            weight=0
+            occlusion=0
+            for ray in directions:
+                facing=n.dot(ray)
+                if facing<.035:continue
+                weight+=facing
+                hit=tree.ray_cast(p,ray,.208)[3]
+                if hit is not None:occlusion+=facing*(1-hit/.208)**1.34
+            dark=min(1,occlusion/max(.001,weight))
+            light=max(.22,1-1.17*dark)**1.18
+            shade[v.index]=(light**1.07,light,light**.9)
+        loops=np.empty(len(mesh.loops),np.int32)
+        mesh.loops.foreach_get("vertex_index",loops)
+        dye=mesh.color_attributes["Dye"].data
+        tint=np.empty((len(dye),4),np.float32)
+        dye.foreach_get("color",tint.ravel())
+        tint[:,:3]*=shade[loops]
+        dye.foreach_set("color",tint.ravel())
 
 if __name__=="__main__":
     for family in families: bake(family)

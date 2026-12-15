@@ -16,11 +16,18 @@ from frame import CHECKS, HERE, NEXT, OUT, SOURCE, put, read, reshape
 from rigio import lock_rest
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-revision = int(next((k for k in args if k.isdigit()), "7"))
+standalone = args[:1] == ["r5"]
+if standalone:
+    from r5.rebuild import destination, pin, verify
+
+    revision = 7
+    out = destination(args[1:])
+else:
+    revision = int(next((k for k in args if k.isdigit()), "7"))
+    out = HERE / "trials" / str(revision)
+    out.mkdir(exist_ok=True, parents=True)
 src = read(SOURCE / "skeleton.json")
 spec = reshape(src, revision)
-out = HERE / "trials" / str(revision)
-out.mkdir(exist_ok=True, parents=True)
 put(out / "skeleton.json", spec)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -140,7 +147,10 @@ def export():
     )
     import check
 
-    lock_rest(path, SOURCE, spec)
+    if standalone:
+        pin(path)
+    else:
+        lock_rest(path, SOURCE, spec)
     info = check.inspect(path, spec, rig, model)
 
     put(
@@ -255,4 +265,7 @@ def run():
 
 
 export()
-run()
+if standalone:
+    verify(out)
+else:
+    run()

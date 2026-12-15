@@ -10,7 +10,7 @@ from functools import lru_cache
 from paint import CACHE
 
 X,Y,Z = V((1,0,0)),V((0,1,0)),V((0,0,1))
-WOOD,END,STONE,IRON = range(4)
+WOOD,END,STONE,IRON,CLOTH,PINE,GRASS,ROWAN = range(8)
 
 
 def rot(x=0,y=0,z=0):
@@ -49,7 +49,14 @@ def mat(name,unlit):
         tex.image.colorspace_settings.name = 'sRGB'
     else:
         shader = tree.nodes['Principled BSDF']
-        wire(image('_color.jpg').outputs[0],shader.inputs['Base Color'])
+        pigment = image('_color.png' if name=='Joinery' else '_color.jpg')
+        wire(pigment.outputs[0],shader.inputs['Base Color'])
+        if name=='Joinery':
+            mask = node('ShaderNodeMath')
+            mask.operation = 'GREATER_THAN'
+            mask.inputs[1].default_value = .32
+            wire(pigment.outputs[1],mask.inputs[0])
+            wire(mask.outputs[0],shader.inputs['Alpha'])
         sep = node('ShaderNodeSeparateColor')
         wire(image('_orm.jpg').outputs[0],sep.inputs[0])
         wire(sep.outputs[1],shader.inputs['Roughness'])
@@ -72,9 +79,24 @@ def mat(name,unlit):
 def tileuv(tile,u,v):
     if tile is None:
         return u,v
-    if tile in (END,4):
-        return (.512 if tile==END else .762)+.226*u,.012+.476*v
+    if tile in (END,ROWAN):
+        return (.637 if tile==ROWAN else .512)+.101*u,.012+.101*v
+    if tile==GRASS:
+        return .512+.226*u,.137+.101*v
+    if tile==PINE:
+        return .512+.226*u,.262+.226*v
+    if tile==CLOTH:
+        return .762+.226*u,.012+.476*v
     return (.012+.5*(tile%2)+.476*u,.012+.5*(tile//2)+.476*v)
+
+
+def stoneuv(points):
+    mid = sum(points,V())/len(points)
+    u = (points[1]-points[0]).normalized()
+    v = u.cross(points[-1]-points[0]).normalized().cross(u)
+    plane = [((p-mid).dot(u),(p-mid).dot(v)) for p in points]
+    span = max(1.56,2.14*max(max(abs(x),abs(y)) for x,y in plane))
+    return [(.5+x/span,.5+y/span) for x,y in plane]
 
 
 class Mesh:
@@ -110,7 +132,7 @@ class Mesh:
         ids = [self.vert(p,color) for p in points]
         self.face(ids,tile,[(.15,.16),(.83,.12),(.82,.84),(.14,.8)][:len(ids)])
 
-    def loft(self,rows,color,tile,soft=False,caps=True):
+    def loft(self,rows,color,tile,soft=False,caps=True,buried=False):
         n = len(rows[0])
         q = rnd(.32,.94)
         x,y = rnd(0,1-q),rnd(0,.14)
@@ -119,32 +141,39 @@ class Mesh:
         for j,row in enumerate(rows):
             c = color[j] if isinstance(color,list) else color
             ids = [self.vert(p,c) for p in row]
-            if caps and j in (0,total):
+            if caps and (j==total or (j==0 and not buried)):
                 cap = END if tile==WOOD else tile
-                hx = max(.001,max(abs(p[0]) for p in row))*2.1
-                hy = max(.001,max(abs(p[1]) for p in row))*2.1
-                uv = [(.5+p[0]/hx,.5+p[1]/hy) for p in row]
-                self.face(ids if j else ids[::-1],cap,uv if j else uv[::-1])
+                if cap==STONE:
+                    uv = stoneuv([self.points[i] for i in ids])
+                else:
+                    hx = max(.001,max(abs(p[0]) for p in row))*2.1
+                    hy = max(.001,max(abs(p[1]) for p in row))*2.1
+                    uv = [(.5+p[0]/hx,.5+p[1]/hy) for p in row]
+                self.face(ids if j else ids[::-1],cap,uv if j else uv[::-1],soft and cap==STONE)
             if prev:
                 lo,hi = y+.84*(j-1)/total,y+.84*j/total
                 for i in range(n):
                     k = (i+1)%n
+                    face = (prev[i],prev[k],ids[k],ids[i])
+                    if tile==STONE:
+                        self.face(face,tile,stoneuv([self.points[index] for index in face]),soft)
+                        continue
                     if soft or n>9:
                         a,b = x+q*i/n,x+q*(i+1)/n
                     else:
                         a = (x+.421*i)%.46
                         b = a+(.46 if i%2==0 else .13)
-                    self.face((prev[i],prev[k],ids[k],ids[i]),tile,[(a,lo),(b,lo),(b,hi),(a,hi)],soft)
+                    self.face(face,tile,[(a,lo),(b,lo),(b,hi),(a,hi)],soft)
             prev = ids
 
     def profile(self,p,levels,color,tile=IRON,n=12,soft=True,caps=True):
         with self.at(p):
             self.loft([[(r*cos(tau*i/n),r*sin(tau*i/n),z) for i in range(n)] for z,r in levels],color,tile,soft,caps)
 
-    def rod(self,a,b,r,color,tile=WOOD,n=9,end=None):
+    def rod(self,a,b,r,color,tile=WOOD,n=9,end=None,caps=True):
         d = V(b)-V(a)
         with self.at(a,Z.rotation_difference(d).to_matrix().to_4x4()):
-            self.profile((0,0,0),[(0,r),(d.length,end if end!=None else r)],color,tile,n)
+            self.profile((0,0,0),[(0,r),(d.length,end if end!=None else r)],color,tile,n,caps=caps)
 
     def box(self,p,size,color,tile=WOOD,bevel=.02):
         w,d,h = size

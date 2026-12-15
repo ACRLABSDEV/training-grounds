@@ -3,8 +3,9 @@ import type { ConfigField, TrainerConfig } from "../../../contracts/engine";
 export type Value = string | number | boolean | null;
 
 export function fieldValue(config: TrainerConfig, field: ConfigField): Value {
-  const group: Record<string, Value> = config[field.group];
-  return group[field.path.split(".")[1]];
+  const group: Record<string, unknown> = config[field.group];
+  const value = group[field.path.split(".")[1]];
+  return typeof value === "number" || typeof value === "boolean" || typeof value === "string" ? value : null;
 }
 
 export function range(field: ConfigField) {
@@ -82,6 +83,11 @@ export function rowsFor(config: TrainerConfig, field: ConfigField): Row[] {
   const value = fieldValue(config, field);
   const update = (next: Value) => editField(config, field, next);
   switch (field.path) {
+    case "consumables.ragePotion":
+      return [{
+        field: { ...field, help: "Practice and its estimate use the potion on your bar. A different rank is a hypothetical comparison. None disables both." },
+        value, update,
+      }];
     case "rotation.inFront":
     case "rotation.prepull":
     case "consumables.dynamite":

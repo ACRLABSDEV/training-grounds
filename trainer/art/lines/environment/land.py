@@ -78,31 +78,67 @@ def block(m,p,size,color,a=0,chip=.18):
         m.loft(rows,[color*.39,color*.81,color*1.22],STONE)
 
 
-def crag(m,p,w,h,tint,n=8):
+def weathered(rows):
+    return [[V(p).lerp(V(row[(i+1)%len(row)]),t) for i,p in enumerate(row) for t in (.21,.79)] for row in rows]
+
+
+def crag(m,p,w,h,tint,n=8,bank=None):
     slope,lean = rnd(-.27,.31),rnd(-.34,.3)
     angle = rnd(0,tau)
-    around = [(angle+tau*(i+rnd(-.24,.24))/n,rnd(.71,1.26)) for i in range(n)]
+    around = [(angle+tau*(i+rnd(-.16,.16))/n,rnd(.85,1.19)) for i in range(n)]
+    if bank:
+        grade = bank(p[0],p[1])
+        h *= .81+.116*sin(.64*p[0]+.41*p[1])
+    start = len(m.points)
     with m.at(p):
         rows = []
-        for z,r in [(-.48,.79),(.32,1.02),(.82,.886),(1,.62)]:
+        for z,r in [(-.58,1.31 if bank else .96),(.22,1.08),(.79,.86),(1,.5)]:
             row = []
             for a,k in around:
                 x,y = r*k*cos(a),r*k*sin(a)
-                row.append((w*(x+lean*z),w*y*.86,(z+slope*x+rnd(-.11,.09))*h))
+                u,v = w*(x+lean*z),w*y*.86
+                rise = (z+slope*x+rnd(-.11,.09)*(.21 if z==1 else 1))*h
+                if bank:
+                    offset = bank(p[0]+u,p[1]+v)-grade
+                    rise += min(.24*h,offset)*min(1,1.04-z)
+                row.append((u,v,rise))
             rows.append(row)
-        m.loft(rows,[tint*.21,tint*.57,tint*.885,tint*1.21],STONE)
+        m.loft(weathered(rows) if w>1.17 else rows,[tint*.21,tint*.57,tint*1.13,tint*1.57],STONE,True,buried=True)
+    if bank:
+        lichen = rgb('86865a')
+        for i in range(start,len(m.points)):
+            x,y,z = m.points[i]
+            rise = (z-bank(x,y))/w
+            grain = sin(2.7*x+1.63*y)+.49*cos(3.91*y-1.83*x)
+            top = smooth((rise+.16*grain-.29)*1.74)
+            c = V(m.colors[i][:3]).lerp(lichen,.52*top)
+            m.colors[i] = (*(c*(.47+.83*smooth((rise+.23)*1.84)+.09*grain)),1)
 
 
 def rubble(m,x,y,z,r,color):
     angle = rnd(0,tau)
     n = choice([4,5,6])
-    around = []
+    rim = []
+    crown = []
+    color = color.lerp(rgb('ae9c87'),.42)
     for i in range(n):
         a = angle+tau*i/n
-        around.append(m.vert((x+cos(a)*r*rnd(.76,1.33),y+sin(a)*r*.83,z-r*.29),color*.45))
-    apex = m.vert((x+r*rnd(-.44,.44),y+r*.2,z+r*rnd(.18,.58)),color*1.29)
+        rim.append((cos(a)*r*rnd(.76,1.33),sin(a)*r*.81))
+    if n==4 and r>.092:
+        rim = [(.76*u+.24*rim[k][0],.76*v+.24*rim[k][1])
+               for i,(u,v) in enumerate(rim) for k in ((i-1,(i+1)%n) if i%2 else (i,))]
+        n = len(rim)
+    shift = r*rnd(-.17,.17)
+    lift = r*rnd(.19,.39)
+    foot = []
+    uv = []
+    for u,v in rim:
+        foot.append(m.vert((x+u,y+v,z-.12*r),color*.41))
+        crown.append(m.vert((x+.67*u+shift,y+.62*v,z+lift+.079*u-.061*v),color*1.32))
+        uv.append((.41+.156*u/r,.42+.156*v/r))
+    m.face(crown,STONE,uv,True)
     for i in range(n):
-        m.face((around[i-1],around[i],apex),STONE,[(.19,.46),(.26,.47),(.22,.59)])
+        m.face((foot[i-1],foot[i],crown[i],crown[i-1]),STONE,[(.19,.46),(.28,.46),(.26,.53),(.21,.53)],True)
 
 
 def scarp(m):
@@ -219,83 +255,98 @@ def broadleaf(m,x,y,z,h):
             m.face([ids[0],ids[j],ids[4],ids[k]],STONE,[(.33,.31),(.37,.46),(.33,.6),(.29,.46)],True)
 
 
-def fir(m,x,y,h,sapling=False):
-    p = V((x,y,raised(x,y)-.43))
-    lean = V((rnd(-.37,.37),rnd(-.24,.24),h))
-    m.rod(p,p+lean,h*.027,bark,WOOD,8,.023)
-    tone = choice([rgb('365849'),rgb('305848'),rgb('365454'),rgb('48653e')])*rnd(.67,1.21)
-    taper = rnd(.135,.196)
-    start = rnd(.16,.37)
+def spray(m,base,branch,side,dip,shade,twist):
+    for sign in (-1,1):
+        prev = None
+        primary = sign*cos(twist)>0
+        length = 1.07 if primary else .78+.16*sin(twist)
+        for s in ((0,.55,1) if primary else (0,1)):
+            axis = branch*(length*s)+sign*side*s*(.39+.17*sin(3*twist))
+            center = base+axis-Z*dip*(s*(1-s)+.27*sign*s*cos(7*twist))
+            roll = Z*(dip*(.29*sin(1.32*twist+4*s)+sign*.19))
+            spread = side*(.85-.18*s)+roll
+            light = shade*(.47+1.07*s)*(.93+.26*sign*sin(3.7*twist))
+            row = [m.vert(center-spread,light*.77),m.vert(center+spread,light)]
+            if prev:
+                m.face((prev[0],row[0],row[1],prev[1]),PINE,[(0,last),(0,s),(1,s),(1,last)],True)
+            prev,last = row,s
+
+
+def fir(m,x,y,h,sapling=False,height=raised):
+    p = V((x,y,height(x,y)-.43))
+    phase = .43*x-.71*y
+    vigor = .5+.5*cos(phase)
+    h *= .859+.135*vigor
+    lean = V((rnd(-.48,.48),rnd(-.34,.34),h))
+    m.rod(p,p+lean,h*.027,bark,WOOD,8,.023,False)
+    tone = choice([rgb('3b6349'),rgb('365945'),rgb('466953'),rgb('536f42')])*rnd(.86,1.16)
+    sunlit = tone.lerp(rgb('a2b376'),.31+.26*vigor)
+    taper = rnd(.204,.282)
+    start = rnd(.108,.224)
     limbs = 24 if sapling else 56
     for j in range(limbs):
         t = j/limbs
-        c = p+lean*(start+(1-start)*t)
-        a = j*2.4+rnd(-.26,.32)
-        radius = h*taper*(1-t)**.68*rnd(.63,1.26)
+        whorl = .019*sin(phase+7*tau*t)
+        c = p+lean*(start+(1-start)*t+whorl)
+        a = j*2.4+rnd(-.26,.32)+phase
+        radius = h*taper*(1-t)**(.54+.18*vigor)*rnd(.79,1.19)
         u = V((cos(a),sin(a),0))*radius
         w = V((-sin(a),cos(a),0))*radius
-        e = c+u+Z*radius*rnd(-.44,.11)
-        b = c+Z*(.071*h+.19*radius)
-        shade = tone*rnd(.74,1.27)*(1+.57*t)
-        main = [m.vert(q,shade*k) for q,k in [(b,.59),(c,.41),(e,1.24)]]
-        m.face(main,STONE,[(.13,.11),(.1,.2),(.29,.3)])
-        for side in (-1,1):
-            q = [main[0]]
-            for k in range(1 if sapling else 3):
-                d = .18*k
-                limb = c.lerp(e,d+.47)
-                tip = limb+u*rnd(.129,.33)+side*w*(.43-.4*d)-Z*rnd(.009,.034)*h
-                notch = limb+side*w*.19-Z*.006*h
-                q.extend([m.vert(tip,shade*rnd(.74,1.63)),m.vert(notch,shade*.93)])
-            q.append(main[2])
-            center = m.vert(b.lerp(e,.54)+w*(.14*side),shade*1.16)
-            for k in range(1,len(q)):
-                m.face([q[k-1],q[k],center],STONE,[(.18,.22),(.19,.3),(.37,.39)],True)
-            keel = m.vert(c.lerp(e,.41)+w*(.12*side)-Z*.025*h,shade*.41)
-            for l in range(1,len(q),2):
-                m.face([keel,q[l],q[max(0,l-2)]],STONE,[(.19,.28),(.26,.36),(.29,.24)],True)
+        e = c+u+Z*radius*(rnd(-.42,-.04)+.22*t)
+        b = c+Z*(.026*h+.31*radius)
+        glow = max(0,-.76*cos(a)+.65*sin(a))*(.27+.73*t)
+        shade = tone.lerp(sunlit,glow)*rnd(.79,1.21)*(.93+.58*t)
+        for layer in range(1 if sapling else 3):
+            turn = rnd(-.18,.18)+layer*2.09
+            offset = w*sin(turn)+u*cos(turn)
+            width = w*cos(turn)-u*sin(turn)
+            fan = width*rnd(.39,.69)
+            hang = radius*rnd(.29,.64)
+            length = rnd(.87,1.36) if not layer else rnd(.63,.89)
+            anchor = b+Z*radius*rnd(-.17,.143)
+            light = shade*rnd(.86,1.21)
+            spray(m,anchor,length*offset+Z*(e.z-anchor.z),fan,hang,light,a+layer)
+            if sapling and (j%3==1 or j>20):
+                spray(m,b,-.76*offset+Z*(c.z-b.z)-.21*fan,-fan*.88,hang,light*.89,a+2.42)
 
 
-def rowan(m,x,y,h):
-    p = V((x,y,raised(x,y)-.43))
+def rowan(m,x,y,h,height=raised,clusters=9):
+    p = V((x,y,height(x,y)-.43))
     trunk = p+Z*h*.43
-    m.rod(p,trunk,h*.047,bark,WOOD,9,h*.027)
+    m.rod(p,trunk,h*.047,bark,WOOD,9,h*.027,False)
     for i in range(9):
         a = 2.4*i
         d = V((cos(a),sin(a),0))
         b = p.lerp(trunk,rnd(.62,1))
         elbow = trunk+d*h*rnd(.07,.19)+Z*h*rnd(.049,.19)
-        m.rod(b,elbow,h*.023,bark,WOOD,7,h*.013)
+        m.rod(b,elbow,h*.023,bark,WOOD,7,h*.013,False)
         for j in range(3):
             tip = elbow+d*h*rnd(.051,.221)+Z*h*rnd(.096,.3)
             if i==8:
                 tip.z += h*.165
             tip.x += rnd(-.56,.56)
-            m.rod(elbow,tip,h*.014,bark,WOOD,6,.021)
+            m.rod(elbow,tip,h*.014,bark,WOOD,6,.021,False)
             color = choice([rgb('b0761c'),rgb('914622'),rgb('de9d2d'),rgb('967d32')])
-            for k in range(9):
+            for k in range(clusters):
                 center = tip+V((rnd(-1,1),rnd(-1,1),rnd(-.58,.56)))*h*.108
                 tint = color*rnd(.6,1.19)*(1+(center.z-tip.z)*1.13)
                 a = rnd(0,tau)
                 e = V((cos(a),sin(a),rnd(-.81,.85)))
                 w = V((-sin(a),cos(a),rnd(-.5,.5)))
-                r = h*rnd(.048,.079)
-                ids = [m.vert(center+Z*r*.39,tint*1.24)]
+                r = h*rnd(.06,.09)
                 for t in range(7):
                     bearing = t*tau/7
-                    edge = (cos(bearing)*e+sin(bearing)*w)*r*rnd(.71,1.1)
-                    ids.append(m.vert(center+edge+Z*r*rnd(-.6,.4),tint*rnd(.46,1.24)))
-                for t in range(7):
-                    m.face([ids[0],ids[t+1],ids[(t+1)%7+1]],STONE,[(.4,.6),(.3,.38),(.48,.39)],True)
-                for j in range(4):
-                    a = rnd(0,tau)
-                    pos = center+r*(w*cos(a)+e*sin(a))
-                    v = (e*rnd(-1,1)+w*rnd(-1,1)-Z*rnd(-.38,1))*r*.64
-                    dx = (w*cos(a)+e*sin(a))*r*.27
-                    mid = pos+v*.47+Z*r*.11
-                    ids = [m.vert(pt,tint*k) for pt,k in [(pos,.51),(pos+dx+v*.4,.89),(mid,1.73),(pos+v,1.31),(pos-dx+v*.62,.73)]]
-                    for j in range(4):
-                        m.face([ids[2],ids[[0,1,3,4][j]],ids[[1,3,4,0][j]]],STONE,[(.18,.22),(.19,.3),(.37,.39)],True)
+                    radial = cos(bearing)*e+sin(bearing)*w
+                    across = cos(bearing)*w-sin(bearing)*e
+                    pos = center+r*(rnd(.36,.89)*radial+rnd(-.31,.39)*Z)
+                    v = r*.48*radial
+                    dx = r*.44*across
+                    if t%2==0:
+                        dx += Z*r*rnd(-.28,.28)
+                        v += r*(e*rnd(-.19,.19)+w*rnd(-.19,.19)+Z*rnd(-.48,.39))
+                    autumn = tint.lerp(rgb('d79c2d') if t%3 else rgb('993517'),.26)*rnd(.67,1.43)
+                    spray = [(pos-v-dx,.61),(pos-v+dx,.93),(pos+v+dx,1.57),(pos+v-dx,1.29)]
+                    m.face([m.vert(pt,autumn*strength) for pt,strength in spray],ROWAN,[(0,0),(1,0),(1,1),(0,1)],True)
 
 def flax(m):
     for j in range(84):
@@ -319,9 +370,10 @@ def flax(m):
 
 
 class Wind(Mesh):
-    def __init__(self):
+    def __init__(self,height=raised):
         super().__init__('Boughs, grass, bell pull and banners')
         self.hanging = None
+        self.height = height
 
     def attach(self,banners):
         self.cloth = len(self.points)
@@ -332,7 +384,7 @@ class Wind(Mesh):
         obj = super().finish()
         xyz = np.array(self.points,'f')
         x,y,z = xyz.T
-        ground = np.array([raised(a,b) for a,b in np.round(xyz[:,:2],1)])
+        ground = np.array([self.height(float(a),float(b)) for a,b in np.round(xyz[:,:2],1)])
         rise = np.maximum(z-ground,0)
         root = np.minimum(rise/.61,1)
         strength = (.06+.012*rise)*root
@@ -384,10 +436,9 @@ def meadow(m):
         fir(m,*site(s,d),h)
 
 
-def shade_grid(meshes,n):
-    t = np.linspace(-1,1,n+1)
-    axis = 19*t+5.9*t**5+12.1*t**13
-    height = np.array([[raised(x,y) for x in axis] for y in axis])
+def shade_grid(meshes,axis,height_at):
+    n = len(axis)-1
+    height = np.array([[height_at(x,y) for x in axis] for y in axis])
     ambient = np.zeros_like(height)
     foundation = np.zeros_like(height)
     for m in meshes:
@@ -406,27 +457,34 @@ def shade_grid(meshes,n):
     return axis,height,(1-.58*contact-.27*blur(contact,32))*np.maximum(.24,pads)
 
 
-def ground(meshes):
+def clay(x,y):
+    r = hypot(x,y)
+    green = turf(x,y)
+    tint = V((.858,.745,.682)).lerp(V((.22,.51,.154)),green)
+    s,d = runway(x,y)
+    tint *= 1-.26*smooth((r-4)/3)
+    tint *= 1-.65*smooth((r-1.38)/1.69)*(1-smooth((r-4.49)/2.73))
+    tint *= 1-.41*smooth((-d-2.1)*.21)
+    tint *= 1-.23*smooth((r-1.9)*.27)*smooth((d+4)*.38)
+    tint *= 1-.64*exp(-((x+2.1)/5.36)**2-((y-8.06)/4.33)**2)
+    tint *= .56+.44*smooth(pad(x,y)+.71)
+    return tint*(1-.095*exp(-((r-5.2)/.49)**2))
+
+
+def ground(meshes,axis=None,height_at=raised,color=clay):
     m = Mesh('Worn clay and banks','Footwork')
-    n = 156
-    axis,height,shade = shade_grid(meshes,n)
-    sample = np.linspace(0,1,16385)
+    if axis is None:
+        t = np.linspace(-1,1,157)
+        axis = 19*t+5.9*t**5+12.1*t**13
+    n = len(axis)-1
+    axis,height,shade = shade_grid(meshes,axis,height_at)
+    sample = np.linspace(0,1,65537)
     meters = coord(2*sample-1)
     u = np.interp(axis,meters,sample)
     v = np.interp(axis+1.1,meters,sample)
     for j,y in enumerate(axis):
         for i,x in enumerate(axis):
-            r = hypot(x,y)
-            green = turf(x,y)
-            tint = V((.858,.745,.682)).lerp(V((.22,.51,.154)),green)
-            s,d = runway(x,y)
-            tint *= 1-.26*smooth((r-4)/3)
-            tint *= 1-.65*smooth((r-1.38)/1.69)*(1-smooth((r-4.49)/2.73))
-            tint *= 1-.41*smooth((-d-2.1)*.21)
-            tint *= 1-.23*smooth((r-1.9)*.27)*smooth((d+4)*.38)
-            tint *= 1-.64*exp(-((x+2.1)/5.36)**2-((y-8.06)/4.33)**2)
-            tint *= .56+.44*smooth(pad(x,y)+.71)
-            tint *= shade[j,i]*(1-.095*exp(-((r-5.2)/.49)**2))
+            tint = color(x,y)*shade[j,i]
             k = m.vert((x,y,height[j,i]),tint)
             if i and j:
                 indices = [k-n-2,k-n-1,k,k-1]

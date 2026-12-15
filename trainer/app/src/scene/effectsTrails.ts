@@ -1,7 +1,7 @@
 import * as T from "three";
 import type { EffectsSetup, SceneEvent, SceneFrame } from "../../../contracts/scene";
-import { Brush, clamp, gold, ice, type Point, white } from "./effectsBrush";
-import { churn, pivot } from "./effectsGround";
+import { Brush, clamp, gold, type Point } from "./effectsBrush";
+import { pivot } from "./effectsGround";
 
 interface Take {
   markers: {
@@ -28,8 +28,7 @@ const fallbackTips: Record<string, number> = {
   sword: 0.961,
 };
 
-function edge(socket?: T.Object3D) {
-  const item = socket?.children.find((node) => !("isBone" in node));
+function edge(item?: T.Object3D) {
   if (!item || /shield/i.test(item.name)) return;
   let base: T.Object3D | undefined, tip: T.Object3D | undefined;
   item.traverse((node) => {
@@ -49,49 +48,88 @@ function edge(socket?: T.Object3D) {
   };
 }
 
-function ribbon(b: Brush, socket: T.Object3D | undefined, tint: number) {
+function ribbon(b: Brush, socket: T.Object3D | undefined) {
   const samples: Sample[] = [];
-  const pool: Sample[] = [];
+  const pool: Sample[] = Array.from({ length: 24 }, () => ({
+    base: new T.Vector3(),
+    tip: new T.Vector3(),
+    time: 0,
+  }));
   let mounted: T.Object3D | undefined;
   let read: ReturnType<typeof edge>;
   function clear() {
     while (samples.length) pool.push(samples.pop()!);
   }
-  function draw(time: number, start: number, end: number) {
-    const item = socket?.children.at(-1);
+  function blade() {
+    const item = socket?.children.find(
+      node => !("isBone" in node) && !/^(dynamite|potion)$/i.test(node.name),
+    );
     if (mounted !== item) {
       clear();
       mounted = item;
-      read = edge(socket);
+      read = edge(item);
     }
-    if (!read || !item?.visible || time < start || time >= end) {
+    return item?.visible ? read : undefined;
+  }
+  function metal() {
+    const sample = blade();
+    if (!sample) return;
+    const base = b.point();
+    const tip = b.point();
+    sample({ base, tip, time: 0 });
+    return base.lerp(tip, 0.81);
+  }
+  function contact(pad: T.Object3D) {
+    const head = metal();
+    if (!head) return;
+    const spot = pad.worldToLocal(head);
+    if (Math.abs(spot.x) > 1.11 || Math.abs(spot.y) > 1.39 || Math.abs(spot.z) > 0.73) return;
+    return new T.Vector3(T.MathUtils.clamp(spot.x, -0.23, 0.23), T.MathUtils.clamp(spot.y, 0.17, 0.73), 0);
+  }
+  function draw(time: number, start: number, end: number, id: string) {
+    const sample = blade();
+    if (!sample || time < start || time >= end) {
       clear();
       return;
     }
-    const cutoff = Math.max(start, time - 0.113);
+    const tint = id === "whirlwind" ? 0x62e4ff : id === "bloodthirst" ? 0xff3583 :
+      id === "execute" ? 0xff641b : id === "heroic_strike" ? gold : 0xffedc0;
+    const strong = !id.startsWith("attack_");
+    const life = strong ? 0.086 : 0.065;
+    const cutoff = Math.max(start, time - life);
     while (samples.length && samples[0].time < cutoff) pool.push(samples.shift()!);
     if (samples.at(-1)?.time !== time)
       samples.push(pool.pop() ?? { base: new T.Vector3(), tip: new T.Vector3(), time });
     const head = samples.at(-1)!;
     head.time = time;
-    read(head);
-    const strength = clamp((end - time) / 0.045);
-    const weight = (s: Sample) => strength * (1 - (time - s.time) / 0.113) ** 2;
+    sample(head);
+    const strength = clamp((end - time) / 0.054) * (strong ? 0.93 : 0.59);
+    const weight = (s: Sample) => strength * (1 - (time - s.time) / life) ** 2;
     for (let i = 1; i < samples.length; i++) {
-      const a = samples[i - 1],
-        c = samples[i];
-      const from = weight(a),
-        to = weight(c);
-      const inset = (s: Sample, t: number) => b.point().lerpVectors(s.tip, s.base, t);
-      b.quad(a.base, a.tip, c.tip, c.base, tint, from * 0.24, to * 0.24);
-      b.quad(inset(a, 0.39), a.tip, c.tip, inset(c, 0.39), tint, from * 0.46, to * 0.46);
-      b.quad(inset(a, 0.13), a.tip, c.tip, inset(c, 0.13), tint, from, to);
-      b.stroke(a.tip, c.tip, 0.036 * from, white, to, 0.036 * to);
-      b.stroke(inset(a, 0.55), inset(c, 0.55), 0.018, tint, to);
+      const a = samples[i - 1];
+      const c = samples[i];
+      const before = samples[i - 2] ?? a;
+      const after = samples[i + 1] ?? c;
+      const from = weight(a);
+      const to = weight(c);
+      const distance = a.tip.distanceToSquared(c.tip);
+      if (distance > 3.2) continue;
+      if (distance < 0.04 || samples.length < 3) {
+        b.ribbon(a.base, a.tip, c.tip, c.base, tint, from, to);
+        continue;
+      }
+      const mid = (key: "tip" | "base") => b.point().lerpVectors(a[key], c[key], 0.5)
+        .multiplyScalar(1.125).addScaledVector(before[key], -0.0625).addScaledVector(after[key], -0.0625);
+      const base = mid("base");
+      const tip = mid("tip");
+      const strength = (from + to) * 0.5;
+      b.ribbon(a.base, a.tip, tip, base, tint, from, strength);
+      b.ribbon(base, tip, c.tip, c.base, tint, strength, to);
     }
     b.glow(head.tip, 0.165, tint, strength);
   }
-  return { draw, clear };
+  blade();
+  return { draw, clear, contact, metal };
 }
 
 export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
@@ -131,10 +169,10 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
       groups.get(take.group)!.push(take);
     }
   }
-  const right = ribbon(b, warrior.sockets.hand_r, gold);
-  const left = ribbon(b, warrior.sockets.hand_l, ice);
+  const right = ribbon(b, warrior.sockets.hand_r);
+  const left = ribbon(b, warrior.sockets.hand_l);
   const counts = { r: 0, l: 0 };
-  const windows: { start: number; end: number; hands: string[]; spin: boolean }[] = [];
+  const windows: { start: number; end: number; hands: string[]; id: string }[] = [];
   const markers = takes.get("whirlwind")!.markers;
   const plants = ["foot_l", "foot_r"].flatMap((name) => {
     const joint = warrior.bones.get(name);
@@ -147,6 +185,7 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
         start: t - markers.trail_start,
         life: Math.min(0.143, markers.trail_end - t),
         lastSpin: -Infinity,
+        grounded: false,
         origin: new T.Vector3(),
         angle: 0,
       }));
@@ -156,7 +195,7 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
     const variants = groups.get(id);
     if (variants?.length) return variants[counts[side] % variants.length];
     return (
-      takes.get(id) ??
+      takes.get(id) ?? (id === "cleave" ? takes.get("heroic_strike") : undefined) ??
       takes.get(id === "hamstring" || id === "rend" ? "attack_mh" : "strike_heavy")!
     );
   }
@@ -168,14 +207,14 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
       start: due + markers.trail_start - contact,
       end: due + markers.trail_end - contact,
       hands: trailHands ?? [side],
-      spin: id === "whirlwind",
+      id,
     };
   }
 
   function receive(event: SceneEvent) {
     let id: string;
     let side: Side = "r";
-    if (event.kind === "cast" && event.command !== "heroic_strike") id = event.command;
+    if (event.kind === "cast" && !event.queued && !/^(heroic_strike|cleave)$/.test(event.command)) id = event.command;
     else if (event.kind === "damage" && event.outcome !== "tick") {
       if (event.hand === "off" || /^(oh_white|whirlwind_oh)$/.test(event.source)) side = "l";
       id = event.source.replace(/^whirlwind_(mh|oh)$/, "whirlwind");
@@ -183,17 +222,18 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
         id = side === "r" ? "attack_mh" : "attack_oh";
     } else return;
     if (
-      !/^(attack_[mo]h|bloodthirst|whirlwind|heroic_strike|execute|overpower|hamstring|rend|sunder_armor)$/.test(
+      !/^(attack_[mo]h|bloodthirst|whirlwind|heroic_strike|cleave|slam|execute|overpower|hamstring|rend|sunder_armor)$/.test(
         id,
       )
     )
       return;
+    if (id === "slam" && event.kind === "cast") return;
     const next = window(id, side, event.contactTime);
     if (id.startsWith("attack_")) counts[side]++;
     if (
       !windows.some(
         (w) =>
-          w.spin === next.spin &&
+          w.id === next.id &&
           w.start === next.start &&
           w.end === next.end &&
           w.hands.join() === next.hands.join(),
@@ -202,13 +242,15 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
       windows.push(next);
   }
 
-  function draw({ time, snapshot }: SceneFrame, center: Point, target: Point, main: Point) {
+  function draw({ time, snapshot, world }: SceneFrame, center: Point) {
     for (let i = windows.length - 1; i >= 0; i--) if (time >= windows[i].end) windows.splice(i, 1);
     for (const side of ["r", "l"] as const) {
       const timer = side === "r" ? snapshot?.swing.main : snapshot?.swing.off;
       const next =
         side === "r" && snapshot?.heroicStrikeQueued
           ? "heroic_strike"
+          : side === "r" && snapshot?.cleaveQueued
+            ? "cleave"
           : side === "r"
             ? "attack_mh"
             : "attack_oh";
@@ -217,6 +259,8 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
       else if (snapshot?.travel) {
         const arrival = snapshot.travel.start + snapshot.travel.duration;
         remaining = side === "r" ? arrival - (snapshot.elapsed ?? snapshot.t) : Infinity;
+      } else if (snapshot?.inMelee === false || snapshot?.facingTarget === false) {
+        remaining = Infinity;
       } else if (snapshot && !snapshot.started) {
         remaining = snapshot.phase === "prepull" ? Infinity : remaining + Math.max(0, 3 - time);
       }
@@ -233,41 +277,32 @@ export function trails({ assets, warrior }: EffectsSetup, b: Brush) {
           active = w;
       }
       const stream = side === "r" ? right : left;
-      if (active && warrior.root.visible) stream.draw(time, active.start, active.end);
+      if (active && warrior.root.visible) stream.draw(time, active.start, active.end, active.id);
       else stream.clear();
     }
-    const spin = windows.find((w) => w.spin && time >= w.start);
+    const spin = windows.find((w) => w.id === "whirlwind" && time >= w.start);
     if (!spin || !warrior.root.visible) return;
-    const c = b.point().copy(center);
-    c.y += (target.y - center.y) * 0.78;
-    const r = Math.hypot(c.x - target.x, c.z - target.z) + 0.22;
-    const angle = Math.atan2(main.x - center.x, main.z - center.z);
-    const alpha = clamp((time - spin.start) / 0.06) * clamp((spin.end - time) / 0.095);
-    churn(b, center, angle, r, alpha, (time - spin.start) / (spin.end - spin.start));
+    const airborne = snapshot?.airborne ?? world?.player.grounded === false;
     for (const plant of plants) {
       const age = time - (spin.start + plant.start);
       if (age < 0 || age >= plant.life) continue;
       if (plant.lastSpin !== spin.start) {
+        plant.lastSpin = spin.start;
+        plant.grounded = !airborne;
+        if (airborne) continue;
         const p = plant.joint.getWorldPosition(plant.origin);
         p.y = center.y;
-        plant.lastSpin = spin.start;
         plant.angle = Math.atan2(p.x - center.x, p.z - center.z);
       }
-      pivot(b, plant.origin, plant.angle, age / plant.life);
-    }
-    for (let i = 0; i < 2; i++) {
-      const a = angle + Math.PI * i;
-      const color = i ? ice : gold;
-      b.ring(c, r, 0.245, color, alpha * 0.25, a - 3.6, 3.6, 0.32);
-      b.ring(c, r, 0.086, color, alpha, a - 3.23, 3.23, 0.32);
-      b.ring(c, r - 0.02, 0.032, white, alpha, a - 2.53, 2.53, 0.32);
-      b.ring(c, r + 0.13, 0.035, color, alpha * 0.92, a - 2.87, 2.23, 0.33);
+      if (plant.grounded) pivot(b, plant.origin, plant.angle, age / plant.life);
     }
   }
 
   return {
     receive,
     draw,
+    metal: (off: boolean) => (off ? left : right).metal(),
+    contact: (off: boolean, pad: T.Object3D) => (off ? left : right).contact(pad),
     reset() {
       counts.l = counts.r = windows.length = 0;
       for (const plant of plants) plant.lastSpin = -Infinity;

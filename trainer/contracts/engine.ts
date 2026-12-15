@@ -1,5 +1,64 @@
 export type Stance = "battle" | "defensive" | "berserker";
 
+export interface MotionInput {
+  forward: number;
+  strafe: number;
+  turn: number;
+  facing?: number;
+  jump?: boolean;
+  walk?: boolean;
+}
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface GroundPoint {
+  x: number;
+  z: number;
+}
+
+export interface ActorView {
+  id: "player" | "target";
+  name: string;
+  position: Vec3;
+  facing: number;
+  velocity: Vec3;
+  grounded: boolean;
+  turn: number;
+  health: number;
+  maxHealth: number;
+  auras: AuraView[];
+}
+
+export interface CastView {
+  id: string;
+  actorId: string;
+  name: string;
+  start: number;
+  duration: number;
+  interruptible: boolean;
+}
+
+export interface AreaView {
+  id: string;
+  name: string;
+  position: Vec3;
+  radius: number;
+  start: number;
+  duration: number;
+}
+
+export type EncounterTrigger = { kind: "time"; at: number } | { kind: "health"; remaining: number };
+
+export interface EncounterEvent {
+  id: string;
+  trigger: EncounterTrigger;
+  kind: "marker";
+}
+
 export interface GearEntry {
   slot: string;
   id: number;
@@ -25,10 +84,12 @@ export interface TrainerConfig {
     targetArmor: number;
     mobType: string | null;
     inFront: boolean;
+    events?: EncounterEvent[];
   };
   session: {
     queueWindowMs: number;
     autoPrepull: boolean;
+    prepullRage?: boolean;
     startingDistance?: number;
     repeatHeroicStrikeCancels?: boolean;
     stopCastingClearsQueue?: boolean;
@@ -59,6 +120,8 @@ export interface CommandInfo {
   rageCost: number | null;
   stances: Stance[] | null;
   cooldown: number;
+  minRange?: number;
+  maxRange?: number;
 }
 
 export type DenyReason =
@@ -67,6 +130,14 @@ export type DenyReason =
   | "rage"
   | "stance"
   | "out_of_range"
+  | "wrong_facing"
+  | "moving"
+  | "shield_required"
+  | "two_handed"
+  | "talent"
+  | "needs_kill"
+  | "needs_defense"
+  | "health"
   | "in_combat"
   | "traveling"
   | "no_on_use"
@@ -76,13 +147,27 @@ export type DenyReason =
   | "not_started"
   | "fight_over";
 
+export interface PressRoute {
+  sequence: number;
+  step: number;
+  key?: string;
+  slot?: number;
+  stance: Stance;
+  macro?: string;
+  source: "key" | "slot" | "target";
+}
+
 export interface PressResult {
   t: number;
   command: CommandId;
   outcome: "cast" | "queued" | "denied";
+  route?: PressRoute;
+  historyId?: number;
   clearedSwing?: CommandId;
   reason?: DenyReason;
   detail?: string;
+  clientOnly?: boolean;
+  ground?: GroundPoint;
 }
 
 export interface Timer {
@@ -95,15 +180,36 @@ export interface AuraView {
   name: string;
   remaining: number | null;
   stacks: number;
+  setting?: string;
 }
 
 export interface CommandState {
+  queueable?: boolean;
   usable: boolean;
   reason?: DenyReason;
+  underlyingReason?: DenyReason;
   cooldown: Timer;
 }
 
 export interface Snapshot {
+  warnings?: string[];
+  playerHealth?: { current: number; max: number; base: number };
+  equipment?: {
+    offHandId: number | null;
+    offHandName: string | null;
+    shield: boolean;
+    twoHanded: boolean;
+  };
+  actors?: ActorView[];
+  casts?: CastView[];
+  areas?: AreaView[];
+  inMelee?: boolean;
+  facingTarget?: boolean;
+  inFront?: boolean;
+  moving?: boolean;
+  airborne?: boolean;
+  speed?: number;
+  turning?: number;
   phase?: "prepull" | "fight";
   elapsed?: number;
   distance?: number;
@@ -133,13 +239,20 @@ export interface Snapshot {
 
 export type HitOutcome = "hit" | "crit" | "glance" | "miss" | "dodge" | "parry" | "block" | "tick";
 
-export type CombatEvent =
+export type CombatEvent = { elapsed?: number } & (
+  | { t: number; kind: "marker"; id: string; reactionAt: number }
+  | { t: number; kind: "health"; actorId: "player"; source: string; amount: number; current: number; max: number }
   | { t: number; kind: "damage"; source: string; label: string; amount: number; outcome: HitOutcome; hand?: "main" | "off" }
   | { t: number; kind: "cast"; command: CommandId; queued: boolean }
+  | { t: number; kind: "castStarted"; cast: CastView }
+  | { t: number; kind: "castEnded"; cast: CastView; interruptedBy?: string | null }
+  | { t: number; kind: "areaStarted"; area: AreaView }
+  | { t: number; kind: "areaEnded"; area: AreaView }
   | { t: number; kind: "aura"; id: string; name: string; change: "gain" | "fade" | "refresh"; on: "self" | "target" }
   | { t: number; kind: "stance"; to: Stance; rageLost: number }
   | { t: number; kind: "phase"; phase: "start" | "execute" | "end" }
-  | { t: number; kind: "denied"; command: CommandId; reason: DenyReason; detail?: string };
+  | { t: number; kind: "denied"; command: CommandId; reason: DenyReason; detail?: string; repeat?: boolean }
+);
 
 export interface SourceLine {
   source: string;
@@ -182,9 +295,40 @@ export interface TimeSpan {
   end: number;
 }
 
+export interface MotionSample {
+  t: number;
+  input: MotionInput;
+  beforePress?: number;
+}
+
+export interface CombatHistoryEntry {
+  id: number;
+  parentId?: number;
+  triggerId?: number;
+  t: number;
+  prep?: true;
+  kind: "press" | "cast" | "damage" | "proc" | "release";
+  command?: CommandId;
+  source?: string;
+  label?: string;
+  hand?: "main" | "off";
+  outcome?: string;
+  amount?: number;
+  rageBefore?: number;
+  rageAfter?: number;
+  reason?: string;
+}
+
 export interface SessionTimeline {
+  history?: CombatHistoryEntry[];
+  movement?: MotionSample[];
+  blockedSwings?: TimeSpan[];
+  outOfRange?: TimeSpan[];
+  wrongFacing?: TimeSpan[];
+  inFront?: TimeSpan[];
   pullAt?: number;
   prepPresses?: PressResult[];
+  prepCasts?: { t: number; command: CommandId; queued: boolean }[];
   executeAt: number;
   lanes: {
     command: CommandId;
@@ -212,6 +356,11 @@ export interface MomentPress {
 }
 
 export interface FindingSpan extends TimeSpan {
+  ask?: string;
+  askedAt?: number;
+  answer?: string;
+  answeredAt?: number | null;
+  cost?: string;
   ready: string;
   rage: number;
   pressedInstead: MomentPress[];
@@ -246,6 +395,7 @@ export interface SessionReport {
 }
 
 export interface Expectation {
+  config?: TrainerConfig;
   replay?: boolean;
   coachingSamples?: number;
   coachingOffset?: number;
@@ -298,9 +448,12 @@ export interface Catalog {
 
 export interface Session {
   start(): void;
-  advance(seconds: number): CombatEvent[];
+  motion?(input: MotionInput): void;
+  advance(seconds: number, intermediate?: boolean): CombatEvent[];
   press(command: CommandId): PressResult;
+  pressAt?(command: CommandId, point: GroundPoint): PressResult;
   snapshot(): Snapshot;
+  motionFrame?(): Omit<Snapshot, "commands">;
   advise(): CommandId | null;
   finish(): SessionReport;
   dispose(): void;
@@ -313,6 +466,7 @@ export interface TalentPlan {
 }
 
 export interface TrainerEngine {
+  readonly synthetic?: true;
   talentPlan?(code: string): TalentPlan;
   version(): string;
   defaultConfig(race: string): TrainerConfig;
@@ -324,8 +478,11 @@ export interface TrainerEngine {
   catalog(): Catalog;
 }
 
+export const ENGINE_ABI = 5;
+
 export const WASM_EXPORTS = {
   functions: [
+    "engine_abi() -> u32",
     "engine_version() -> string",
     "default_config(race: string) -> json TrainerConfig",
     "describe_config() -> json ConfigField[]",
@@ -338,9 +495,12 @@ export const WASM_EXPORTS = {
   sessionClass: [
     "new Session(config_json: string, seed: u32, mode: string)",
     "start()",
+    "motion(input_json: string)",
     "advance(seconds: f64) -> json CombatEvent[]",
     "press(command: string) -> json PressResult",
+    "press_at(command: string, x: f64, z: f64) -> json PressResult",
     "snapshot() -> json Snapshot",
+    "motion_frame() -> json Omit<Snapshot, 'commands'>",
     "advise() -> string | undefined",
     "finish() -> json SessionReport",
     "free()",

@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import init, * as engine from "../../../engine-wasm/pkg/forever_trainer_engine.js";
 
 const path = (name) => fileURLToPath(new URL("../../../" + name, import.meta.url));
-await init({ module_or_path: await readFile(path("engine-wasm/pkg/forever_trainer_engine_bg.wasm")) });
-const profile = JSON.parse(await readFile(path("profile/profile.json")));
+const modulePath = (process.env.TRAINER_TEST_ENGINE ?? path("engine-wasm/pkg")) + "/forever_trainer_engine";
+const engine = await import(modulePath + ".js");
+await engine.default({ module_or_path: await readFile(modulePath + "_bg.wasm") });
+const profileDirectory = process.env.TRAINER_TEST_PROFILE ?? path("profile");
+const profile = JSON.parse(await readFile(profileDirectory + "/profile.json"));
 const binary = process.argv[2] ?? path("../target/release/forever");
 const builds = [
   profile.talents.trainer.string,
@@ -54,6 +56,8 @@ function compare({
   hamstring = true, sunder = true, reaction = 0.1, rage = 50, prepull = true, racial = true,
 }) {
   const config = JSON.parse(engine.default_config(race));
+  delete config.session.startingDistance;
+  config.session.autoPrepull = true;
   config.talents = talents;
   config.useRacial = racial;
   config.gear = profile.gear.trainer.filter((piece) => piece.id > 0 && piece.origin !== "missing")
@@ -63,7 +67,7 @@ function compare({
   Object.assign(config.consumables, { ragePotion: potion, sapper, dynamite });
   Object.assign(config.rotation, { useOverpower: overpower, useRend: rend, useHamstring: hamstring,
     sunderHelp: sunder, reaction, startingRage: rage, prepull });
-  const args = ["sim", "--gear", path("profile/gear.json"), "--race", race, "--talents", talents,
+  const args = ["sim", "--gear", profileDirectory + "/gear.json", "--race", race, "--talents", talents,
     "--duration", duration, "--variation", variation, "--execute", execute, "--reaction", reaction,
     "--starting-rage", rage, "--rage-potion", potion];
   if (swap) {
@@ -92,14 +96,18 @@ function compare({
   if (Math.abs(delta) > noise) {
     const replay = JSON.parse(engine.expectation(JSON.stringify(config), 20000, 1));
     assert.ok(Math.abs(replay.dps.mean - independent.mean) <= 0.0051, "20,000-fight replay differs for " + args.join(" "));
+    console.error("20,000 seed 1 replay", replay.dps.mean, "native", independent.mean);
   }
   return [expected.dps.mean, paired.mean, independent.mean, delta, noise];
 }
 
-for (const [label, setup] of rows) {
+const startRow = Number(process.argv[3] ?? 1);
+assert.ok(Number.isInteger(startRow) && startRow >= 1 && startRow <= rows.length);
+const independentMisses = [];
+for (const [label, setup] of rows.slice(startRow - 1)) {
   const results = compare(setup);
-  if (builds.slice(1).includes(setup.talents) && !setup.swap) {
-    assert.ok(Math.abs(results[3]) <= results[4], label + " exceeds the combined 95% margin");
-  }
+  if (builds.slice(1).includes(setup.talents) && !setup.swap && Math.abs(results[3]) > results[4])
+    independentMisses.push(label);
   console.log("| " + [label, ...results.map((x) => x.toFixed(2))].join(" | ") + " |");
 }
+assert.ok(!independentMisses.length, independentMisses.join(", ") + " exceeds the combined 95% margin");

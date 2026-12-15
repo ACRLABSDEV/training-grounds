@@ -44,7 +44,9 @@ export async function offline(buffers: Buffers, input: RenderInput, volume = def
   if (!Number.isFinite(volume) || volume < 0 || volume > 100 || !notes.length) throw Error("Invalid volume or empty score");
   for (const n of notes) {
     if (!Object.hasOwn(catalog, n.kind) || !buffers[n.kind][n.variant] || !Number.isFinite(n.startTime)
-      || n.startTime < 0 || !Number.isFinite(n.gain)) throw Error("Invalid sound event");
+      || n.startTime < 0 || !Number.isFinite(n.gain)
+      || n.pan !== undefined && (!Number.isFinite(n.pan) || Math.abs(n.pan) > 1)
+      || n.span !== undefined && (!Number.isFinite(n.span) || n.span <= 0)) throw Error("Invalid sound event");
   }
   const seconds = input === "mix" ? 10 : input === "yard" || input === "banners"
     ? buffers[input][0].duration : Math.max(1, duration(notes));

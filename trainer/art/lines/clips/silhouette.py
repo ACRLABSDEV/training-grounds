@@ -7,7 +7,7 @@ import json
 import numpy as np
 from mathutils.geometry import convex_hull_2d
 from mathutils.bvhtree import BVHTree
-from asset import Glb,here,out,spec,V
+from asset import Glb,proof,out,spec,V,visual
 from probe import socket, project,scale,center,caps
 from contact import get_mesh
 
@@ -62,6 +62,14 @@ class Skin:
         self.gear={s:get_mesh(gear,k) for s,k in [('back','ranged'),('l','axe'),('r','mace')]}
         self.points={s:next(n['translation'] for n in gear.nodes if n.get('name')=='trail_tip' and n.get('extras',{}).get('model')==k) for s,k in [('l','axe'),('r','mace')]}
         self.slot={s:socket(s) for s in self.gear}
+        shield_tip=next(n['translation'] for n in gear.nodes if n.get('name')=='trail_tip' and n.get('extras',{}).get('model')=='shield')
+        self.offhand={"axe":(self.gear['l'],self.points['l'],caps['l']),"shield":(get_mesh(gear,"shield"),shield_tip,(.23,0,0))}
+        self.caps=dict(caps)
+        self.equip("axe")
+
+    def equip(self,item):
+        self.gear['l'],self.points['l'],self.caps['l']=self.offhand[item]
+        self.shield=item=="shield"
 
     def pose(self,w,delta):
         meshes={}
@@ -81,10 +89,10 @@ class Skin:
             pos=v@np.array(mat)[:3,:3].T+np.array(mat.translation)
             meshes[s]=[(pos,f)]
             if s!='back':
-                anchors[s]=dict(head=mat@V(caps[s]),tip=mat@V(self.points[s]),grip=mat.translation)
+                anchors[s]=dict(head=mat@V(self.caps[s]),tip=mat@V(self.points[s]),grip=mat.translation)
         return meshes,anchors
     def screen(self,w,meshes,anchors,view,active):
-        body=np.vstack([v for name,part in meshes.items() if name not in 'lr' for v,f in part])
+        body=np.vstack([v for name,part in meshes.items() if name not in ('l','r') for v,f in part])
         silhouette=outline(project(body,view))
         feet=project(meshes['armor_feet'][0][0],view)
         head=project(np.concatenate([v for k in ('armor_head','Reef_head','Reef_Crest') for v,f in meshes.get(k,[])]),view)
@@ -94,20 +102,21 @@ class Skin:
         shapes={}
         for s in 'lr':
             m,f=meshes[s][0]
-            cut=self.gear[s][0][:,2]>(.496 if s=='r' else .298)
+            cut=self.gear[s][0][:,0]>.1 if self.shield and s=='l' else self.gear[s][0][:,2]>(.496 if s=='r' else .298)
             hull=outline(project(m[cut],view))
             p={k:project(v,view) for k,v in anchors[s].items()}
             pose={k:v.tolist() for k,v in p.items()}
             pose['outline']=hull.tolist()
-            pose['area']=area(hull)*np.prod(scale)
-            pose['separation']=separation(hull*scale,silhouette*scale)
-            pose['rad']=np.linalg.norm((p['head']-hip)*scale)
-            pose['midRad']=np.linalg.norm((p['head']-mid)*scale)
-            pose['guardRad']=np.linalg.norm((p['head']-center)*scale)
+            units=scale if view=='critic' else np.ones(2)
+            pose['area']=float(area(hull)*np.prod(units))
+            pose['separation']=separation(hull*units,silhouette*units)
+            pose['rad']=float(np.linalg.norm((p['head']-hip)*units))
+            pose['midRad']=float(np.linalg.norm((p['head']-mid)*units))
+            pose['guardRad']=float(np.linalg.norm((p['head']-center)*units))
             points[s]=pose
             shapes[s]=outline(project(m,view))
         alt='l' if active=='r' else 'r'
-        points['otherGap']=separation(np.array(points[active]['outline'])*scale,shapes[alt]*scale)
+        points['otherGap']=separation(np.array(points[active]['outline'])*units,shapes[alt]*units)
         return points
 
     def intersect(self,meshes):
@@ -139,17 +148,18 @@ class Skin:
         return collisions
 
 def inspect(args):
-    f=here/'r4/probe.glb' if 'probe' in args else out/'warrior_clips.glb'
+    f=proof/'probe.glb' if 'probe' in args else (proof/'candidate' if 'candidate' in args else out)/'warrior_clips.glb'
     asset=Glb(f)
-    dest=here/'r4'/('subframes.json' if 'sub' in args else 'probe-measure.json' if 'probe' in args else 'screens.json')
+    dest=proof/('subframes.json' if 'sub' in args else 'probe-measure.json' if 'probe' in args else 'screens.json')
     rest={k:m.inverted() for k,m in asset.world().items()}
     skin=Skin()
-    summary=dict(hashes={p.stem:digest(p) for p in [f]+[out/(k+'.glb') for k in ['warrior_armor','warrior_body','weapons','target']]},clips={})
+    summary=dict(hashes={p.stem:digest(p) for p in [f]+[visual(k+'.glb') for k in ['warrior_armor','warrior_body','weapons','target']]},clips={})
     wanted=set(a['name'] for a in asset.doc['animations'])&set(args)
     for clip,ts,tracks in asset.clips():
         name=clip['name']
         if wanted and name not in wanted:continue
-        if not wanted and (name in ['whirlwind','rend','overpower'] or not clip['extras']['trailHands']):continue
+        if not wanted and not clip['extras']['trailHands']:continue
+        skin.equip('shield' if name in ('shield_bash','shield_block','shield_wall') else 'axe')
         active=(clip['extras']['trailHands'] or ['r'])[0]
         start,c,end=[round(clip['extras']['markers'][k]*30) for k in ['trail_start','contact','trail_end']]
         frames={}
@@ -164,14 +174,14 @@ def inspect(args):
             parts,anchors=skin.pose(world,delta)
             datum=dict()
             if start<=i<=end or i==0:
-                for view in ('critic','stage'):
+                for view in ('critic','stage','play'):
                     datum[view]=skin.screen(world,parts,anchors,view,active)
             if 'collide' in args:
                 datum['collisions']=skin.intersect(parts)
             frames[i]=datum
         summary['clips'][name]=dict(hand=active,wind=start,contact=c,finish=end,frames=frames)
         info=[]
-        for view in ['critic','stage']:
+        for view in ['critic','stage','play']:
             period=[frames[i/hz][view][active] for i in range(start*hz,end*hz+1)]
             hit=[frames[i][view][active] for i in range(c,c+5)] if c+4<=end else period
             g=frames[0][view]

@@ -58,6 +58,80 @@ def read_glb(path):
     return json.loads(raw[20 : 20 + length]), raw[28 + length :]
 
 
+def fit_head(path, manifest, origin, scale, offset, neck_share):
+    fragment = json.loads(manifest.read_bytes())
+    body = fragment["assets"]["warriorBody"]
+    doc, raw = read_glb(path)
+    blob = bytearray(raw)
+    shape = np.asarray(scale) - 1
+    bounds = []
+
+    neck_joint = [doc["nodes"][i]["name"] for i in doc["skins"][0]["joints"]].index("neck")
+
+    def vectors(index, count=3):
+        a = doc["accessors"][index]
+        view = doc["bufferViews"][a["bufferView"]]
+        assert a["type"] in ("VEC3", "VEC4")
+        dtype = np.dtype({5126: "<f4", 5121: "u1"}[a["componentType"]])
+        width = 4 if a["type"] == "VEC4" else 3
+        start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+        stride = view.get("byteStride", width * dtype.itemsize)
+        return np.ndarray((a["count"], count), dtype, blob, start, strides=(stride, dtype.itemsize))
+
+    for mesh in doc["meshes"]:
+        for part in mesh["primitives"]:
+            attrs = part["attributes"]
+            a = doc["accessors"][attrs["POSITION"]]
+            bounds.append(a)
+            if mesh["name"] not in body["regions"]["head"]:
+                continue
+            p = vectors(attrs["POSITION"])
+            neck = mesh["name"] == "Reef_head"
+            span = 0.066 if neck else 0.103
+            t = np.clip((p[:, 1] - 2.372) / span, 0, 1)
+            weight = t * t * (3 - 2 * t)
+            delta = (p - origin) * shape
+            if neck:
+                delta += offset
+            else:
+                p += offset
+            jacobian = np.eye(3) + weight[:, None, None] * np.diag(shape)
+            jacobian[:, :, 1] += delta * (6 * t * (1 - t) / span)[:, None]
+            if mesh["name"] == "Reef_Ivory":
+                side = np.sign(p[:, 0])
+                tip = np.clip((np.abs(p[:, 0]) - 0.067) / 0.17, 0, 1)
+                curl = np.tile((-0.033, 0.006, 0.053), (len(p), 1))
+                curl[:, 0] *= side
+                jacobian[:, :, 0] += curl * (side * 6 * tip * (1 - tip) / 0.17)[:, None]
+                p += curl * (tip * tip * (3 - 2 * tip))[:, None]
+            p += weight[:, None] * delta
+            a["min"], a["max"] = p.min(axis=0).tolist(), p.max(axis=0).tolist()
+            joints = vectors(attrs["JOINTS_0"], 4)
+            weights = vectors(attrs["WEIGHTS_0"], 4)
+            bound = joints == neck_joint
+            support = neck_share * weight * (bound | (weights == 0)).any(axis=1)
+            target = np.where(bound.any(axis=1), bound.argmax(axis=1), weights.argmin(axis=1))
+            rows = np.flatnonzero(support > 0)
+            index = rows, target[rows]
+            weights *= 1 - support[:, None]
+            weights[index] += support[rows]
+            joints[index] = neck_joint
+            for key in ("NORMAL", "TANGENT"):
+                if key not in attrs:
+                    continue
+                direction = vectors(attrs[key])
+                matrix = np.linalg.inv(jacobian).transpose(0, 2, 1) if key == "NORMAL" else jacobian
+                unit = np.einsum("ijk,ik->ij", matrix, direction)
+                direction[:] = unit / np.linalg.norm(unit, axis=1, keepdims=True)
+    write_glb(path, doc, blob)
+    body["bytes"] = path.stat().st_size
+    body["boundsMeters"] = {
+        "min": np.min([a["min"] for a in bounds], axis=0).tolist(),
+        "max": np.max([a["max"] for a in bounds], axis=0).tolist(),
+    }
+    manifest.write_text(json.dumps(fragment, indent=2) + "\n")
+
+
 def same_surface(candidate, current):
     if not current.exists() or current.stat().st_size != candidate.stat().st_size:
         return False
@@ -117,7 +191,9 @@ def publish(model, parts, base, regions, rig, out, work, spec, dry=False):
     for m in doc["materials"]:
         if "Strands" in m["name"]:
             m.update(alphaMode="MASK", alphaCutoff=0.41, doubleSided=True)
-    write_glb(path, doc, blob)
+    from refit import canonical
+
+    write_glb(path, doc, canonical(doc, blob, out))
     from verify import inspect
 
     info = inspect(path, spec, model, rig, mapping, out)

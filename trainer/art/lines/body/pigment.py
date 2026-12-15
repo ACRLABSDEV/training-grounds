@@ -105,7 +105,9 @@ def paint(field, seed):
     ear = mask((x - 148) / 27) * mask((y - 2170) / 24)
     basin = y - 2229 - 0.85 * (x - 150)
     wash([128, 75, 86], ear * 0.89 * mask((z - 177 + 0.73 * (x - 158)) / 15) * bell(basin / 36))
-    wash([29, 58, 86], ear * 0.75 * mask((x - 248) / 29))
+    wash([124, 194, 182], ear * 0.88 * mask((x - 204) / 32))
+    wash([210, 219, 164], ear * 0.86 * mask((x - 259) / 34))
+    wash([35, 71, 91], ear * 0.58 * brush(x - 250 - 0.29 * basin, 7, 3))
     eye = y - 2244 - 0.225 * (x - 66)
     orbit = spot(x - 66, eye, 49, 32) * face
     rim = spot(x - 66, eye, 42, 16) * face
@@ -226,6 +228,10 @@ def cards(obj, work):
 def apply_maps(model, parts, work, material):
     paths = [work / ("lagoon_" + label + ".png") for label in ["color", "normal", "orm"]]
     uv, tri, attrs, digest = geometry(model, parts, work, 4096)
+    pattern = np.empty((len(attrs), 3), "f")
+    model.data.attributes["Reef pattern"].data.foreach_get("vector", pattern.ravel())
+    attrs[:, :3] = pattern * 1000
+    digest += hashlib.sha256(pattern.tobytes()).hexdigest()
     key = hashlib.sha256(Path(__file__).read_bytes() + digest.encode()).hexdigest()
     stamp = work / "bake_hash"
     if not all(p.exists() for p in paths + [stamp]) or stamp.read_text() != key:

@@ -164,7 +164,7 @@ def eye(form, s):
     form.faces.append(last)
 
 
-def additions(spec):
+def additions(spec, revision=3):
     gaze = Form("Reef_Gaze", 0.22)
     horn = Form("Reef_Ivory", 0.41)
     detail = Form("Reef_Features", 0.66)
@@ -180,6 +180,12 @@ def additions(spec):
         def horn_tint(t, a, p):
             c = mix(color("563435"), color("d09757"), t * 4.8)
             c = mix(c, color("fff4c7"), (t - 0.16) * 1.65)
+            if revision >= 2:
+                c = mix(color("612e36"), color("c78861"), (t - 0.065) * 4.9)
+                c = mix(c, color("fff0ce"), (t - 0.19) * 2.1)
+                scar = t + 0.004 * sin(7 * a) - 0.023 * cos(a)
+                c *= 1 - 0.17 * np.exp(-((scar - 0.282) / 0.014) ** 2)
+                c *= 1 - 0.105 * np.exp(-((scar - 0.315) / 0.011) ** 2)
             return c * (0.96 + 0.04 * cos(a * 9 + t * 3) + 0.04 * sin(t * 65) + 0.025 * cos(a * 3))
 
         tusk = [
@@ -196,18 +202,39 @@ def additions(spec):
         ]
         if s < 0:
             tusk = tusk[:-2] + [(173, 2265, 456, 7.5, 7), (174, 2269, 454, 6, 5)]
-        horn.path(mirror(tusk), 20, "head", horn_tint, axis=(1, 0, 0), steps=3, flute=0.018)
+        if revision >= 2:
+            tusk = [
+                (76, 2152, 367, 22, 20),
+                (86, 2148, 389, 28, 25),
+                (98, 2138, 413, 32, 30),
+                (124, 2134, 438, 34, 33),
+                (161, 2144, 460, 34, 31),
+                (200, 2168, 479, 32, 29),
+                (234, 2200, 489, 29, 26),
+                (259, 2242, 488, 24, 21),
+                (276, 2287, 478, 17, 15),
+                (286, 2335, 463, 10, 9),
+                (287, 2387, 439, 1.8, 1.4),
+            ]
+            if s < 0:
+                tusk = tusk[:-3] + [(273, 2283, 475, 19, 16), (278, 2311, 463, 13, 11), (275, 2321, 461, 11, 9)]
+        horn.path(mirror(tusk), 20, "head", horn_tint, axis=(1, 0, 0), steps=4, flute=0.018)
+        if revision >= 2 and s < 0:
+            for tip in horn.verts[-20:]:
+                tip.z += 0.005 * sin((tip.x + 0.275) * 475) + 0.43 * (tip.y + 0.461)
         for j in range(4):
             x = 8 + 15 * j
             z = 416 - x * x * 0.0049
             y = 2133 + 0.027 * x * s + j * 0.35
+            crown = 17 if revision >= 4 and s < 0 and j in (1, 2, 3) else 12
+            chip = 1.8 if revision >= 4 and s < 0 and j == 1 else 0
             horn.path(
                 mirror(
                     [
-                        (x, y + 12, z - 2, 7.8, 7),
+                        (x, y + crown, z - 2, 7.8, 7),
                         (x, y + 6, z, 7.3, 6),
-                        (x, y + 1, z, 6.5, 5),
-                        (x, y - (6 if j == 3 else 0), z - 1, 4 if j < 3 else 1, 3),
+                        (x, y + 1 + chip, z, 6.5, 5),
+                        (x + chip, y + chip - (6 if j == 3 else 0), z - 1, 4 if j < 3 else 1, 3),
                     ]
                 ),
                 10,
@@ -238,6 +265,8 @@ def additions(spec):
             (127, 2298, 321, 5, 3),
             (146, 2307, 300, 0.5, 0.5),
         ]
+        if revision >= 2 and s > 0:
+            brow = [(a, b + 7 * sin(pi * j / 7), c - 1.0, u, v) for j, (a,b,c,u,v) in enumerate(brow)]
 
         def brow_ink(t, a, p):
             return mix(color("24152a"), color("632838"), 0.6 * t + 0.14 * cos(4 * a))

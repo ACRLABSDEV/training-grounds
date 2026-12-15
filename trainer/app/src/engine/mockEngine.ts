@@ -269,6 +269,7 @@ const createSession: TrainerEngine["createSession"] = (config, seed, mode): Sess
 };
 
 export const mockEngine: TrainerEngine = {
+  synthetic: true,
   version: () => version,
   defaultConfig: (race) => ({
     race,

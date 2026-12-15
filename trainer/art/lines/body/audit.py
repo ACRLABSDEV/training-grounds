@@ -9,10 +9,11 @@ from math import pi
 from verify import array
 from publish import read_glb
 from pose import cases, exercise, neutral, guard
+from staged import pose
+from rigio import Binary
 
 
-def run(rig, out, folder, here, quick=False):
-    path = out / "warrior_body.glb"
+def run(rig, out, folder, path, quick=False, dense=None, views=None, source_file=None):
     doc, blob = read_glb(path)
     skin = doc["skins"][0]
     ordered = [doc["nodes"][j]["name"] for j in skin["joints"]]
@@ -65,16 +66,38 @@ def run(rig, out, folder, here, quick=False):
             print("Location", np.rint(bounds.min(axis=0) * 1000), np.rint(bounds.max(axis=0) * 1000), flush=True)
         a, b, c = posed[f].transpose(1, 0, 2)
         vol = np.einsum("ij,ij->", a, np.cross(b, c)) / 6
-        return dict(crossings=sum(pairs.values()), regions=dict(pairs), litres=round(float(vol * 1000), 3))
+        return dict(
+            crossings=sum(pairs.values()),
+            regions=dict(pairs),
+            litres=round(float(vol * 1000), 3),
+            soleMm=round(float(posed[:, 1].min() * 1000), 3),
+        )
 
     def sample():
         transform = Matrix.Rotation(-pi / 2, 4, "X")
         return inspect([transform @ rig.pose.bones[name].matrix for name in ordered])
 
+    if views:
+        source = Binary(source_file)
+        print("Body", hashlib.sha256(path.read_bytes()).hexdigest())
+        print("Animation", hashlib.sha256(source_file.read_bytes()).hexdigest())
+        for label in views:
+            name, frames = label.split("@")
+            for frame in map(int, frames.split(",")):
+                matrices = source.fk(source.keys(name, frame))
+                state = inspect([matrices[bone] for bone in ordered])
+                print(name, frame, json.dumps(state), flush=True)
+        bpy.data.objects.remove(ob, do_unlink=True)
+        return
+
     neutral(rig)
     result = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "rest": sample()}
     guard(rig, 3)
+    result["previousGuard"] = sample()
+    pose(rig)
     result["guard"] = sample()
+    pose(rig, True)
+    result["deep"] = sample()
     print("Exact file", result, flush=True)
     tests = {}
     for key, *_ in [] if quick else cases:
@@ -86,30 +109,43 @@ def run(rig, out, folder, here, quick=False):
         print(key, [s["crossings"] for s in tests[key]], flush=True)
     result["stress"] = tests
     neutral(rig)
-    clip_path = out / "warrior_clips.glb"
-    if clip_path.exists():
-        import sys
-
-        sys.path.append(str(here.parent / "clips"))
-        from asset import Glb
-
-        source = Glb(clip_path)
-        result["clipSha256"] = hashlib.sha256(clip_path.read_bytes()).hexdigest()
+    for kind in ([dense] if dense else ["clips", "locomotion"]):
+        clip_path = out / f"warrior_{kind}.glb"
+        if not clip_path.exists():
+            continue
+        source = Binary(clip_path)
+        result[kind + "Sha256"] = hashlib.sha256(clip_path.read_bytes()).hexdigest()
         clips = {}
-        for clip, times, tracks in source.clips():
+        for clip in source.g["animations"]:
             name = clip["name"]
-            stamps = {0, len(times) // 2, len(times) - 1}
+            times = source.array(clip["samplers"][0]["input"]).ravel()
+            tracks = {}
+            for channel in clip["channels"]:
+                sampler = clip["samplers"][channel["sampler"]]
+                target = channel["target"]
+                assert np.array_equal(times, source.array(sampler["input"]).ravel())
+                values = source.array(sampler["output"])
+                if sampler.get("interpolation") == "CUBICSPLINE":
+                    values = values[1::3]
+                tracks.setdefault(source.nodes[target["node"]]["name"], {})[target["path"]] = values
+            assert set(tracks) == set(ordered)
+            count = len(times)
+            stamps = set(range(count)) if dense else {0, count // 4, count // 2, (3 * count) // 4, count - 1}
             for t in clip.get("extras", {}).get("markers", {}).values():
-                if isinstance(t, (int, float)):
-                    stamps.add(int(np.argmin(abs(times - t))))
+                for mark in (t if isinstance(t, list) else [t]):
+                    if isinstance(mark, (int, float)):
+                        stamps.add(int(np.argmin(abs(times - mark))))
             clips[name] = []
             for frame in sorted(stamps):
                 track = {key: {chan: values[frame] for chan, values in row.items()} for key, row in tracks.items()}
-                matrices = source.world(track)
+                matrices = source.fk(track)
                 clips[name].append(dict(frame=frame, **inspect([matrices[bone] for bone in ordered])))
             print(name, [s["crossings"] for s in clips[name]], flush=True)
-        result["clips"] = clips
-    (folder / ("clips.json" if quick else "readback.json")).write_text(json.dumps(result, indent=2) + "\n")
-    assert result["rest"]["crossings"] == result["guard"]["crossings"] == 0
+        result[kind] = clips
+    file = dense + "-dense.json" if dense else "clips.json" if quick else "readback.json"
+    if path.parent == out:
+        file = "staged-" + file
+    (folder / file).write_text(json.dumps(result, indent=2) + "\n")
+    assert all(result[k]["crossings"] == 0 for k in ("rest", "previousGuard", "guard", "deep"))
     assert all(sample["crossings"] == 0 for rows in tests.values() for sample in rows)
     bpy.data.objects.remove(ob, do_unlink=True)

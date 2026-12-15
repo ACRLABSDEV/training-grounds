@@ -1,18 +1,24 @@
 import * as T from "three";
 import type { AuraView, HitOutcome, Snapshot } from "../../../contracts/engine";
 import type { EffectsModule, EffectsSetup, SceneEvent } from "../../../contracts/scene";
-import { layout } from "../hud/layout";
-import { critImpact } from "./combatText";
+import { strikeContactDelay } from "./animation";
+import { plateAnchor } from "./effectsPlate";
+import { combatContacts, critImpact } from "./combatText";
 import { Brush, type Point } from "./effectsBrush";
-import { closing, concussion, finishBurst, footfall, rupture } from "./effectsGround";
-import { blast, cut, impact, stacks, wound } from "./effectsStrike";
+import { projectiles } from "./effectsFlight";
+import { finishBurst } from "./effectsGround";
+import { motionEffects } from "./effectsMotion";
+import { accents, blast, cut, glint, impact, scar, sunderGrooves, wound } from "./effectsStrike";
 import { trails } from "./effectsTrails";
-import { buff, buffEnd, cast, projectile, selection, threshold, type Body } from "./effectsWarrior";
+import { buff, bursts, cast, impactLight, selection, spent, threshold, type Body } from "./effectsWarrior";
 
 const self = new Set([
   "shout",
   "battle_shout",
   "demoralizing_shout",
+  "challenging_shout",
+  "intimidating_shout",
+  "piercing_howl",
   "bloodrage",
   "berserker_rage",
   "death_wish",
@@ -23,13 +29,27 @@ const self = new Set([
   "defensive_stance",
   "potion",
   "racial",
+  "shield_block",
+  "shield_wall",
+  "heal",
+  "hurt",
 ]);
 const cuts = new Set([
+  "whirlwind",
+  "whirlwind_mh",
+  "whirlwind_oh",
   "rend",
   "sunder_armor",
   "bloodthirst",
   "execute",
   "heroic_strike",
+  "cleave",
+  "pummel",
+  "mocking_blow",
+  "spearing_strike",
+  "shield_bash",
+  "slam",
+  "thunder_clap",
   "overpower",
   "hamstring",
   "windfury",
@@ -47,12 +67,15 @@ const previewDuration: Record<string, number> = {
   potion: 20,
   rend: 21,
   sunder_armor: 30,
+  shield_block: 7,
+  shield_wall: 12,
 };
 const auraIds = Object.keys(previewDuration);
+const upperPad = new T.Vector3(0.16, 0.36, 0);
 
 function key(name: string) {
   if (/^(berserking|blood fury|elune's light|racial)$/i.test(name)) return "racial";
-  if (/potion|^mighty rage$/i.test(name)) return "potion";
+  if (/^(potion|mighty rage|(?:.*[ _])?rage[ _]potion)$/i.test(name)) return "potion";
   return name.toLowerCase().replaceAll(" ", "_");
 }
 
@@ -75,46 +98,26 @@ function sharedPotionCooldown(id: string, snapshot: Snapshot) {
   );
 }
 
-function anchor({ container, target, camera }: EffectsSetup) {
-  const pos = new T.Vector3();
-  const plate = layout.nameplate;
-  let style: HTMLStyleElement | undefined;
-  let last = "";
-  return (visible: boolean) => {
-    if (!container.ownerDocument) return;
-    if (!visible) {
-      style?.remove();
-      style = undefined;
-      last = "";
-      return;
-    }
-    target.anchors.nameplate.getWorldPosition(pos).project(camera);
-    const x = (1 + pos.x) / 2;
-    const y = (1 - pos.y) / 2;
-    const dx = T.MathUtils.clamp(x - (plate.left + plate.right) / 2, -0.32, 0.32);
-    const banner = container.ownerDocument.querySelector<HTMLElement>(".hud .windows");
-    const top = banner?.style.top;
-    const limit = top?.endsWith("%") ? parseFloat(top) / 100 - 0.007 : 1;
-    const dy = T.MathUtils.clamp(Math.min(y - 0.012, limit) - plate.bottom, -0.079, 0);
-    const css = `.hud .nameplate,.hud .plateDebuffs{translate:${(dx * 100).toFixed(3)}vw ${(dy * 100).toFixed(3)}vh}`;
-    if (last === css) return;
-    if (!style) {
-      style = container.ownerDocument.createElement("style");
-      container.append(style);
-    }
-    style.textContent = last = css;
-  };
-}
-
 type Strike = {
   start: number;
   id: string;
   outcome?: HitOutcome;
   off: boolean;
   side: boolean;
+  spot?: Point;
   strength?: number;
+  duringSpin?: boolean;
 };
-type Flight = { start: number; end: number; from: Point };
+
+function drawnContact(event: SceneEvent, pose?: SceneEvent): SceneEvent {
+  if (pose && (
+    (event.kind === "aura" && event.on === "target") ||
+    (event.kind === "damage" && /^(windfury|extra_attack|item_proc)$/.test(event.source))
+  )) return pose;
+  const delay = strikeContactDelay(event);
+  if (!delay) return event;
+  return pose ?? { ...event, contactTime: event.contactTime + delay };
+}
 
 export function impactImpulse(event: SceneEvent) {
   if (event.kind !== "damage" || event.amount <= 0) return;
@@ -134,8 +137,11 @@ export function impactImpulse(event: SceneEvent) {
 export function effects(setup: EffectsSetup): EffectsModule {
   const { scene, camera, warrior, target, animation } = setup;
   const b = new Brush(scene);
+  const light = impactLight(warrior.root);
+  const grooves = sunderGrooves(target.root);
   const sweep = trails(setup, b);
-  const plate = anchor(setup);
+  const motion = motionEffects(setup, b);
+  const plate = plateAnchor(setup);
   const gestures = new Map<string, number>();
   const clips = setup.assets.manifest.warriorClips?.clips as
     | Record<string, { markers: { contact: number }; length: number }>
@@ -145,31 +151,36 @@ export function effects(setup: EffectsSetup): EffectsModule {
       gestures.set(key(name), take.length - take.markers.contact);
   }
   const scheduled: SceneEvent[] = [];
+  const local = new WeakSet<SceneEvent>();
   const active: Strike[] = [];
   const casting = new Map<string, number>();
-  const flights: Flight[] = [];
+  const flights = projectiles(b);
   const states = new Map<string, { end: number; count: number }>();
   const liveAuras = new Map<string, AuraView>();
-  const fading = new Map<string, number>();
+  const charges = ["flurry", "reckless_swings"].map((id) => ({
+    id, start: -Infinity, main: new T.Vector3(), off: new T.Vector3(),
+  }));
   const origin = new T.Vector3();
-  const heel = new T.Vector3();
+  const landing = new T.Vector3();
   let ending: number | undefined;
-  let stepTime = -Infinity;
-  let travelling = false;
+  let landed = false;
   let execute = false;
   let preview = false;
   let last = 0;
 
   function reset() {
-    flights.length = active.length = scheduled.length = 0;
+    light.clear();
+    grooves.value = 0;
+    flights.reset();
+    active.length = scheduled.length = 0;
     execute = preview = false;
     states.clear();
+    for (const charge of charges) charge.start = -Infinity;
     casting.clear();
     liveAuras.clear();
-    fading.clear();
     ending = undefined;
-    travelling = false;
-    stepTime = -Infinity;
+    landed = false;
+    motion.reset();
     sweep.reset();
     plate(false);
     b.mesh.visible = false;
@@ -192,15 +203,24 @@ export function effects(setup: EffectsSetup): EffectsModule {
       active.some((f) => f.id === id && !f.outcome && Math.abs(f.start - start) < 0.06)
     )
       return;
-    active.push({ id, start, outcome, off, side, strength });
+    const blade = warrior.root.visible &&
+      (outcome === "hit" || outcome === "crit" || outcome === "glance") &&
+      /^(mh_white|oh_white|whirlwind_[mo]h|white|swing|auto_attack|heroic_strike|cleave|slam|bloodthirst|overpower|hamstring|execute|mocking_blow|spearing_strike)$/.test(id);
+    const pad = target.anchors[!side ? "impact_c" : off ? "impact_l" : "impact_r"];
+    const spot = blade ? sweep.contact(off, pad) ?? (side ? undefined : upperPad) : undefined;
+    active.push({ id, start, outcome, off, side, strength, spot });
   }
 
-  function expire(id: string, now: number) {
-    if (states.delete(id) && id !== "rend" && id !== "sunder_armor") fading.set(id, now);
+  function expire(id: string) {
+    if (states.delete(id)) casting.delete(id);
   }
 
-  function release(event: SceneEvent, now: number, snapshot: Snapshot | null) {
+  function release(event: SceneEvent, now: number, snapshot: Snapshot | null, body: Body) {
     switch (event.kind) {
+      case "health":
+        if (event.amount !== 0 && !/^(regeneration|equip_|last_stand|bloodrage|reckless_swings)/.test(event.source))
+          ignite(event.amount > 0 ? "heal" : "hurt", now);
+        break;
       case "phase":
         if (event.phase === "execute" && !execute) {
           execute = true;
@@ -210,21 +230,24 @@ export function effects(setup: EffectsSetup): EffectsModule {
       case "aura": {
         const id = auraKey(event);
         if (event.change === "fade") {
-          expire(id, now);
+          const charge = charges.find((entry) => entry.id === id);
+          if (charge && (states.get(id)?.end ?? now) - now > 0.266) {
+            charge.start = now;
+            charge.main.copy(sweep.metal(false) ?? body.main);
+            charge.off.copy(sweep.metal(true) ?? body.off);
+          }
+          expire(id);
           break;
         }
         if (!snapshot && previewDuration[id]) {
           const count = event.change === "gain" ? 1 : (states.get(id)?.count ?? 0) + 1;
           states.set(id, { end: now + previewDuration[id], count: Math.min(5, count) });
         }
-        if (id === "racial" || id === "potion") ignite(id, now);
-        if (
-          (id === "sunder_armor" || id === "rend") &&
-          (!snapshot ||
-            event.t > 0 ||
-            animation.contacts.some((e) => e.kind === "cast" && e.command === id))
-        )
-          ignite(id, now, "hit");
+        if (bursts[id] || id === "potion") ignite(id, now);
+        if (id === "sunder_armor" || id === "rend") {
+          if (!snapshot || local.has(event)) ignite(id, now, "hit");
+          else if (event.t > 0) ignite(id === "sunder_armor" ? "raid_sunder" : "rend", now, "hit");
+        }
         break;
       }
       case "stance":
@@ -233,6 +256,7 @@ export function effects(setup: EffectsSetup): EffectsModule {
       case "cast": {
         const id = key(event.command);
         if (self.has(id)) ignite(id, now);
+        else if (!event.queued && id.endsWith("_potion")) ignite("potion", now);
         else if (
           snapshot &&
           !event.queued &&
@@ -244,85 +268,91 @@ export function effects(setup: EffectsSetup): EffectsModule {
         break;
       }
       case "damage": {
-        const off = event.hand === "off" || /^(oh_white|whirlwind_oh)$/.test(event.source);
+        if (flights.aimed(event)) {
+          if (event.amount > 0) ignite("splash", now, event.outcome, false, false, impactImpulse(event)?.strength);
+          break;
+        }
+        const off = event.hand === "off" || /^(oh_white|whirlwind_oh|shield_bash)$/.test(event.source);
         const side =
           !!event.hand ||
-          /^(mh_white|oh_white|windfury|extra_attack|whirlwind_[mo]h)$/.test(event.source);
-        ignite(event.source, now, event.outcome, off, side, impactImpulse(event)?.strength);
+          /^(mh_white|oh_white|windfury|extra_attack|whirlwind_[mo]h|shield_bash)$/.test(event.source);
+        const id = event.source === "thorium_grenade" ? "explosive" : event.source;
+        ignite(id, now, event.outcome, off, side, impactImpulse(event)?.strength);
         break;
       }
     }
   }
 
   function groundResponse(ground: Point, time: number) {
-    let peak: Strike | undefined;
-    let force = 0;
     let light = 0;
     for (const f of active) {
       const age = time - f.start;
-      if (f.outcome === "hit" || f.outcome === "crit")
-        light += T.MathUtils.smoothstep(0.26 - age, 0, 0.14);
-      if (f.id === "execute" && f.strength !== undefined && age < 0.37)
-        rupture(b, ground, age / 0.37);
-      else if (f.outcome === "crit" && f.strength !== undefined && age < 0.3) {
-        const pressure = (0.4 + f.strength * 0.6) * (1 - age / 0.3);
-        if (pressure > force) {
-          force = pressure;
-          peak = f;
-        }
-      }
+      if (f.strength !== undefined && age < 0.135 && f.id !== "splash")
+        light = Math.max(light, (0.16 + 0.12 * f.strength) * (1 - age / 0.135));
     }
-    if (peak) concussion(b, ground, (time - peak.start) / 0.3, peak.off, peak.strength!);
-    return 1 - 0.3 * T.MathUtils.smoothstep(light, 1, 2);
+    if (light) b.poolLight(ground, 1.5 + 1.8 * light, 0xff8421, light, 1.2);
   }
 
-  function draw(f: Strike, age: number, center: Point, ground: Point, focus: number) {
+  function draw(f: Strike, age: number, center: Point, ground: Point, body: Body) {
     const { id, off, side, outcome } = f;
     if (!target.root.visible) return age < 0.56;
     if (id === "threshold") {
-      if (age >= 0.56) return false;
-      threshold(b, center, age / 0.56);
-      closing(b, ground, age / 0.56);
+      if (age >= 0.205) return false;
+      threshold(b, ground, age / 0.205);
       return true;
     }
-    const p = side
-      ? b.at(
-          target.anchors[off ? "impact_l" : "impact_r"].getWorldPosition(b.point()),
-          0,
-          0,
-          off ? 1.73 : 0.42,
-        )
-      : center;
-    const landed = outcome && !["miss", "dodge", "parry", "tick"].includes(outcome);
-    const contactLife =
-      outcome === "crit" ? 0.305 : outcome === "glance" ? 0.165 : landed ? 0.28 : 0.31;
-    const signatureLife = landed ? (id === "explosive" ? 0.43 : cuts.has(id) ? 0.285 : 0) : 0;
-    if (age >= Math.max(contactLife, signatureLife))
-      return id === "execute" && f.strength !== undefined && age < 0.37;
+    if (id === "raid_sunder") {
+      if (age >= 0.18) return false;
+      glint(b, b.surface(target.anchors.debuff.getWorldPosition(b.point()), 0.23), age / 0.18);
+      return true;
+    }
+    let p = center;
+    if (side || f.spot) {
+      const pad = target.anchors[!side ? "impact_c" : off ? "impact_l" : "impact_r"];
+      const pos = f.spot ? pad.localToWorld(b.point().copy(f.spot)) : pad.getWorldPosition(b.point());
+      p = b.surface(pos, 0.61);
+    }
+    if (!outcome || outcome === "miss" || outcome === "dodge" || outcome === "parry") return false;
+    const tick = outcome === "tick";
+    const spin = id.startsWith("whirlwind");
+    const contactLife = outcome === "crit" ? 0.199 : outcome === "glance" || tick ? 0.133 : 0.183;
+    const signatureLife = outcome === "tick" ? 0 : id === "explosive" ? 0.32 :
+      id === "windfury" ? 0.124 : spin ? 0.283 : id === "bloodthirst" ? 0.25 :
+      id === "rend" || id === "sunder_armor" ? 0.316 : cuts.has(id) ? 0.209 : 0;
+    const markLife = tick ? 0.233 : outcome === "crit" ? 0.45 : 0.366;
+    if (age >= markLife) return false;
+    const seed = (Math.round(f.start * 1000) + (off ? 13 : 0)) & 31;
+    const mark = b.point().lerpVectors(p, center, 0.14);
+    scar(b, mark, id, outcome, off, age / markLife, seed);
+    const spill = tick ? 0.167 : spin ? 0.266 : 0.233;
+    if (warrior.root.visible && age < spill) {
+      const power = tick ? 0.57 : outcome === "glance" ? 1.21 : outcome === "crit" ? 2.68 : 1.92;
+      const intensity = power * (1 - age / spill) ** 1.45;
+      if (id === "windfury")
+        f.duringSpin ??= active.some(hit => hit.id.startsWith("whirlwind") && f.start - hit.start < 0.266);
+      if (spin) light.whirlwind(intensity);
+      else if (!f.duringSpin) {
+        const color = accents[id] ?? (states.has("death_wish") ? 0xff3415 : off ? 0xffc456 : 0xff8a29);
+        light.flash(body, color, intensity, off);
+      }
+    }
     if (age < signatureLife) {
       if (id === "explosive") blast(b, p, age / signatureLife);
-      else cut(b, b.at(p, 0, 0, 0.28), id, age / signatureLife, focus);
+      else cut(b, b.surface(p, 0.28), id, age / signatureLife, seed);
     }
-    if (outcome && age < contactLife)
-      impact(
-        b,
-        landed ? p : b.at(p, 0, 0, 0.42),
-        outcome,
-        off,
-        age / contactLife,
-        f.strength,
-        focus,
-      );
+    if (age < contactLife)
+      impact(b, b.surface(p, 0.85), id, outcome, off, age / contactLife, seed, f.strength);
     return true;
   }
 
   return {
     reset,
+    pressed: flights.pressed,
     update(frame) {
       const { time, snapshot, hudVisible } = frame;
-      const contacts = animation.contacts;
+      const contacts = combatContacts(frame, animation.contacts);
       const pull = contacts.some((e) => e.kind === "phase" && e.phase === "start");
-      if (time < last || (preview && pull)) reset();
+      if (time < last || (!snapshot && preview && pull)) reset();
       last = time;
       const end =
         frame.endingStart ??
@@ -337,19 +367,24 @@ export function effects(setup: EffectsSetup): EffectsModule {
       }
       if (contacts.some((e) => e.kind !== "denied")) preview = true;
       if (!snapshot && !preview && !done) return;
-      plate(!!snapshot?.started && hudVisible && target.root.visible);
+      plate(!!snapshot && hudVisible, frame);
+      light.clear();
+      grooves.value = 0;
       b.begin(camera);
       const feet = warrior.root.getWorldPosition(b.point());
       feet.y += 0.08;
       const ground = target.root.getWorldPosition(b.point());
       ground.y += 0.052;
-      if (pull || travelling !== !!snapshot?.travel) {
-        stepTime = time;
-        heel.copy(feet);
+      if (!done && snapshot && frame.world) {
+        const now = snapshot.phase === "prepull" ? snapshot.elapsed ?? snapshot.t : snapshot.t;
+        for (const { start, duration, position, radius } of frame.world.areas) {
+          const age = now - start;
+          if (!(age >= 0 && age < duration && radius > 0)) continue;
+          const p = b.point().set(position.x, position.y + 0.035, position.z);
+          b.area(p, radius, 1 - age / duration);
+        }
       }
-      travelling = !!snapshot?.travel;
-      if (!done && warrior.root.visible && time - stepTime < 0.38)
-        footfall(b, heel, (time - stepTime) / 0.38);
+      if (!done && warrior.root.visible) motion.draw(frame, feet, pull);
       const head = warrior.bones.get("head")?.getWorldPosition(b.point()) ?? b.at(feet, 0, 1.77);
       const body: Body = {
         feet,
@@ -359,22 +394,30 @@ export function effects(setup: EffectsSetup): EffectsModule {
         off: warrior.sockets.hand_l?.getWorldPosition(b.point()) ?? b.at(feet, -0.5, 1.27),
       };
       const contact = target.anchors.impact_c.getWorldPosition(b.point());
-      const center = b.at(contact, 0, 0, 0.24);
+      const center = b.surface(contact, 0.24);
       if (done && ending !== end) {
         ending = end;
-        origin.copy(center);
+        landed = false;
+        origin.copy(contact);
       }
-      for (const event of contacts) {
+      if (done && !landed && time - end >= 16 / 30) {
+        landing.set(contact.x, ground.y, contact.z);
+        landed = true;
+      }
+      for (let i = 0; i < contacts.length; i++) {
+        const event = contacts === frame.events ? drawnContact(contacts[i], animation.contacts[i]) : contacts[i];
         sweep.receive(event);
-        if (event.kind === "damage" && event.source === "explosive" && event.contactTime > time)
-          flights.push({ start: time, end: event.contactTime, from: body.main.clone() });
+        if (event.kind === "aura" && event.on === "target" && contacts.some(e =>
+          e.kind === "cast" && e.t === event.t && e.command === auraKey(event)
+        )) local.add(event);
+        flights.receive(event, time);
         scheduled.push(event);
       }
       for (let i = 0; i < scheduled.length;) {
         const event = scheduled[i];
-        if (event.contactTime > time) i++;
+        if (event.contactTime > time + 1e-8) i++;
         else {
-          release(event, event.contactTime, snapshot);
+          release(event, Math.min(time, event.contactTime), snapshot, body);
           scheduled.splice(i, 1);
         }
       }
@@ -382,15 +425,17 @@ export function effects(setup: EffectsSetup): EffectsModule {
         if (snapshot.inExecute && !execute && !done) ignite("threshold", time);
         execute = snapshot.inExecute || active.some((f) => f.id === "threshold");
         liveAuras.clear();
-        for (const aura of snapshot.auras) liveAuras.set(auraKey(aura), aura);
-        for (const aura of snapshot.targetAuras) {
+        const self = snapshot.actors?.find(a => a.id === "player")?.auras ?? snapshot.auras;
+        const debuffs = snapshot.actors?.find(a => a.id === "target")?.auras ?? snapshot.targetAuras;
+        for (const aura of self) liveAuras.set(auraKey(aura), aura);
+        for (const aura of debuffs) {
           const id = auraKey(aura);
           if (id === "sunder_armor" || id === "rend") liveAuras.set(id, aura);
         }
         for (const id of auraIds) {
           if (scheduled.some((e) => e.kind === "aura" && auraKey(e) === id)) continue;
           const aura = liveAuras.get(id);
-          if (!aura) expire(id, time);
+          if (!aura) expire(id);
           else {
             const previous = states.get(id);
             const end = time + (aura.remaining ?? Infinity);
@@ -401,46 +446,61 @@ export function effects(setup: EffectsSetup): EffectsModule {
           }
         }
       }
-      const focus = target.root.visible ? groundResponse(ground, time) : 1;
       if (target.root.visible) {
-        if (!done) selection(b, ground, execute, time);
-        else finishBurst(b, origin, ground, time - end);
+        groundResponse(ground, time);
+        if (done) finishBurst(b, origin, ground, time - end, landing);
+        else if (frame.selected !== false) selection(b, ground, execute, time, frame.world?.target.facing);
       }
-      sweep.draw(done ? { ...frame, snapshot: null } : frame, feet, contact, body.main);
+      sweep.draw(done ? { ...frame, snapshot: null } : frame, feet);
+      if (states.size && !done && warrior.root.visible) {
+        body.rightEdge = sweep.metal(false);
+        body.leftEdge = sweep.metal(true);
+      }
       for (const [id, start] of casting) {
-        const life = Math.min(0.48, gestures.get(id) ?? 0.48);
+        const life = bursts[id] ? 0.35 : Math.min(0.235, gestures.get(id) ?? 0.235);
         if (time - start >= life) casting.delete(id);
-        else if (warrior.root.visible) cast(b, body, id, (time - start) / life);
+        else if (warrior.root.visible) {
+          const t = (time - start) / life;
+          if (bursts[id]) light.flash(body, bursts[id], 1.28 * (1 - t) ** 2);
+          if (id === "death_wish") light.deathWish(t);
+          else cast(b, body, id, t);
+        }
+      }
+      let flare = 0;
+      if (states.has("death_wish")) {
+        for (const f of active) {
+          if (f.outcome === "hit" || f.outcome === "crit" || f.outcome === "glance")
+            flare = Math.max(flare, 1 - (time - f.start) / 0.166);
+        }
       }
       for (const id of auraIds) {
         const state = states.get(id);
         if (!state) continue;
         if (time >= state.end) {
-          expire(id, state.end);
+          expire(id);
           continue;
         }
-        fading.delete(id);
         if (id === "sunder_armor" && target.root.visible && !done)
-          stacks(
-            b,
-            b.at(target.anchors.debuff.getWorldPosition(b.point()), 0, 0, 0.23),
-            state.count,
-          );
-        else if (id === "rend" && target.root.visible && !done) wound(b, center, time);
-        else if (warrior.root.visible) buff(b, body, id, time, state.end - time);
+          grooves.value = state.count;
+        else if (id === "rend" && target.root.visible && !done) wound(b, center);
+        else if (!done && warrior.root.visible) {
+          const left = state.end - time;
+          if (id === "death_wish")
+            light.heat((0.7 + 0.11 * Math.sin(time * 5) + 0.83 * flare) * Math.min(1, left / 0.105));
+          buff(b, body, id, time, left, state.count, flare);
+        }
       }
-      for (const [id, start] of fading) {
-        if (time - start >= 0.18) fading.delete(id);
-        else if (warrior.root.visible) buffEnd(b, body, id, (time - start) / 0.18);
+      if (!done && warrior.root.visible) {
+        for (const charge of charges) {
+          const t = (time - charge.start) / 0.175;
+          if (t >= 1 || states.has(charge.id)) continue;
+          spent(b, charge.main, 1, charge.id, t);
+          spent(b, charge.off, -1, charge.id, t);
+        }
       }
-      for (let i = flights.length - 1; i >= 0; i--) {
-        const { from, start, end } = flights[i];
-        if (time >= end) flights.splice(i, 1);
-        else if (warrior.root.visible && target.root.visible)
-          projectile(b, from, center, (time - start) / (end - start));
-      }
+      flights.draw(time, body.main, target.root.visible ? contact : undefined);
       for (let i = active.length - 1; i >= 0; i--) {
-        if (!draw(active[i], time - active[i].start, center, ground, focus)) active.splice(i, 1);
+        if (!draw(active[i], time - active[i].start, center, ground, body)) active.splice(i, 1);
       }
       b.finish();
     },

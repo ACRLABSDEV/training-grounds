@@ -1,15 +1,11 @@
-import { readFile } from "node:fs/promises";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import init, * as wasm from "../../../engine-wasm/pkg/forever_trainer_engine.js";
-import profileJson from "../../../profile/profile.json";
-import type { Profile } from "../../../contracts/profile";
 import type { ConfigField, TrainerConfig } from "../../../contracts/engine";
 import { createFilterQuery, createFilterRule } from "@/components/reui/filters/filters-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createPractice } from "../controller";
-import { wrap } from "../engine/wasmEngine";
-import { createSetup, editField, editGear, fieldValue, slots } from "./config";
+import { engine, profile } from "./testEngine";
+import { createSetup, editField, editGear, fieldValue, practiceGear, slots } from "./config";
 import { enchantsFor, itemsFor, loadCatalog, type GearCatalog } from "./catalog";
 import { searchItems } from "./ItemPicker";
 import { Gear } from "./Gear";
@@ -20,15 +16,12 @@ import { itemStats } from "./Sheet";
 import { Settings } from "./Settings";
 import { ExpectationStrip, Setup } from "./Setup";
 
-const profile = profileJson as Profile;
-const engine = wrap(wasm);
+const planned = profile.gear.planned ?? profile.gear.trainer;
 let fields: ConfigField[];
 let catalog: GearCatalog;
 const scene = { standIn: true, noGL: true, show() {}, frame() {}, zoom() {}, home() {} };
 
-beforeAll(async () => {
-  const binary = new URL("../../../engine-wasm/pkg/forever_trainer_engine_bg.wasm", import.meta.url);
-  await init({ module_or_path: await readFile(binary) });
+beforeAll(() => {
   fields = engine.describeConfig();
   catalog = loadCatalog(engine, profile.character.race);
 });
@@ -75,12 +68,15 @@ it("uses the imported loadout and passes each field type and the new gear throug
   const app = createPractice(engine, profile, false, scene, "");
   app.setup.apply(config);
   expect(app.lookup("13")?.name).toBe("Thunderbrew's Boot Flask");
-  app.start("manual", 42);
+  app.start("manual", 9);
+  app.pressKey("W");
+  app.fastForward(1.5);
+  app.releaseKey("W");
   app.fastForward(15);
   const report = app.report()!;
   expect(report.config).toEqual(config);
   expect(report.tally.seconds).toBe(15);
-  expect(report.expectation.dps).toEqual(engine.expectation(config, 500, 42).dps);
+  expect(report.expectation).toEqual(engine.expectation(config, 5000, 42));
   app.back();
 });
 
@@ -229,11 +225,11 @@ it("offers the imported rage potion and both alternatives with their actual scri
 
 it("renders all 17 slots, an empty choice, provenance, and the catalog loading state", () => {
   const app = createPractice(engine, profile, false, scene, "");
-  const config = editGear(app.config, { slot: "offHand", id: 0, enchant: 0 });
+  const config = editGear({ ...app.config, gear: practiceGear(planned) }, { slot: "offHand", id: 0, enchant: 0 });
   expect(config.gear).toHaveLength(16);
   const html = renderToStaticMarkup(
     <TooltipProvider>
-      <Gear config={config} catalog={catalog} profileGear={profile.gear.trainer}
+      <Gear config={config} catalog={catalog} profileGear={planned}
         error={undefined} retry={() => {}} change={() => {}} />
     </TooltipProvider>,
   );
@@ -294,7 +290,7 @@ it("keeps the last good build on parser errors, confirms an assumption and reset
 it("runs a manual build without Bloodthirst and compares it to a script without Bloodthirst", () => {
   const app = createPractice(engine, profile, false, scene, "?duration=30");
   const build = { ...app.config, race: "Orc", talents: "30303213002-05053004512210023" };
-  const before = engine.expectation(app.config, 500, 42);
+  const before = engine.expectation(app.config, 5000, 42);
   app.setup.apply(build);
   expect(app.profile.slots[101]).toBeUndefined();
   expect(JSON.stringify(app.profile.hud.foreverWarriorHud?.slots)).not.toContain("Bloodthirst");
@@ -302,6 +298,9 @@ it("runs a manual build without Bloodthirst and compares it to a script without 
   expect(app.profile.slots[106].trainerName).toBe("Blood Fury");
   expect(app.lookup("Bloodthirst")).toBeUndefined();
   app.start("manual", 42);
+  app.pressKey("W");
+  app.fastForward(1.5);
+  app.releaseKey("W");
   app.fastForward(1);
   expect(app.state().commands).not.toHaveProperty("bloodthirst");
   app.pressKey("5");
@@ -311,7 +310,7 @@ it("runs a manual build without Bloodthirst and compares it to a script without 
   expect(report.presses.map((press) => press.command)).not.toContain("bloodthirst");
   expect(report.presses).toContainEqual(expect.objectContaining({ command: app.lookup("Blood Fury")!.id, outcome: "cast" }));
   expect(report.config).toEqual(build);
-  expect(report.expectation.dps).toEqual(engine.expectation(build, 500, 42).dps);
+  expect(report.expectation).toEqual(engine.expectation(build, 5000, 42));
   expect(report.expectation.dps.mean).not.toBe(before.dps.mean);
   expect(report.expectation.perFight.sources.some((s) => s.source === "bloodthirst" && s.count > 0)).toBe(false);
   expect(report.findings.some((f) => f.id === "cast.bloodthirst")).toBe(false);
@@ -333,7 +332,7 @@ it("uses the selected racial in the script, session and bindings, including disa
   for (const slot of [97, 101, 106, 107]) expect(app.profile.slots[slot]).toBeUndefined();
   expect(JSON.stringify(app.profile.hud.foreverWarriorHud?.slots)).not.toMatch(/RecklessSwings|DeathWish|Bloodthirst|Flurry/);
   app.start("autopilot", 42);
-  app.fastForward(30);
+  app.fastForward(40);
   const report = app.report()!;
   expect(report.config.useRacial).toBe(false);
   for (const tally of [report.tally, report.expectation.perFight]) {
@@ -445,16 +444,17 @@ it("links facing, opening choices, explosive damage and independent consumable g
   expect(active).not.toContain("Elixir of Ferocity");
 });
 
-it("matches the sheet in the batch report and keeps small changes neutral", () => {
+it("matches the planned sheet in the batch report and keeps small changes neutral", () => {
   const setup = createSetup(engine, profile, "");
-  const baseline = engine.expectation(setup.defaults, 500, 42);
+  const config = { ...setup.defaults, gear: practiceGear(planned) };
+  const baseline = engine.expectation(config, 500, 42);
   expect(baseline.stats).toMatchObject({ attackPower: 1366, strength: 438, agility: 338, hit: 8 });
   expect(baseline.stats?.crit).toBeCloseTo(37.9);
   expect(itemStats(catalog.items.find((item) => item.id === 12640)!)).toContain("+28 crit rating");
   expect(itemStats(catalog.items.find((item) => item.id === 19103)!)).toContain("80–150 damage");
-  const tiny = engine.expectation(edit(setup.defaults, "rotation.heroicStrikeBonus", 139), 500, 42);
+  const tiny = engine.expectation(edit(config, "rotation.heroicStrikeBonus", 139), 500, 42);
   expect(compare(tiny, baseline).trend).toBe("within noise");
-  const changed = engine.expectation({ ...setup.defaults, talents: "30303213002-050530045122100031" }, 500, 42);
+  const changed = engine.expectation({ ...config, talents: "30303213002-050530045122100031" }, 500, 42);
   expect(compare(changed, baseline).trend).toBe("loss");
   expect(compare(baseline, changed).trend).toBe("gain");
 });

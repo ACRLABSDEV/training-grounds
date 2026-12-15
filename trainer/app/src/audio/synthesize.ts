@@ -1,5 +1,6 @@
 import { catalog, impacts, isBed, kinds, type Bank, type Impact, type Kind, type Stereo } from "./catalog";
 import { air, chips, glance, strike, timber } from "./impact";
+import { foley } from "./foley";
 import { Instrument } from "./instrument";
 import { throat, wind } from "./yard";
 
@@ -108,16 +109,6 @@ function voice(s: Instrument, id: Kind) {
       s.brush(0, 4700, 0.67, 0.065, 0.21, 1150, 0.002, 0.84, -0.08);
       chips(s, 0, 14, 0.74, 0.13);
       break;
-    case "intercept":
-    case "charge": {
-      const dash = id === "intercept";
-      s.brush(0, dash ? 473 : 244, 0.79, 0.094, -0.21, dash ? 1871 : 951, 0.104, 1.6, 0.19);
-      for (const [i, at] of [0, 0.143, 0.233].entries()) {
-        timber(s, at, 0.86, i % 2 ? -0.18 : 0.18, dash ? 1.2 : 0.84);
-        if (dash) s.chime(at, 640 + i * 156, 0.36, 0.051, 0.11);
-      }
-      break;
-    }
     case "trinket":
       s.chime(0, 1032, 0.91, 0.074, 0.13);
       s.chime(0.049, 784, 0.61, 0.066, -0.2);
@@ -159,6 +150,11 @@ function voice(s: Instrument, id: Kind) {
     case "kill":
       s.brush(0, 905, 1, 0.123, 0, 105, 0.0014, 2.3);
       s.mode(0, 261, 0.7, 0.131, 0, 84);
+      for (const [i, at] of [0.036, 0.069, 0.093, 0.116, 0.137, 0.152, 0.165].entries()) {
+        s.brush(at, 1810 - 110 * i, 0.82, 0.008, 0.22 - 0.04 * i, 481);
+        s.mode(at, 267 + 28 * i, 0.54, 0.014, -0.12, 116);
+      }
+      s.brush(0.169, 462, 0.54, 0.061, 0.22, 133, 0.266, 1.92, -0.32);
       s.chime(0.136, 622, 0.43, 0.084, -0.35);
       s.chime(0.258, 457, 0.57, 0.082, 0.34);
       chips(s, 0.015, 31, 0.35, 0.47);
@@ -169,6 +165,11 @@ function voice(s: Instrument, id: Kind) {
       s.brush(0, 359, 1.14, 0.162, 0, 53);
       s.chime(0.036, 213, 0.83, 0.261, -0.19);
       s.chime(0.152, 515, 0.38, 0.128, 0.39);
+      timber(s, 0.203, 0.42, -0.31, 0.79);
+      for (const [i, at] of [0.278, 0.419, 0.511, 0.57].entries()) {
+        s.brush(at, 1418, 0.37 / (i + 1), 0.016, 0.27 + i * 0.1, 418);
+        s.chime(at, i ? 368 : 552, 0.33 / (i + 1), i ? 0.155 : 0.091, 0.17 + i * 0.09);
+      }
       chips(s, 0, 52, 0.45, 0.57);
       break;
     case "queue":
@@ -176,7 +177,7 @@ function voice(s: Instrument, id: Kind) {
     case "cancel": {
       const release = id === "cancel";
       const f = id === "cleave_queue" ? 717 : 954;
-      const latch = release ? 0.046 : 0.146;
+      const latch = release ? 0.063 : 0.073;
       s.chime(0, release ? f : f / 2, 0.87, 0.024, 0.12);
       s.chime(latch, release ? f / 2 : f, 0.83, release ? 0.018 : 0.054, 0.16);
       s.brush(latch - 0.007, 1852, 0.76, 0.01);
@@ -191,11 +192,6 @@ function voice(s: Instrument, id: Kind) {
       s.brush(0, 1203, 0.76, 0.004);
       s.mode(0, 711 * s.pitch, 0.7, 0.008, 0, 406);
       break;
-    case "step":
-      s.brush(0, 371, 0.93, 0.022, 0, 176);
-      s.brush(0.007, 1240, 0.37, 0.026, 0, 485);
-      s.mode(0, 142, 0.68, 0.032, 0, 88);
-      break;
     case "deny_time":
     case "deny_rage":
     case "deny_range":
@@ -209,6 +205,8 @@ function voice(s: Instrument, id: Kind) {
       if (id === "deny_stance" || id === "deny_queue") s.mode(0.048, f * 0.66, 0.51, 0.014);
       break;
     }
+    default:
+      return foley(s, id);
   }
 }
 

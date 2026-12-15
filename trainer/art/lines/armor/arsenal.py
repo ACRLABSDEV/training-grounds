@@ -1,18 +1,33 @@
 from forge import *
 from harness import envelope
 
-def haft(g,end=.51,start=-.216,wrap=.179):
-    g.disk(P((0,0,0)),[(start,.033),(-.137,.026),(.146,.026),(.146+(end-.146)*.25,.027),(.146+(end-.146)*.5,.029),(end*.8,.032),(end,.044)],timber,16)
+def signet(g,z):
+    p=P(Z*z,-Z)
+    rim=[(-.015,.034),(-.009,.048),(-.005,.056),(.003,.056),(.009,.051),(.009,.045),(.005,.041),(.006,.014)]
+    colors=[navy,bronze,navy,brass,gold,bronze,black]
+    g.disk(p,rim,lambda i,j:colors[j],20)
+    g.jewel(p+.006,.024,epic if g.name=="mace" else rare,1,cut=4)
+    for a in series(4,pi/4,tau+pi/4)[:-1]:
+        q=(p+.006).slide((cos(a)*X+sin(a)*Y)*.033)
+        g.stud(q,.005,gold,6)
+
+def haft(g,end=.51,start=-.216,wrap=.179,short_pommel=False):
+    g.disk(P((0,0,0)),[(start,.036),(-.137,.026),(.146,.026),(.146+(end-.146)*.25,.036),(.146+(end-.146)*.5,.04),(end*.8,.038),(end,.053)],timber,16)
     g.disk(P((0,0,0)),[(-.172,.031),(-.14,.027),(wrap,.027)],dark,14)
     turns=round((wrap+.168)*33)
     g.pipe([P((.026*sin(t*tau*turns),.026*cos(t*tau*turns),-.165+(wrap+.155)*t),(sin(t*tau*turns),cos(t*tau*turns),0)) for t in series(turns*12)],.0026,bark,5)
-    g.disk(P((0,0,start)),[(-.044,.014),(-.014,.054),(.012,.056),(.037,.035)],lambda i,j:[iron,navy,rivet][j],10,smooth=False)
+    if not short_pommel:
+        g.disk(P((0,0,start)),[(-.044,.014),(-.014,.054),(.012,.056),(.037,.035)],lambda i,j:[iron,navy,rivet][j],10,smooth=False)
     for z in (-.17,wrap,end-.04):
-        g.disk(P((0,0,z)),[(-.014,.032),(-.007,.041),(.008,.041),(.016,.032)],lambda i,j:[pearl,iron,rimsteel][j],12)
+        g.disk(P((0,0,z)),[(-.018,.038),(-.011,.049),(.011,.049),(.018,.038)],lambda i,j:[gold,bronze,brass][j],12)
     if end>wrap+.18:
         for j in range(3):
             z=wrap+.073+.021*j
-            g.disk(P((0,0,z)),[(-.008,.033),(.009,.034)],rimsteel if j==1 else iron,12)
+            g.disk(P((0,0,z)),[(-.008,.04),(.009,.041)],gold if j==1 else navy,12)
+    if short_pommel:
+        for p in g.xyz:
+            if p.y>.131:p.y=.131+.331*(p.y-.131)
+        signet(g,-.131+.331*(start+.131))
 
 def sweep(g,start,end,travel,handle):
     def bent(p):
@@ -22,72 +37,76 @@ def sweep(g,start,end,travel,handle):
     g.line[1]=list(bent(V(g.line[1])))
 
 def cudgel(g,big=False):
-    scale=1.29 if big else 1
-    end=1.05 if big else .559
-    haft(g,end,-.36 if big else -.218,.488 if big else .172)
+    scale=1.38 if big else 1.19
+    end=1.05 if big else .623
+    haft(g,end,-.36 if big else -.218,.488 if big else .172,short_pommel=not big)
+    handle=len(g.xyz)
     origin=Z*end
-    briar=("steel","4c3876")
-    amethyst=("steel","d4bafe")
-    darksilver=("steel","63547e")
-    g.disk(P(origin),[(a*scale,b*scale) for a,b in [(-.125,.042),(-.079,.061),(-.04,.066),(.015,.122),(.053,.142),(.195,.139),(.232,.115),(.264,.061),(.312,.017)]],lambda i,j:[iron,darksilver,navy,iron,("steel","a678db"),briar,darksilver,briar][j],10,smooth=False)
-    for z,r in [(-.044,.076),(.038,.149),(.201,.153)]:
-        g.disk(P(origin+Z*z*scale),[(a*scale,b*scale) for a,b in [(-.019,r*.86),(-.015,r),(.012,r),(.021,r*.86)]],lambda i,j:[briar,darksilver,briar][j],10,smooth=False)
-    for i in range(5):
-        a=i*tau/5
+    briar=("steel","56387d")
+    amethyst=("steel","ce99ff")
+    darksilver=("steel","676289")
+    g.disk(P(origin),[(a*scale,b*scale) for a,b in [(-.139,.04),(-.085,.062),(-.048,.074),(.007,.133),(.035,.15),(.193,.151),(.236,.116),(.254,.061),(.289,.029)]],lambda i,j:[iron,brass,navy,brass,epic,briar,brass,rimsteel][j],12,smooth=False)
+    for z,r in [(-.061,.081),(.021,.154),(.204,.156)]:
+        g.disk(P(origin+Z*z*scale),[(a*scale,b*scale) for a,b in [(-.019,r*.86),(-.015,r),(.012,r),(.021,r*.86)]],lambda i,j:[bronze,brass,gold][j],12,smooth=False)
+    for i in range(6):
+        a=(i+(0 if big else .5))*tau/6
         h=V((cos(a),sin(a),0))
         n=h.cross(Z)
         rows=[]
-        for j,(t,r,w) in enumerate([(-.058,.075,.018),(.016,.166,.049),(.047,.186,.05),(.155,.183,.055),(.201,.186,.054),(.235,.145,.046),(.264,.071,.022)]):
+        for j,(t,r,w) in enumerate([(-.071,.073,.018),(-.011,.166,.042),(.026,.199,.059),(.151,.19,.058),(.207,.202,.062),(.246,.142,.046),(.267,.077,.022)]):
             rows.append([g.add(P(origin+scale*(h*(r-d)+n*w*x+Z*t),h),((x+1)*.135,j*.07)) for x,d in [(-1,.093),(-1,.018),(-.69,0),(.69,0),(1,.018),(1,.093)]])
-        g.grid(rows,lambda i,j:("steel","d6b3e9") if j==4 else ("steel","a973d8") if i in [1,2,3] and j in [2,3] else briar if i in [1,3] else black,True,False)
+        g.grid(rows,lambda i,j:pearl if j in [1,4] and i in [1,2,3] else darksilver if i==2 else rimsteel if i in [1,3] else black,True,False)
         for row in [rows[0],rows[-1]]:g.face(row,iron,False)
-        q=P(origin+scale*(h*.185+Z*.111),h)
-        g.plaque(q,outline(.037*scale,.079*scale),.008*scale,amethyst,up=Z,edge=briar)
-        g.disk(q+.009*scale,[(0,.025*scale),(.016*scale,.016*scale),(.019*scale,.011*scale)],lambda i,j:amethyst if j else epic,4,Z,False,2.28)
-    g.line=[[0,0,0],[0,0,round(end+.312*scale,4)]]
+        q=P(origin+scale*(h*.194+Z*.111),h)
+        g.plaque(q,outline(.041*scale,.092*scale),.012*scale,briar,up=Z,edge=gold)
+        g.disk(q+.01*scale,[(0,.032*scale),(.016*scale,.024*scale),(.019*scale,.011*scale)],lambda i,j:amethyst if j else epic,4,Z,False,2.14)
+    g.line=[[0,0,0],[0,0,round(end+.289*scale,4)]]
+    if not big:sweep(g,.176,.541,X*.044-Y*.024,handle)
 
 def cleaver(g,big=False):
-    end=.968 if big else .546
-    scale=1.26 if big else 1
-    haft(g,end,-.325 if big else -.218,.449 if big else .173)
+    end=.968 if big else .588
+    scale=1.37 if big else 1.19
+    haft(g,end,-.325 if big else -.218,.449 if big else .173,short_pommel=not big)
     handle=len(g.xyz)
     g.disk(P(Z*end),[(-.122,.04),(-.072,.067),(.072,.063),(.092,.053),(.115,.017)],lambda i,j:[iron,navy,rimsteel,pearl][j],10)
     n=V((-.072,-.997,0)).normalized()
     h=Z.cross(n)
-    frost=("steel","9cbebf")
-    rime=("steel","e5f7ec")
+    frost=("steel","8dbed4")
+    rime=("steel","dcfcff")
     def blade(u,v):
-        angle=(u-.5)*2.08
-        edge=.389*cos(angle)-.023*sin(angle*2)+.004*cos(9*angle)
-        y=.298*sin(angle)+.011
-        heel=.047+.065*cos(2.63*angle)
-        return P(Z*end+scale*(h*lerp(heel,edge,v)+Z*lerp(.049*sin(angle)+.023,y,v)+n*(.036-.034*v**3)),n)
+        angle=(u-.5)*2.23
+        edge=.396*cos(angle)+.051*sin(angle*2)
+        y=.352*sin(angle)+.012
+        heel=.024+.052*cos(2.49*angle)
+        sweep=.069*sin(angle)+.018+.042*sin(2*angle)*sin(pi*v)
+        neck=.084*abs(2*u-1)**3*sin(pi*v)**2
+        return P(Z*end+scale*(h*(lerp(heel,edge,v)+neck)+Z*lerp(sweep,y,v**1.3)+n*(.047-.046*v**2.21)),n)
     for s in [-1,1]:
         def side(u,v):
             q=blade(u,v)
             if s==-1:q.p-=n*(q.p.dot(n)*2)
             q.n=n*s
             return q
-        g.patch(side,lambda i,j:[navy,iron,pearl,frost,frost,frost,frost,silver,rime,rime][j],26,10,.002,False,True)
-        g.pipe([side(u,.255) for u in series(28)],.004,rare)
+        g.patch(side,lambda i,j:[black,navy,iron,navy,iron,iron,frost,rare,rime,silver][j],28,10,.002,uvscale=(.569,.369))
+        g.pipe([side(u,.324) for u in series(28)],.007,brass)
         for i in range(3):
-            q=side(.31+i*.158,.391)
-            g.plaque(q,outline(.014,.038-.009*abs(i-1)),.004,rime,up=h,edge=silver)
+            q=side(.308+i*.186,.468)
+            g.plaque(q,outline(.019,.05-.02*abs(i-1)),.006,rare,up=h,edge=pearl)
         q=P(Z*end+n*s*.059,n*s)
-        g.plaque(q,outline(.081,.087),.012,iron,up=Z,edge=rivet)
-        g.disk(q+.013,[(0,.032),(.017,.021),(.023,.013)],rare,6,Z,False,1.35)
+        g.plaque(q,outline(.096,.105),.016,navy,up=Z,edge=brass)
+        g.jewel(q+.018,.038,rare,1.37,Z,4)
     for u in [0,1]:
         def cap(a,b):
             q=blade(u,b)
             return P(q.p-2*q.p.dot(n)*a*n,Z*(u*2-1))
-        g.patch(cap,silver,3,12,.003)
+        g.patch(cap,rimsteel,3,12,.003,uvscale=(.088,.233))
     def back(a,b):
         q=blade(b,0)
         return P(q.p-2*q.p.dot(n)*a*n,-h)
     g.patch(back,iron,3,16,.005)
-    g.pipe([P(Z*end+h*t*scale+Z*v*scale,n) for t,v in [(0,.002),(-.062,.01),(-.082,.029),(-.112,.009)]],[.057,.055,.037,.003],rimsteel,6,False,False)
+    g.pipe([P(Z*end+h*t*scale+Z*v*scale,n) for t,v in [(0,.002),(-.088,.01),(-.119,.029),(-.177,.004)]],[.068,.058,.037,.003],rimsteel,6,False,False)
     g.line=[[0,0,0],list(blade(1,1).p)]
-    sweep(g,.471 if big else .184,end-.078,h*.103*scale,handle)
+    sweep(g,.471 if big else .184,end-.078,h*.073*scale,handle)
 
 def blade(g,length):
     haft(g,.202,-.181,.159)
@@ -119,50 +138,44 @@ def buckler(g):
     g.line=[[0,0,0],[.213,0,.37]]
 
 def bloodseeker(g,spec):
-    bones={b["name"]:b for b in spec["bones"]}
-    scale=V(bones["upper_arm_l"]["head"]).x/.324
-    vertical=(V(bones["spine_04"]["tail"]).y-V(bones["hips"]["head"]).y)/.751
-    depth=abs(spec["sockets"]["back"]["position"][2])/.235
-    a=V((-.457*scale,-.38*vertical,.1123*depth))
-    b=V((-.673*scale,.36*vertical,.099*depth))
-    up=(b-a).normalized()
-    right=up.cross(Z).normalized()
-    g.matrix=Matrix((right,up,right.cross(up))).transposed()
-    g.pivot=a.lerp(b,.664)
-    def board(points,t,m,offset=0,bevel=.12,edge=None):
-        g.plaque(P((0,0,offset)),points,t,m,bevel=bevel,edge=edge)
-    board([(-.024,-.506),(-.034,-.43),(-.022,-.207),(-.025,.09),(-.043,.13),(-.039,.157),(.036,.17),(.032,.123),(.023,.077),(.023,-.215),(.032,-.452),(.025,-.506)],.047,timber,-.023)
-    board([(-.038,.133),(-.039,.157),(.036,.17),(.039,.137)],.055,iron,-.024,edge=pearl)
-    board([(-.019,-.487),(-.021,.027),(.021,.027),(.019,-.487)],.009,heartwood,.024)
-    for s in [-1,1]:
-        g.pipe([P((s*.018,y,.032)) for y in [-.448,-.166,.017]],.004,rimsteel)
-        def limb(u,v):
-            x,y,w=envelope([(0,.022,-.411,.025),(.149,.094,-.397,.021),(.30,.126,-.339,.018),(.52,.105,-.246,.015),(.80,.066,-.114,.012),(.946,.053,-.066,.008),(1,.064,-.039,.002)],u)
-            return P((s*(x+(v*2-1)*w),y+.004*sin(v*pi),.006+.014*sin(pi*u)))
-        g.patch(limb,lambda i,j:pearl if i<4 else rimsteel if j==2 else navy,24,4,.019,False,False)
-        g.pipe([limb(t,.5)+.002 for t in series(19)],.0035,iron,5)
-        for t in (.10,.252,.454,.719):
-            g.stud(limb(t,.5)+.005,.007,rivet)
-        g.pipe([limb(.949,.5),P((s*.018,.016,.033)),P((0,.037,.035))],.002,edgehide,5)
-    for y in [-.219,-.088,.02,.141]:
-        g.disk(P((0,y,0),Y),[(-.014,.032),(-.01,.041),(.014,.041),(.018,.029)],dark,8)
-    g.plaque(P((0,-.415,.028)),outline(.063,.083),.011,iron,edge=pearl)
-    g.jewel(P((0,-.415,.04)),.021,rare,1.46,cut=4)
-    for j,y in enumerate([.018,.138]):
-        p=P((0,y,-.024),-Z)
-        q=p.slide(V((-.00422,.00824,-.06896) if j else (-.03505,-.00237,-.06921)))
-        g.pipe([p,p.mix(q,.49),q],[.025,.026,.025],dark,8)
-        g.disk(p,[(-.019,.04),(.023,.043)],iron,8)
-        g.disk(q,[(-.012,.027),(.012,.029),(.018,.024)],rimsteel,8)
-    for i,point in enumerate(g.xyz):
-        y=(V((point.x,point.z,-point.y))-g.pivot).dot(up)
-        t=clamp((.011-y)/.13)
-        point-=blender(right*(.056*scale*t*t*(3-2*t)))
-    g.line=[list(g.pivot),list(g.pivot+g.matrix@(-Y*.506)-right*.056*scale)]
+    from stow import hinge, case
+    g.matrix,g.pivot,right,up,scale=hinge(spec)
+    case(g)
+    g.line=[list(g.pivot),list(g.pivot+g.matrix@(-Y*.506)-right*.018*scale)]
+
+def potion(g):
+    glass=("steel","ed1648")
+    ruby_light=("steel","ff6075")
+    shadow=("steel","ac123b")
+    g.disk(P((0,0,0)),[(-.185,.029),(-.177,.036),(-.164,.036),(-.155,.025),(-.129,.026),(-.09,.033),(.052,.033),(.091,.085),(.144,.093),(.181,.073),(.202,.029)],lambda i,j:[pearl,gold,brass,rare,iron,dark,shadow,glass,ruby_light,shadow][j],12,smooth=False)
+    for z,r in [(-.102,.032),(.077,.065),(.187,.063)]:
+        g.disk(P(Z*z),[(-.008,r),(-.003,r+.008),(.005,r+.008),(.01,r)],lambda i,j:gold if j==1 else brass,12)
+    for i in range(4):
+        a=i*pi*.5
+        n=X*cos(a)+Y*sin(a)
+        g.pipe([P(n*r+Z*t,n) for r,t in [(.071,.076),(.093,.137),(.069,.188)]],[.007,.003,.006],brass,6)
+        q=P(Z*.133+.091*n,n)
+        g.plaque(q,outline(.018,.029),.006,ruby_light,up=Z,edge=gold)
+    g.line=[[0,0,.202],[0,0,-.185]]
+
+def dynamite(g):
+    orange=("steel","ff7622")
+    glow=("steel","ffbd44")
+    g.disk(P((0,0,0)),[(-.185,.026),(-.159,.063),(-.09,.046),(-.071,.032),(.078,.032),(.097,.061),(.133,.04)],lambda i,j:[rivet,orange,bronze,dark,brass,orange][j],7,smooth=False)
+    for i in range(5):
+        a=i*tau/5
+        n=X*cos(a)+Y*sin(a)
+        p=P(.043*n-Z*.13)
+        g.disk(p,[(-.064,.005),(-.021,.035),(.02,.035),(.051,.022)],lambda i,j: [orange,("steel","ac1b32"),bronze][j],5,smooth=False)
+        g.plaque(P(n*.076-Z*.139,n),outline(.013,.032),.006,orange,up=Z)
+    g.disk(P(-Z*.171,-Z),[(0,.018),(.019,.024),(.049,.003)],lambda i,j:glow if j else orange,6,smooth=False)
+    for z,r in [(-.093,.065),(.091,.058)]:
+        g.disk(P(Z*z),[(-.009,r),(.006,r+.003),(.012,r)],lambda i,j:navy if not j else gold,10,smooth=False)
+    g.line=[[0,0,.133],[0,0,-.22]]
 
 def make(spec):
     models={}
-    for name,design in {"mace":cudgel,"axe":cleaver,"ranged":lambda g:bloodseeker(g,spec),"dagger":lambda g:blade(g,.603),"mace_2h":lambda g:cudgel(g,True),"shield":buckler,"sword":lambda g:blade(g,1.072),"axe_2h":lambda g:cleaver(g,True),"sword_2h":lambda g:blade(g,1.501)}.items():
+    for name,design in {"mace":cudgel,"axe":cleaver,"ranged":lambda g:bloodseeker(g,spec),"dagger":lambda g:blade(g,.603),"mace_2h":lambda g:cudgel(g,True),"shield":buckler,"sword":lambda g:blade(g,1.072),"axe_2h":lambda g:cleaver(g,True),"sword_2h":lambda g:blade(g,1.501),"potion":potion,"dynamite":dynamite}.items():
         g=Mesh(name)
         design(g)
         models[name]=g

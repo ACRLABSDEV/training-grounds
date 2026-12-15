@@ -1,13 +1,15 @@
-import json, hashlib, struct, math
+import json, hashlib, struct, math, sys
 from pathlib import Path
 from array import array
 
 here=Path(__file__).resolve().parent
-out=here.parents[1]/"out"
+out=here.parents[1]/"next"
+equipment=Path(sys.argv[3]) if len(sys.argv)>3 else out
 root=here.parents[2]
 def load(path):
     return json.loads(path.read_bytes())
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+runtime=load(Path(sys.argv[2])) if len(sys.argv)>2 else None
 class Asset:
     def __init__(self,path):
         raw=path.read_bytes()
@@ -41,10 +43,21 @@ class Asset:
         for image in doc["images"]:
             pic=self.view(image["bufferView"]).tobytes()
             folder=here/"r4/pelt" if image["name"].startswith("cloth_") else here/"r4/satin" if image["name"]=="brass_orm" else here/"maps"
-            assert pic==(folder/(image["name"]+".jpg")).read_bytes()
+            master=(folder/(image["name"]+".jpg")).read_bytes()
+            assert struct.unpack_from(">HH",master,master.index(b"\xff\xc0")+5)==(4096,4096)
+            edge=4096
+            if runtime:
+                record=runtime["images"][image["name"]]
+                assert record["source"]==hashlib.sha256(master).hexdigest()
+                assert pic==(here/"runtime-maps"/record["path"]).read_bytes()
+                assert record["sha256"]==hashlib.sha256(pic).hexdigest()
+                edge=record["edge"]
+                assert edge==2048
+            else:assert pic==master
             assert pic.startswith(b"\xff\xd8")
             i=pic.index(b"\xff\xc0")
-            assert struct.unpack_from(">HH",pic,i+5)==(4096,4096)
+            assert struct.unpack_from(">HH",pic,i+5)==(edge,edge)
+            assert manifest["textures"][image["name"]]==[edge,edge]
             images.append(image["name"])
         for mat in doc["materials"]:
             pbr=mat["pbrMetallicRoughness"]
@@ -87,11 +100,11 @@ class Asset:
             assert {"tabard_01","tabard_02","tabard_03","pauldron_r","pauldron_l"}<=used
             print("Weighted bones",len(used))
 
-meta=load(out/"manifest.d/armor.json")["assets"]
+meta=load(equipment/"manifest.d/armor.json")["assets"]
 a,b=meta["warriorArmor"],meta["weapons"]
 rig=Asset(out/"warrior_rig.glb")
-armor=Asset(out/a["path"])
-weapons=Asset(out/b["path"])
+armor=Asset(equipment/a["path"])
+weapons=Asset(equipment/b["path"])
 skin=armor.doc["skins"][0]
 ref=rig.doc["skins"][0]
 assert len(skin["joints"])==74 and skin["joints"]==ref["joints"]
@@ -100,7 +113,7 @@ assert armor.read(skin["inverseBindMatrices"])==rig.read(ref["inverseBindMatrice
 print("Exact joint transforms, hierarchy and inverse binds",len(skin["joints"]))
 body=load(out/"manifest.d/body.json")["assets"]["warriorBody"]
 assert a["bodySha256"]==sha(out/body["path"])
-owner=load(root/"profile/profile.json")["gear"]["trainer"]
+owner=load(root/(sys.argv[1] if len(sys.argv)>1 else "profile/profile.json"))["gear"]["trainer"]
 hidden=set()
 for entry in owner:
     slot=entry["slot"]
@@ -118,8 +131,9 @@ assert {k:v["model"] for k,v in b["slots"].items()}==dict(mainHand="mace",offHan
 assert {"sword","shield","dagger","mace_2h"}<=set(weapons.objects)
 print("Gear slots",len(owner),"catalog ids",len(b["models"]))
 for obj,entry in [(armor,a),(weapons,b)]:
-    assert (out/entry["path"]).stat().st_size==entry["bytes"]
-    print(entry["path"],sha(out/entry["path"]))
+    if runtime:assert sha(equipment/entry["path"])==runtime["files"][entry["path"]]["sha256"]
+    assert (equipment/entry["path"]).stat().st_size==entry["bytes"]
+    print(entry["path"],sha(equipment/entry["path"]))
     obj.verify(entry,obj is armor)
 remaining=body["triangles"]-sum(body["objects"][k] for t in hidden for k in body["regions"][t])
 active=sum(b["objects"][v["model"]] for v in b["slots"].values())

@@ -4,6 +4,7 @@ export interface ProfileGearItem {
   name: string;
   enchant: number;
   origin: "worn" | "planned-and-owned" | "off-hand-macro" | "missing";
+  source?: "equipment" | "inventory" | "bank";
   note?: string;
 }
 
@@ -12,7 +13,7 @@ export interface ProfileBind {
   command: string;
   slot: number | null;
   paged: boolean;
-  origin: "bindings-file" | "client-default";
+  origin: "bindings-file" | "client-default" | "owner-confirmed";
 }
 
 export interface ProfileSlot {
@@ -50,12 +51,19 @@ export interface Profile {
   ragePotion?: "none" | "great" | "mighty";
   capturedAt: string;
   bankCapturedAt: string | null;
+  itemCounts?: Record<string, number>;
+  savedSpells?: string[];
   character: { name: string; race: string; class: string; level: number };
   talents: {
     saved: { spec: "arms" | "fury" | "protection" | "mixed"; nodes: { name: string; rank: number; maxRanks: number }[] };
     trainer: { string: string; origin: "saved" | "assumed-standard-fury" };
   };
-  gear: { worn: ProfileGearItem[]; trainer: ProfileGearItem[] };
+  gear: {
+    worn: ProfileGearItem[];
+    trainer: ProfileGearItem[];
+    planned?: ProfileGearItem[];
+    previous?: { capturedAt: string; worn: ProfileGearItem[] };
+  };
   binds: ProfileBind[];
   stancePages: { battle: number; defensive: number; berserker: number };
   slots: Record<string, ProfileSlot>;

@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AssetKey, Loadout, SceneAssets, SceneSetup } from "../../../contracts/scene";
 import { animation } from "./animation";
-import { loadAssets } from "./assets";
+import { loadAssets, shareEmbeddedAtlases } from "./assets";
 import { environment } from "./environment";
 import { standins } from "./standins";
 import { target } from "./target";
@@ -42,6 +42,33 @@ function setup(models: Partial<Record<AssetKey, Model>>): SceneSetup {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it("shares one decoded atlas across files only for identical bytes and sampler settings", async () => {
+  const loader = new GLTFLoader();
+  shareEmbeddedAtlases(loader);
+  const decode = vi.fn(async () => new T.Texture());
+  async function atlas(value: number, wrapS = 10497) {
+    const { parser } = await loader.parseAsync(JSON.stringify({
+      asset: { version: "2.0" },
+      scenes: [{}],
+      buffers: [{ byteLength: 1 }],
+      bufferViews: [{ buffer: 0, byteLength: 1 }],
+      images: [{ name: "wood_base", bufferView: 0 }],
+      textures: [{ source: 0, sampler: 0 }],
+      samplers: [{ wrapS }],
+    }), "");
+    vi.spyOn(parser, "loadBufferView").mockResolvedValue(new Uint8Array([value]).buffer);
+    vi.spyOn(parser, "loadTexture").mockImplementation(decode);
+    return parser.getDependency("texture", 0) as Promise<T.Texture>;
+  }
+  const [a, b, c, d] = await Promise.all([atlas(1), atlas(1), atlas(2), atlas(1, 33071)]);
+  expect(decode).toHaveBeenCalledTimes(3);
+  expect(a.source).toBe(b.source);
+  b.offset.x = 0.5;
+  expect(a.offset.x).toBe(0);
+  expect(c.source).not.toBe(a.source);
+  expect(d.source).not.toBe(a.source);
 });
 
 it("survives an unavailable manifest, skeleton or glTF file", async () => {

@@ -19,7 +19,9 @@ def check(asset, manifest, strict):
     joins = []
     periods = dict(main=1.3 / (1.01**2 * 1.30 * 1.10), off=1.4 / (1.01**2 * 1.30 * 1.10))
     groups = {hand: [] for hand in periods}
-    assert len(info['clips']) == 28 and info["fps"] == 30
+    expected = set("cleave slam pummel shield_bash mocking_blow spearing_strike thunder_clap disarm defensive_stance shield_block shield_wall retaliation sweeping_strikes last_stand taunt challenging_shout intimidating_shout demoralizing_shout piercing_howl".split())
+    assert expected <= set(info["clips"])
+    assert len(set(info["clips"]) - expected) == 28 and info["fps"] == 30
     for clip, times, tracks in asset.clips():
         name = clip["name"]
         meta = info["clips"][name]
@@ -35,7 +37,7 @@ def check(asset, manifest, strict):
         assert np.allclose(tracks["root"]["rotation"], [0, 0, 0, 1])
         assert all(np.allclose(np.linalg.norm(v["rotation"], axis=1), 1, atol=1e-5) for v in tracks.values())
         assert all(np.isfinite(a).all() for v in tracks.values() for a in v.values())
-        if name.startswith("attack") or name == "heroic_strike":
+        if name.startswith("attack") or name in ("heroic_strike","cleave"):
             hand = "off" if name.startswith("attack_oh") else "main"
             groups[hand].append(name)
             assert meta["length"] < periods[hand]
@@ -98,10 +100,9 @@ def check(asset, manifest, strict):
             assert spec["sockets"][prop["socket"]]["bone"] == prop["bone"]
             assert prop["hideWeapon"][0] == prop["attach"][0] < markers["contact"]
             assert markers["contact"] <= prop["attach"][1] <= prop["hideWeapon"][1] < meta["length"]
-        if name in ("potion","dynamite","bloodthirst","hamstring","sunder_armor","execute","heroic_strike") or name.startswith("attack_"):
-            assert maximum[0] < 55, (name,maximum)
-            if meta["trailHands"]:
-                assert round((markers["trail_end"]-markers["contact"])*30) >= 4
+        assert maximum[0] < 55, (name,maximum)
+        if meta["trailHands"]:
+            assert round((markers["trail_end"]-markers["contact"])*30) >= 4
         for k in ["hand_l", "hand_r", "head"]:
             assert rotations[k].max() > 0.1
         report = dict(
@@ -114,7 +115,7 @@ def check(asset, manifest, strict):
         )
         audit[name] = report
         print(name, "drift", round(worst * 1000, 4), "mm", step, maximum, targets, flush=True)
-    assert len(groups["main"]) == 4 and len(groups["off"]) == 3
+    assert len(groups["main"]) == 5 and len(groups["off"]) == 3
     for hand, names in groups.items():
         clips = [info["clips"][k] for k in names]
         longest = max(a["length"] - a["markers"]["contact"] + b["markers"]["contact"] for a in clips for b in clips)
@@ -146,8 +147,13 @@ def hits(asset, audit):
             for f in range(c - 2, c + 3):
                 w = asset.world({k: {p: v[f] for p, v in a.items()} for k, a in tracks.items()})
                 delta = w[bone] @ rest[bone].inverted()
-                frames.append(target.overlaps(s, delta))
-                points.append([round(x, 3) for x in delta @ target.tips[s]])
+                item = 'shield' if name=='shield_bash' else s
+                frames.append(target.overlaps(item, delta))
+                if f==c:
+                    contact_count = target.overlaps(item, delta, head_only=True)
+                    assert contact_count > 0, (name, item, "striking surface")
+                    row.setdefault("strikingIntersections", {})[s] = contact_count
+                points.append([round(x, 3) for x in delta @ target.tips[item]])
             print("Touch", name, s, frames, points[2], flush=True)
             row.setdefault("targetIntersections", {})[s] = frames
             row["tipSamples"][s] = points

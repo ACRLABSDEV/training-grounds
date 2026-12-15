@@ -49,13 +49,18 @@ it.skipIf(!existsSync(path))(
       "",
     ]);
     expect(cells.bar5.slice(0, 2).map((c) => c.macro)).toEqual(["Heroi...", "Cleave"]);
-    expect(cells.main[4]).toMatchObject({ macro: "Strike", name: "Bloodthirst", slot: 101 });
-    expect(cells.main[2]).toMatchObject({ macro: "OPw...", name: "Overpower" });
-    expect(cells.stances.map((c) => c.slot)).toEqual([49, 50, 51]);
-    expect(cells.trinkets.map((c) => [c.slot, c.name])).toEqual([
-      [53, "Heart of Wyrmthalak"],
-      [52, "Darkmoon Card: Maelstrom"],
+    expect(cells.bar5.slice(0, 4).map((c) => c.wheel)).toEqual([
+      "Wheel up", "Wheel down", "Command + Wheel up", "Command + Wheel down",
     ]);
+    expect(cells.main[4]).toMatchObject({ macro: "Strike", name: "Bloodthirst", slot: 101 });
+    expect(cells.main[2]).toMatchObject({ macro: "OP...", name: "Overpower" });
+    expect(cells.bottomRight[5]).toMatchObject({ macro: "ToS...", macroName: "Slam" });
+    expect(cells.stances.map((c) => c.slot)).toEqual([49, 50, 51]);
+    expect(cells.trinkets.map((c) => [c.slot, c.name])).toEqual(
+      app.profile.talents.saved.spec === "fury"
+        ? [[53, "Greater Insignia of the Horde"], [52, "Diamond Flask"]]
+        : [[53, "Heart of Wyrmthalak"], [52, "Darkmoon Card: Maelstrom"]],
+    );
     const battleRows = buttons(app, "battle", true);
     const battle = battleRows.find((g) => g.id === "main")!;
     expect(battleRows.find((g) => g.id === "stances")?.cells[2].slot).toBe(51);
@@ -73,6 +78,7 @@ it.skipIf(!existsSync(path))(
     const html = renderToStaticMarkup(<Bars app={app} s={app.state().snapshot!} mode="manual" />);
     const button = (slot: number) => html.split(`data-slot="${slot}"`)[1].split("</button>")[0];
     expect(button(101)).toContain("<b>6</b><small>5</small><span>Strike</span>");
+    expect(button(101)).toContain('data-countdown="true" data-sweep="true"');
     expect(button(45)).toContain("<small>s-m-9</small>");
     expect(button(45)).not.toContain("<svg");
     expect(button(151)).toContain("<small>X</small>");
@@ -92,9 +98,17 @@ it.skipIf(!existsSync(path))(
     const berserker = render();
     expect(berserker.match(/data-state="active" data-slot="51"/g)).toHaveLength(2);
     expect(berserker).toContain('data-state="stance" data-slot="99" data-highlight="opportunity"');
+    expect(berserker.split('data-slot="99"')[1].split("</button>")[0]).toContain('class="lock-mark stance"');
     expect(berserker.match(/<button /g)).toHaveLength(74);
     expect(berserker.match(/class="picture"/g)).toHaveLength(69);
     expect(berserker).not.toContain("<strong>");
+    const rapid = berserker.match(/<button [^>]*data-slot="37"[^>]*>/)![0];
+    expect(rapid).toContain('data-state="passive"');
+    expect(rapid).toContain('data-ready="false"');
+    expect(rapid).toContain('disabled=""');
+    expect(rapid).toContain("Rapid Regeneration · Passive");
+    expect(rapid).toContain("No button press required.");
+    expect(berserker.split('data-slot="37"')[1].split("</button>")[0]).not.toContain("lock-mark");
     s.stance = "battle";
     const battle = render();
     expect(battle.match(/data-state="active" data-slot="49"/g)).toHaveLength(2);
@@ -117,6 +131,8 @@ it.skipIf(!existsSync(path))(
     );
     expect(prep).toContain("Pre-pull<span>15 yd</span><b>0:00 /");
     expect(prep).toContain('data-state="out_of_range" data-slot="101" data-range="out"');
+    expect(prep).not.toContain('data-slot="62" data-range="out"');
+    expect(prep).not.toContain("data-combat");
     const travel = { kind: "charge" as const, from: 15, to: 4.5, start: 8, duration: 0.5 };
     const pulling = renderToStaticMarkup(
       <Bars app={app} mode="manual" s={{ ...s, phase: "fight", distance: 4.8, travel }} />,
@@ -124,10 +140,12 @@ it.skipIf(!existsSync(path))(
     expect(pulling).toContain("charge<span>4.8 yd</span><b>0:00 /");
     expect(pulling).toContain('data-state="out_of_range" data-slot="101"');
     const arrived = renderToStaticMarkup(
-      <Bars app={app} mode="manual" s={{ ...s, t: 3, phase: "fight", distance: 4.5 }} />,
+      <Bars app={app} mode="manual" s={{ ...s, t: 3, phase: "fight", distance: 4.5, inMelee: true }} />,
     );
     expect(arrived).toContain("manual<span>4.5 yd</span><b>0:03 /");
     expect(arrived).toContain('data-state="ready" data-slot="101"');
+    expect(arrived).toContain('data-state="not modeled" data-slot="62" data-range="out"');
+    expect(arrived).toContain('data-combat="true"');
     app.fastForward(180);
     app.back();
   },
@@ -164,6 +182,24 @@ it.skipIf(!existsSync(path))(
     expect(html).toContain('aria-label="Sunder Armor" data-highlight="advised"');
     expect(html).toContain('data-state="unavailable" aria-label="Execute"');
     expect(html).toContain('data-state="unavailable" data-slot="103"');
+    for (const id of [99, 103]) {
+      const locked = html.split(`data-slot="${id}"`)[1].split("</button>")[0];
+      expect(locked).toContain('class="lock-mark waiting"');
+      expect(locked).toContain('data-sweep="true"');
+      expect(locked).not.toContain('data-countdown');
+    }
+    const idle = renderToStaticMarkup(
+      <Bars app={app} mode="manual" s={{ ...s, gcd: { total: 1.5, remaining: 0 } }} settings={settings} />,
+    );
+    for (const label of ['data-slot="104"', 'aria-label="Sunder Armor"']) {
+      const icon = idle.split(label)[1].split(/<\/(?:button|div)>/)[0];
+      expect(icon).toContain('class="sweep"');
+      expect(icon).not.toContain("data-sweep");
+      expect(icon).not.toContain("conic-gradient");
+    }
+    const end = renderToStaticMarkup(<Bars app={app} mode="manual" s={{ ...s, t: s.duration }} />);
+    expect(end).toContain('class="action-bars" inert=""');
+    expect(end.match(/Practice complete/g)).toHaveLength(1);
     s.commands = {
       ...s.commands,
       Bloodthirst: { usable: false, reason: "gcd", cooldown: { total: 6, remaining: 0 } },

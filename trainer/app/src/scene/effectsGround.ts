@@ -1,12 +1,12 @@
-import { Brush, type Point, clamp, tau, ember, gold, ice, ink, rose, white } from "./effectsBrush";
+import { Brush, type Point, clamp, ember, ink, white } from "./effectsBrush";
 
 const sides = [-1, 1];
 
-function around(b: Brush, p: Point, angle: number, r: number, y = 0) {
+export function around(b: Brush, p: Point, angle: number, r: number, y = 0) {
   return b.point().set(p.x + r * Math.sin(angle), p.y + y, p.z + r * Math.cos(angle));
 }
 
-function dust(b: Brush, p: Point, size: number, a: number, seed: number) {
+export function dust(b: Brush, p: Point, size: number, a: number, seed: number) {
   const q = b.point().copy(p);
   q.y += size * 0.37;
   b.poolLight(p, size * 1.46, 0x421e13, a * 0.81);
@@ -14,7 +14,7 @@ function dust(b: Brush, p: Point, size: number, a: number, seed: number) {
   b.cloud(b.at(q, size * 0.42, size * 0.24), size * 0.89, a * 0.62, seed + 3);
 }
 
-function chip(
+export function chip(
   b: Brush,
   p: Point,
   angle: number,
@@ -66,174 +66,75 @@ function scatter(
   }
 }
 
-export function concussion(b: Brush, p: Point, t: number, off: boolean, strength: number) {
-  const a = clamp((1 - t) * 1.74);
-  const spread = t * (2 - t);
-  const r = 2.46 + strength * 1.14;
-  const tint = off ? ice : 0xff9621;
-  const angle = off ? -1.28 : 1.21;
-  b.poolLight(
-    p,
-    r * 1.23,
-    off ? 0x208aa8 : 0xf95a0c,
-    a * (0.57 + 0.23 * strength) * (1 - 0.6 * spread),
-  );
+export function landingDust(b: Brush, p: Point, t: number, axis: number) {
+  const reach = t * (2 - t);
+  const fade = (1 - t * t) ** 1.5;
   for (const s of sides) {
-    const axis = angle + (s > 0 ? 0 : Math.PI);
-    const edge = r * (0.47 + 0.53 * spread) * (s === 1 ? 1 : 0.84);
-    b.ring(p, edge + 0.37, 0.35, ink, a * 0.44, axis - 1.34, 2.68);
-    b.ring(p, edge, 0.27, tint, a * 0.43, axis - 1.31, 2.62);
-    b.ring(p, edge, 0.067, off ? 0xd3faff : 0xffdfb1, a * 0.94, axis - 1.24, 2.48);
-    b.ring(p, edge + 0.17, 0.05, tint, a, axis - 0.68, 1.36);
-  }
-  scatter(b, p, r, t, 0.63 + strength * 0.35, tint, angle);
-}
-
-export function rupture(b: Brush, p: Point, t: number) {
-  const a = clamp((1 - t) * 2);
-  const reach = 1 - (1 - t) ** 4;
-  b.poolLight(p, 3.75, 0xfc290e, a * 0.48, 2.58);
-  for (const s of sides) {
-    const angle = s === 1 ? 1.47 : -1.9;
-    for (let i = -1; i <= 1; i++) {
-      const axis = angle + i * 0.67;
-      const r = (i === 0 ? 3.86 : 2.88 + 0.36 * s * i) * (0.6 + 0.4 * reach);
-      const start = around(b, p, axis, 0.63);
-      const joint = around(b, p, axis + 0.14 - i * 0.13, r * (0.5 + i * 0.054));
-      const elbow = around(b, p, axis - 0.04, r * 0.62);
-      const tip = around(b, p, axis + 0.11 + i * 0.18, r);
-      b.poolLight(elbow, 0.93, ember, a * 0.65);
-      for (let layer = 0; layer < 3; layer++) {
-        const w = [0.23, 0.146, 0.055][layer];
-        const color = [ink, ember, 0xffce8e][layer];
-        b.stroke(start, joint, w * 1.35, color, a, w);
-        b.stroke(joint, elbow, w, color, a, w * 0.83);
-        b.stroke(elbow, tip, w * 0.86, color, a, 0);
-      }
-      const q = b.point().copy(elbow);
-      q.y += 0.04;
-      b.spark(q, 1.57 - s * 0.61, 0.38 * (1 - t), 0.084, ember, a);
-      dust(b, tip, 0.34 + 0.36 * reach, a * 0.91, i + 2);
-      chip(b, p, axis, r * (0.68 + 0.42 * t), i === 0 ? 0.83 : 0.46, t, 0.12, a, gold);
-    }
+    const angle = axis + s * 1.57;
+    const heel = around(b, p, angle, 0.255);
+    const base = around(b, heel, angle, 0.04 + reach * 0.37);
+    const size = 0.264 + 0.206 * reach;
+    base.y += 0.072 + 0.196 * reach;
+    const front = b.surface(base, 0.26);
+    b.cloud(front, size, fade, s + 3, 0xffdfa3);
+    b.cloud(b.at(front, -s * 0.18 * reach, 0.053 + 0.125 * reach), size * 0.82, fade, s + 5, 0xfff8da);
+    b.cloud(b.at(front, s * 0.18 * reach, -0.073), size * 0.89, 0.94 * fade, s + 7);
+    b.cloud(b.at(front, 0, -0.042 + 0.08 * reach), size * 0.64, 0.92 * fade, s + 11, 0xffefd1);
+    for (let i = 0; i < 3; i++)
+      chip(b, heel, angle - 0.67 + 0.52 * i, 0.09 + reach * (0.35 + i * 0.12),
+        0.136 + i * 0.07, t, 0.039 - 0.006 * i, fade, 0xffedb6);
   }
 }
 
-export function churn(
-  b: Brush,
-  feet: Point,
-  angle: number,
-  radius: number,
-  alpha: number,
-  t: number,
-) {
-  const r = radius - 0.17 * (1 - t);
-  b.poolLight(feet, r * 1.51, 0x351a14, 0.76 * alpha);
-  for (let i = 0; i < 2; i++) {
-    const start = angle + i * Math.PI;
-    const tint = i ? ice : gold;
-    b.ring(feet, r, 0.48, 0x442315, alpha * 0.68, start - 2.86, 2.93);
-    b.ring(feet, r, 0.097, 0xffb78e, alpha * 0.59, start - 2.6, 3.05);
-    b.ring(feet, r + 0.18, 0.058, tint, alpha * 0.89, start - 2.71, 2.75, 0.078);
-    for (let j = 0; j < 8; j++) {
-      const lag = (j + 0.28 * Math.sin(j * 9 + i * 4)) / 8;
-      const axis = start - 2.86 * lag;
-      const edge = r - 0.13 + lag * 0.4 + 0.22 * Math.sin(7.6 * j + 2 * i);
-      const q = around(b, feet, axis, edge);
-      dust(b, q, 0.33 + lag * 0.42, alpha * (1 - lag * lag) * 0.83, i * 8 + j);
-      chip(
-        b,
-        feet,
-        axis + 0.13,
-        edge - 0.1 + 0.42 * Math.sin(j * 4.7),
-        0.48 + 0.28 * Math.cos(22.7 * j),
-        lag,
-        0.046 + 0.022 * Math.cos(3.7 * j + 2 * i),
-        alpha,
-        0xca8e59,
-      );
-    }
-  }
-}
-
-export function footfall(b: Brush, p: Point, t: number) {
-  const a = clamp((1 - t) * 1.85);
+export function footfall(b: Brush, p: Point, t: number, axis: number, scale: number, tint: number) {
+  const fade = (1 - t) ** 1.5 * scale;
   const reach = t * (2 - t);
   for (const s of sides) {
-    const start = s * 0.61;
-    b.ring(p, 0.59 + 1.21 * reach, 0.146, 0xffdda7, a * 0.94, start - 1.1, 2.2);
-    for (let i = 0; i < 5; i++) {
-      const axis = s * (0.35 + i * 0.45);
-      const r = (0.48 + 0.91 * reach) * (0.91 + 0.21 * Math.cos(17 * i));
-      dust(b, around(b, p, axis, r), 0.26 + 0.41 * reach, a, i);
-      chip(b, p, axis + 0.11, r + t * 0.63, 0.22 + 0.12 * Math.sin(i * 5), t, 0.075, a, 0xe4b380);
+    const heel = around(b, p, axis + s * 1.57, 0.18);
+    for (let i = 0; i < 2; i++) {
+      const angle = axis + s * (0.84 + 1.31 * i);
+      const r = (0.035 + reach * (i ? 0.24 : 0.33)) * scale;
+      const size = (0.145 + 0.135 * reach) * (1 - i * 0.27);
+      dust(b, around(b, heel, angle, r), size, fade * 0.71, i + 2 * s + 4);
+      chip(b, heel, angle + 0.21, r + 0.14 * t, 0.092 + i * 0.043, t, 0.031, fade, tint);
     }
   }
 }
 
 export function pivot(b: Brush, p: Point, axis: number, t: number) {
-  const a = (1 - t * t) * 0.86;
-  b.ring(p, 0.21 + 0.54 * t, 0.105, 0x512c17, a, axis - 0.96, 1.97);
+  const a = (1 - t) * 0.43;
   for (let i = 0; i < 3; i++) {
     const angle = axis + (i - 1) * 0.63;
-    const r = 0.16 + t * (0.59 + 0.07 * i);
-    dust(b, around(b, p, angle, r), 0.18 + 0.24 * t, a, i + 6);
+    const r = 0.11 + t * (0.29 + 0.05 * i);
+    dust(b, around(b, p, angle, r), 0.12 + 0.14 * t, a, i + 6);
     chip(b, p, angle + 0.11, r + 0.12, 0.117 * (i + 1), t, 0.048, a, 0xedb477);
   }
 }
 
-export function closing(b: Brush, p: Point, t: number) {
-  const a = clamp((1 - t) * 2.8);
-  const r = 1.23 + 2.04 * (1 - t) ** 3;
-  b.poolLight(p, r + 0.85, 0xff003a, a * 0.36);
-  for (let i = 0; i < 4; i++) {
-    const axis = (i * tau) / 4;
-    b.ring(p, r, 0.16, rose, a, axis - 0.71, 1.42);
-    b.ring(p, r, 0.058, 0xffcec0, a, axis - 0.56, 1.12);
-    const tip = around(b, p, axis, r - 0.43);
-    b.triangle(
-      around(b, p, axis - 0.14, r + 0.23),
-      around(b, p, axis + 0.14, r + 0.23),
-      tip,
-      rose,
-      a,
-    );
-    b.triangle(
-      around(b, p, axis - 0.068, r + 0.13),
-      around(b, p, axis + 0.068, r + 0.13),
-      tip,
-      white,
-      a,
-    );
-  }
-}
-
-export function finishBurst(b: Brush, p: Point, ground: Point, age: number) {
-  const t = age / 0.74;
+export function finishBurst(b: Brush, p: Point, ground: Point, age: number, floor: Point) {
+  const t = age / 0.55;
   if (t < 1) {
     const a = clamp((1 - t) * 2.2);
-    const reach = t * (2 - t);
-    b.poolLight(ground, 4.19, 0xf37018, 0.35 * a);
+    b.poolLight(ground, 2.28, 0xf37018, 0.22 * a);
     b.glow(p, 1.65, ember, clamp(1 - 4 * t) * 0.52);
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 13; i++) {
       const axis = i * 2.4;
-      const outward = Math.cos(axis);
       const power = 0.63 + 0.36 * Math.sin(14 * i);
-      const x = outward * (1.42 + power * 0.36 + reach * (1.23 + power * 1.04));
-      const y = power * 0.65 - 0.17 + (2.79 + 1.18 * Math.sin(8.3 * i)) * t - 5.94 * t * t;
-      if (y < -1.38) continue;
-      const q = b.at(p, x, y);
+      const speed = 1.08 + 0.97 * power;
+      const lift = 2.43 + 1.52 * Math.sin(8.3 * i);
+      const path = (u: number) => {
+        const r = 0.46 + power * 0.35 + speed * u * (2 - u);
+        const q = around(b, p, axis, r, lift * u - 6.33 * u * u);
+        q.y = Math.max(q.y, ground.y + 0.046);
+        return q;
+      };
+      const q = path(t);
+      const tail = path(t - 0.105 * power);
       const tint = i % 4 ? 0xff8418 : 0xff4321;
-      const len = (0.5 + 0.46 * power) * (1 - reach * 0.89);
-      b.glow(q, 0.33, tint, 0.93 * a);
-      b.spark(
-        q,
-        Math.atan2(11.88 * t - 2.79 - 1.18 * Math.sin(8.3 * i), -outward * (1 - t) * 4),
-        len,
-        0.096,
-        tint,
-        a,
-      );
+      if (q.y <= ground.y + 0.046) b.poolLight(q, 0.45, tint, a * 0.58);
+      b.glow(q, 0.29, tint, 0.93 * a);
+      b.stroke(q, tail, 0.074, tint, a, 0);
+      b.stroke(q, tail, 0.038, white, a, 0);
       b.disc(q, 0.042, white, a);
       if (i % 3 === 2) {
         const twinkle = 1 - Math.abs(Math.sin(17 * t + i));
@@ -242,12 +143,8 @@ export function finishBurst(b: Brush, p: Point, ground: Point, age: number) {
       }
     }
   }
-  const landing = (age - 16 / 30) / 0.49;
+  const landing = (age - 16 / 30) / 0.285;
   if (landing >= 0 && landing < 1) {
-    const a = clamp((1 - landing) * 2);
-    const reach = landing * (2 - landing);
-    b.ring(ground, 1.58 + 2.12 * reach, 0.23, 0xffc981, 0.81 * a);
-    b.ring(ground, 1.61 + 2.12 * reach, 0.066, 0xffebbd, 0.94 * a);
-    scatter(b, ground, 3.94, landing, 1.48, 0xd68b54, 0.27);
+    scatter(b, floor, 1.42, landing, 0.68, 0xd68b54, 0.27);
   }
 }

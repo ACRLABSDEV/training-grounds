@@ -62,8 +62,8 @@ def unwrap(model):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(
-        angle_limit=radians(48),
-        island_margin=0.0024,
+        angle_limit=radians(43.5),
+        island_margin=0.00215,
         margin_method="FRACTION",
         area_weight=0,
         scale_to_bounds=False,
@@ -71,9 +71,12 @@ def unwrap(model):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def rasterize(uv, tri, attrs, size):
+def rasterize(uv, tri, attrs, size, repair=False):
     grid = np.zeros((size, size, attrs.shape[1]), "f")
-    pix = uv.reshape(-1, 3, 2) * size - 0.5
+    pix = uv.reshape(-1, 3, 2).astype(float) * size - 0.5
+    if repair:
+        owners = np.full((size, size), -1, np.int32)
+        conflicts = set()
     start = np.maximum(0, np.ceil(pix.min(axis=1)).astype(np.int32))
     span = np.maximum(0, np.minimum(size, np.floor(pix.max(axis=1)).astype(np.int32) + 1) - start)
     count = span.prod(axis=1)
@@ -96,11 +99,26 @@ def rasterize(uv, tri, attrs, size):
         covered += hit.sum()
         ids = ids[hit]
         v = tri[ids]
+        if repair:
+            xx, yy = x[hit], y[hit]
+            previous = owners[yy, xx]
+            conflicts.update(previous[previous >= 0])
+            owners[yy, xx] = ids
+            conflicts.update(ids[owners[yy, xx] != ids])
         grid[y[hit], x[hit]] = (
             attrs[v[:, 0]] * a[hit, None] + attrs[v[:, 1]] * b[hit, None] + attrs[v[:, 2]] * c[hit, None]
         )
     total = (grid[:, :, 3] > 0).sum()
     print("Atlas pixels", total, "overlaps", covered - total, flush=True)
+    if repair and conflicts:
+        assert len(conflicts) < 64
+        print("Unfold UV triangles", sorted(int(i) for i in conflicts), flush=True)
+        for j, i in enumerate(sorted(conflicts)):
+            a = pix[i] - pix[i].min(axis=0)
+            a *= min(2, 38 / np.max(a))
+            uv[3 * i : 3 * i + 3] = (a + [64 * j + 12, 12]) / size
+        del grid, owners
+        return rasterize(uv, tri, attrs, size)
     assert covered - total == 0 and total > 4000000
     return grid
 
@@ -123,6 +141,9 @@ def geometry(model, parts, work, size):
         unwrap(model)
         uv = np.empty((len(mesh.loops), 2), "f")
         mesh.uv_layers.active.data.foreach_get("uv", uv.ravel())
+        uv[:, 1] = (uv[:, 1] * (size - 64) + 64) / size
+        rasterize(uv, tri, np.ones((len(xyz), 4), "f"), size, repair=True)
+        mesh.uv_layers.active.data.foreach_set("uv", uv.ravel())
         print("UV ready", uv.shape, flush=True)
         ao = visibility(model, parts)
         np.savez(name, digest=digest, ao=ao, uv=uv)

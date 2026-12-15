@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { afterEach, expect, it, vi } from "vitest";
+import { sceneWorld } from "../scene/travel";
 import { yard } from "../scene/yard";
 import { layout } from "./layout";
 
@@ -50,9 +51,11 @@ function bounds(group: T.Group, camera: T.Camera, headOnly = false) {
 it.skipIf(!existsSync("../art/out/warrior.glb"))(
   "projects the actual combat pose clear of the first reminder at both window shapes",
   async () => {
-    const hero = await model("warrior.glb", "idle_combat", 1.16);
-    const dummy = await model("dummy_boss.glb", "idle", -1.16);
-    vi.stubGlobal("document", { createElement: () => ({ getContext: () => null }) });
+    const preview = sceneWorld(null, -1.16);
+    const hero = await model("warrior.glb", "idle_combat", preview.player.position.z);
+    const dummy = await model("dummy_boss.glb", "idle", preview.target.position.z);
+    const element = () => ({ style: {}, setAttribute() {}, append() {}, remove() {}, getContext: () => null });
+    vi.stubGlobal("document", { createElement: element, createElementNS: element });
     vi.stubGlobal(
       "ResizeObserver",
       class {

@@ -36,11 +36,11 @@ def banner(m,cloth,p,width,length,phase):
         x = p[0]+k*.705*width
         m.rod((x-k*.1,p[1],p[2]),(x+.079*k,p[1],p[2]),.097,bronze,IRON,10,.058)
     with cloth.at(rotation=m.M),cloth.at(p):
-        for j in range(37):
-            v = j/36
+        for j in range(17):
+            v = j/16
             row = []
-            for i in range(33):
-                u = i/32
+            for i in range(25):
+                u = i/24
                 fold = sin(17*u+phase-1.9*v)+.44*sin(34*u+v*3)+.17*sin(58*u+phase)
                 tip = .11*abs(2*u-1)**2+.095*max(0,1-abs(u-.49)*19)
                 fray = tip+.048*(.5+.5*sin(52*u+phase))**8
@@ -51,7 +51,7 @@ def banner(m,cloth,p,width,length,phase):
                     displacement = V(((sign*.115+.037*gust)*v**2,-(.041+.114*gust)*v**1.67,(.018+.026*gust)*v**3))
                     cloth.wind[idx].append(cloth.M@(V(point)+displacement))
                 if i and j:
-                    lo,hi = u-1/32,v-1/36
+                    lo,hi = u-1/24,v-1/16
                     cloth.face([prev[i-1],row[i-1],row[i],prev[i]],4,[(lo,1-hi),(lo,1-v),(u,1-v),(u,1-hi)],True)
             prev = row
     for i in range(5):

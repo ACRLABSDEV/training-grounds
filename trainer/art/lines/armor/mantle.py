@@ -1,39 +1,14 @@
 from forge import *
 
-pelt=("cloth","153934")
-underfur=("cloth","132725")
-topcoat=("cloth","1c3932")
-hackle=("cloth","2a443b")
-binding=("leather","2f332d")
-welt=("leather","434338")
+pelt=("cloth","e1d5c2")
+underfur=("cloth","493331")
+topcoat=("cloth","76503b")
+hackle=("cloth","a9855d")
+binding=("leather","5e3123")
 
 def smooth(t):
     s=clamp(t)
     return s*s*(3-2*s)
-
-def grow(g,origin,size,sway,lean,mat,patch,scale):
-    rows=[]
-    u0,v0=patch
-    w,h=size
-    for j,t in enumerate((0,.28,.54,.81,1)):
-        row=[]
-        spread=(.64,1,.84,.45,.032)[j]
-        centre=origin.slide(V((sway*(.6*t+.4*t*t),-t*h,0)))+lean*t
-        for i,u in enumerate((-1,0,1)):
-            offset=V((u*w*spread,.065*h*abs(u)*spread,0))
-            q=centre.slide(offset)+(w*(.23+.38*(1-abs(u)))*spread)
-            row.append(g.add(q,(u0+(.5+.5*u)*.072,v0+.131*t),(.66+.42*t)*(.83+.17*(i==1))))
-        rows.append(row)
-    g.grid(rows,mat)
-    back=[]
-    for j,t in enumerate((0,.28,.54,.81,1)):
-        w0=(.64,1,.84,.45,.032)[j]*w
-        q=origin.slide(V((sway*(.6*t+.4*t*t),-t*h,0)))+(lean*t-.21*w0)
-        back.append(g.add(q,(u0+.036,v0+.131*t),.55))
-    for j in range(4):
-        for i in (0,2):
-            g.face([rows[j][i],back[j],back[j+1],rows[j+1][i]],mat)
-    for j in (0,4):g.face([*rows[j],back[j]],mat)
 
 def cloak(g,spec,torso):
     bones={b["name"]:b for b in spec["bones"]}
@@ -46,7 +21,7 @@ def cloak(g,spec,torso):
     mid=(knee+joint("foot_l").y)*.5
     scale=(top-mid)/1.55
     half=shoulder.x
-    hemline=mid+.056*scale
+    hemline=hip-.268*scale
     depth=abs(spec["sockets"]["back"]["position"][2])
     levels=[(hip,"hips"),(waist,"spine_01")]+[(joint("spine_0"+str(j)).y,"spine_0"+str(j)) for j in [2,3,4]]
     levels.append((top,"spine_04"))
@@ -72,77 +47,119 @@ def cloak(g,spec,torso):
     else:
         def sample(x,y):return None
     drape_profile=[
-        (hemline-.16*scale,depth*3.1,1.20),
-        (mid+.256*scale,depth*2.78,1.15),
-        (knee+.353*scale,depth*2.16,1.06),
-        (hip,depth*1.794,1.07),
-        (waist,depth*1.563,1.037),
-        (waist+.103*scale,depth*1.36,1.048),
-        (waist+.178*scale,depth*1.244,1.01),
-        (shoulder.y,depth*.958,.834),
+        (hemline-.09*scale,depth*3.08,1.237),
+        (hemline+.08*scale,depth*2.62,1.143),
+        (hip,depth*2.11,.89),
+        (waist,depth*1.802,.746),
+        (waist+.103*scale,depth*1.55,.807),
+        (waist+.178*scale,depth*1.244,.875),
+        (shoulder.y,depth*.958,.936),
         (top,depth*.637,.642)]
+    def furrow(u,v):
+        return u*1.97+.101*sin(4*u+4*v)-.226*v+.047*cos(7*u+4.5*v)
+    def drape(w,a,v):
+        if v<=.29:return w
+        carrier=blend(w,"hips",smooth((v-.32)/.228))
+        arc=v+.044*sin(4*a+1.35)*smooth((v-.29)/.41)
+        swing=(.863+.036*a-.056*max(0,-a)**2)*smooth((arc-.296)/.664)
+        middle=smooth((arc-.411)/.31)
+        hem=smooth((arc-.57)/.356)
+        chain=blend("tabard_01","tabard_02",middle)
+        return blend(carrier,blend(chain,"tabard_03",hem),swing)
     def panel(u,v):
         a=2*u-1
         b=abs(a)
-        root=top+scale*(.005+.014*cos(2*pi*u)-.016*b**3+.011*a)
-        bottom=hemline+scale*(.075*b**2+.034*cos(5*pi*u+.08)+.019*sin(9*pi*u)+.01*cos(21*pi*u))
+        root=top-.166+.077*smooth((b-.18)/.8)-.006*cos(4*pi*u)
+        bottom=hemline+scale*(.05*b**1.52+.053*a+.016*cos(3*pi*u+.42)+.004*sin(11*pi*u))
         y=lerp(root,bottom,v)+.032*scale*v*(1-v)*sin(a*pi)
         z,r=profile(drape_profile,y)
-        edge=.014*sin(4*pi*v+1.7*a)+.009*cos(8*pi*v)
+        edge=.005*sin(3*pi*v+1.7*a)+.003*cos(6*pi*v)
         loose=smooth((top-y-.33*scale)/(.27*scale))
-        x=half*r*a-scale*.094*max(0,-a)**1.17*smooth((waist+.186*scale-y)/(.391*scale))+scale*(edge*b**6+.022*sin(v*4.8+.51)*v-.033*v*v)*loose
+        x=half*r*a+scale*(edge*b**6+.027*sin(v*4.8+.51)*v-.036*v**3)*loose
         spread=smooth((v-.16)/.61)
-        fold=u*4.10+.12*sin(6*u+4*v)-.29*v+.067*cos(10*u+4.5*v)
-        wave=cos(tau*fold)+.27*sin(tau*fold*2+.34)+.38*cos(3*tau*u+.5*v)
-        folds=(.007+.034*spread)*wave
-        curl=(.019+.069*spread)*b**2+.012*b**8*sin(5.7*v+2*a)*spread
+        fold=furrow(u,v)
+        wave=cos(tau*fold)+.17*sin(tau*fold*2+.34)+.26*cos(3*tau*u+.5*v)
+        folds=(.006+.031*spread)*wave*(1-.55*b**3)
+        curl=(.006+.014*spread)*b**2+.015*b**6*sin(7.8*v+2*a)*spread
         z=-(z+scale*(folds-curl+.013*sin(9*u+3*v)*spread))
         n=V((a*.32+.55*sin(tau*fold)*(.32+spread),.1-.4*v,-1))
         w=ramp(y,levels)
-        w=blend(w,"spine_04",smooth((y-hip)/(.19*scale))*smooth((a-.23)/.51)*smooth((top-y)/(.158*scale)))
-        free=P((x,y,z),n,w)
-        match=smooth((y-waist-(.018+.018*(1-abs(a))+.132*smooth((a+.095)/.901))*scale)/((.101+.12*max(0,a))*scale))
+        w=blend(w,"spine_04",smooth((y-waist)/(.41*scale))*.39)
+        trailing=smooth((v-.672)/.328)
+        x+=scale*(.053*max(0,-a)**2+.026*a+.031)*trailing
+        y+=scale*(.049*v**3+trailing*(.092*max(0,-a)**1.45+.018*sin(4*pi*u+.8))+.015*b**5*spread*sin(7*v-.9*a))
+        z-=scale*(.036*spread+.095*trailing+.022*sin(3*pi*v+.7*a)*spread)
+        free=P((x,y,z),n,drape(w,a,v))
+        match=smooth((y-waist-.041*scale)/(.319*scale))
         if match<=0:return free
-        notch=smooth((y-waist-.087*scale)/(.113*scale))*smooth((top-y+.042*scale)/(.089*scale))
-        left=half*(-.132+.212*notch)
-        right=half*(.795-.093*sin(pi*v)**2)
-        x=lerp(left,right,u)
+        x=half*a*(.923-.083*sin(pi*v)**2)
         p=sample(x,y)
         if not p:
             for j in range(1,9):
                 p=sample(x*(1-.08*j),y)
                 if p:break
         if not p:p=P((x,y,-.153*scale),-Z,"spine_04")
-        if a>0:p.w=blend(p.w,"spine_04",.52*smooth((a-.378)/.556))
-        p=p+scale*(.018+.002*wave+.011*smooth((x-.133*scale)/(.09*scale)))
+        p.w=blend(p.w,"spine_04",.52*smooth((b-.378)/.556))
+        p=p+scale*(.021+.002*wave+.011*smooth((abs(x)-.133*scale)/(.09*scale)))
         return free.mix(p,match)
     start=len(g.xyz)
-    g.patch(panel,pelt,46,41,.006*scale)
+    def nap(u):
+        return .42*sin(13*pi*u+.1)+.32*cos(27*pi*u+.63)+.26*cos(9*pi*u+1.67)
+    def hide(u,v):
+        p=panel(u,v)
+        a=2*u-1
+        flare=smooth((v-.248)/.694)
+        fall=max(0,(v-.31)/.69)
+        length=hemline-mid-.179*scale
+        p.p.x+=scale*flare*(.036*a+.019*a*fall+.016*sin(6.7*v+1.1*a)+.052*fall)
+        p.p.y-=fall**1.27*(length-scale*(.113*a*a+.021*sin(4*pi*u+.42)))
+        curve=.078*smooth((v-.718)/.282)*(1-.44*a*a)
+        p.p.z+=scale*flare*(.034+.098*fall-.026*cos(tau*furrow(u,v))+.031*a*a-curve)
+        if v>.66:
+            corner=smooth((v-.66)/.34)*max(0,1-u/.212)**2
+            p.p+=V((-.016,-.03,.018))*(scale*corner)
+        if v>.90:
+            tuft=nap(u)
+            curl=smooth((v-.90)/.065)
+            p.p.y-=scale*.014*tuft*curl
+            p.p.z-=.003*abs(tuft)*curl
+        return p
+    g.patch(hide,pelt,46,38,0,shade=False)
     for i in range(start,len(g.xyz)):
-        uv,old=g.uv[i]
+        uv,_=g.uv[i]
         u,v=uv
-        arc=u*4.10+.12*sin(6*u+4*v)-.29*v+.067*cos(10*u+4.5*v)
-        ridge=cos(tau*arc)*.56+sin(tau*arc*2+.34)*.23+.21*cos(3*tau*u+.5*v)
-        g.uv[i]=(uv,old*(1+.77*ridge*smooth((v-.08)/.43))*(.71+.48*smooth((v-.12)/.49)))
-    for u in [0,1]:
-        g.pipe([panel(u,v) for v in series(34)],.007*scale,binding,6)
-        g.pipe([panel(.012+.976*u,v)+.003*scale for v in series(34,.24,.988)],.003*scale,welt,5)
-    hem(g,panel,1,.009*scale,binding,N=48)
+        arc=furrow(u,v)
+        ridge=cos(tau*arc)*.61+sin(tau*arc*2+.34)*.19+.2*cos(3*tau*u+.5*v)
+        value=(.51+.49*smooth((v-.112)/.17))*(.84+.29*ridge*smooth((v-.08)/.43))
+        g.uv[i]=(uv,value*(1-.31*abs(2*u-1)**3))
+    def pile(first,offset,fall):
+        for k in range(first,len(g.xyz)):
+            (u,v),tint=g.uv[k]
+            g.uv[k]=((offset+u,.014+v*fall),tint)
+    def ruff(u,v):
+        p=panel(u,.076*v)
+        arch=.128-.084*smooth((sin(pi*u)-.32)/.61)
+        return p.slide(Y*(arch*scale*(1-v)*sin(pi*u)**.68))+scale*(.008+.061*sin(pi*v)+.014*(1-v))
+    start=len(g.xyz)
+    g.patch(ruff,underfur,28,7,.026,uvscale=(.67,.26))
     def roll(u,v):
-        q=panel(u,.003+(.028+.067*u**2)*v)
-        return q+scale*(.002+(.007+.021*u)*sin(pi*v)+.003*sin(7*pi*u+.11*v))
-    g.patch(roll,topcoat,35,4,.006)
-    hem(g,roll,0,.008,topcoat,N=37)
+        q=ruff(u,.06+.884*v)
+        return q+scale*(.002+(.008+.012*abs(2*u-1))*sin(pi*v)+.005*sin(7*pi*u+.11*v))
+    g.patch(roll,topcoat,35,7,.01,uvscale=(.76,.235))
+    pile(start,.12,.31)
+    start=len(g.xyz)
+    hem(g,roll,0,.008,underfur,N=37)
+    pile(start,.4,.075)
     rng=g.rng
-    for j,count in enumerate([12,13,14,12,11]):
+    for j,count in enumerate([9,10,8]):
         for i in range(count):
             u=.06+.902*(i+.52+rng.uniform(-.31,.31))/count
-            base=.006+.044*j+rng.uniform(-.009,.012)
-            w=rng.uniform(.045,.091)
-            h=rng.uniform(.047,.117)*(1+.16*sin(u*pi))
-            shift=rng.uniform(-.14,.058)-.047*sin(pi*u)
-            r=rng.uniform(.006,.017)
-            mat=rng.choice([pelt,topcoat,hackle,topcoat,underfur])
+            base=.008+.054*j+rng.uniform(-.009,.012)
+            w=rng.uniform(.069,.097)
+            h=rng.uniform(.088,.147)*(1+.38*sin(u*pi))
+            shift=rng.uniform(-.043,.043)-.132*(u-.5)
+            r=rng.uniform(.009,.021)
+            mat=rng.choice([[hackle,topcoat,hackle],[topcoat,hackle,topcoat],[underfur,topcoat,underfur]][j])
             def lock(s,t):
                 side=2*s-1
                 spread=w*(.47+.53*sin(t*pi))*(1-.963*t*t)
@@ -150,35 +167,30 @@ def cloak(g,spec,torso):
                 y=base+t*h+.012*side*side*(1-t)
                 q=panel(clamp(x),max(.003,y))
                 crown=(.003+r*(sin(2.31*t)**1.19)*(.55+.62*(1-abs(side)))+.01*t)*scale
-                if j==0:crown+=.015*(1-t)
+                if j==0:crown+=.055*(1-t)
                 return q+crown
+            start=len(g.xyz)
             g.patch(lock,mat,2,4,.003,uvscale=(.108,.131))
-    for i in range(32):
-        u=(i+.5+rng.uniform(-.23,.23))/32
-        q=panel(u,.954+rng.uniform(-.023,.018))
-        h=rng.uniform(.081,.149)
-        grow(g,q,(rng.uniform(.016,.026)*scale,h*scale),rng.uniform(-.035,.035)*scale,.037*scale,rng.choice([pelt,underfur,topcoat]),(u*.91,.84),scale)
+            pile(start,.119+(.247*i+.196*j)%.66,.632)
     for side in [0,1]:
         sign=side*2-1
-        for i in range(11):
-            v=.472+.041*i+rng.uniform(-.018,.018)
-            q=panel(.023+side*.954,v)
-            grow(g,q,(.019*scale,rng.uniform(.075,.14)*scale),sign*.036*scale,.029*scale,rng.choice([underfur,pelt,topcoat]),(.14+rng.random()*.52,.43),scale)
-        if not side:continue
-        q=roll(.896,.39)+.006*scale
-        g.disk(q,[(-.011,.028),(.007,.028),(.012,.021)],iron,10)
-        g.stud(q+.012*scale,.01*scale,rivet)
+        q=roll(.093+.814*side,.743)+.012*scale
+        g.disk(q,[(-.022,.038),(.009,.038),(.015,.029)],lambda i,j:bronze if not j else gold,10)
+        g.stud(q+.015*scale,.017*scale,rare)
         target=joint("pauldron_l" if side else "pauldron_r","tail")
-        anchor=P((.417*target.x,target.y+.099*scale,target.z-.113*scale),-Z,"clavicle_l" if side else "clavicle_r")
-        g.pipe([q,q.mix(anchor,.44)+.013,anchor],[.017,.021,.018],dark,8)
-    for i,p in enumerate(g.xyz):
-        if p.z>=hip:continue
-        span=hip-mid
-        h=clamp((hip-p.z)/span)
-        t=h+.55*h*(1-h)
-        u=p.x/(half*1.22)
-        p.y-=span*((.117-.10*min(1,u*u)+.019*u)*smooth(h)-.097*h*(1-h))
-        g.weights[i]={"hips":1-.71*t,"shin_twist_r":.422*t,"shin_l":.226*t,"tabard_02":.062*t}
+        anchor=P((.507*target.x,target.y+.009*scale,target.z-.109*scale),-Z,"clavicle_l" if side else "clavicle_r")
+        g.pipe([q,q.mix(anchor,.44)+.006,anchor],[.015,.017,.016],dark,8)
+        def bib(u,v):
+            t=.5+sign*.413*u
+            return panel(t,.245-.192*u+.058*v)+(.027*scale+.004*sin(pi*v)+.032*u**5)
+        g.patch(bib,binding,15,3,.012)
+        for v in [0,1]:hem(g,bib,v,.0055,brass,N=15)
+        for u in [.31,.64]:g.stud(bib(u,.5)+.004,.009,brass)
+    clasp=panel(.5,.264)+.041*scale
+    clasp.n=V((0,.28,-1)).normalized()
+    g.plaque(clasp,outline(.068,.086),.016,bronze,edge=brass)
+    g.plaque(clasp+.014,outline(.051,.067),.012,navy,edge=brass)
+    g.jewel(clasp+.024,.028,rare,1.37,cut=4)
 
 def profile(rows,y):
     for a,b in zip(rows,rows[1:]):

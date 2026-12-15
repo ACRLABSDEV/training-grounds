@@ -2,9 +2,10 @@ from math import cos, sin, pi, radians, tan
 import json
 import bpy
 from mathutils import Matrix, Vector as V
-from asset import here, out, spec, Glb
+from asset import proof, out, spec, Glb
 from contact import get_mesh
 from score import body
+from probe import views
 
 C = Matrix.Rotation(pi / 2, 4, "X")
 YUP = C.inverted()
@@ -24,41 +25,15 @@ def prop(kind, color, gear):
     mount = bpy.data.objects.new(kind, None)
     bpy.context.collection.objects.link(mount)
 
-    def part(r, z, len, mat, n=12):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=n, radius=r, depth=len, location=(0, 0, z))
-        m = bpy.context.object
-        m.parent = mount
-        m.data.materials.append(mat)
-        return m
-
-    accent = material(kind, color)
-    if kind == "potion":
-        gold = material('Brass', (0.81,0.36,0.046))
-        part(.021,-.14,.09,accent,16)
-        part(.029,-.179,.012,gold,16)
-        part(.037,.003,.20,accent,16)
-        part(.04,.085,.01,gold,16)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=12,radius=.078,location=(0,0,.158))
-        bulb=bpy.context.object
-        bulb.parent=mount
-        bulb.data.materials.append(accent)
-        part(.068,.195,.011,gold,16)
-    elif kind == "dynamite":
-        wrap=material('Binding',(0.12,0.04,0.027))
-        part(.038,0,.34,accent,10)
-        for s in (-1,1):
-            part(.055,s*.136,.086,accent,10)
-            part(.061,s*.117,.025,wrap,10)
-            part(.06,s*.155,.012,wrap,10)
-    else:
-        vertices, faces = get_mesh(gear, "mace" if kind == "r" else "axe")
-        data = bpy.data.meshes.new(kind)
-        data.from_pydata(vertices.tolist(), [], faces.tolist())
-        data.update()
-        data.materials.append(accent)
-        item = bpy.data.objects.new(kind, data)
-        bpy.context.collection.objects.link(item)
-        item.parent = mount
+    item_name = {"r":"mace","l":"axe"}.get(kind,kind)
+    vertices, faces = get_mesh(gear, item_name)
+    data = bpy.data.meshes.new(kind)
+    data.from_pydata(vertices.tolist(), [], faces.tolist())
+    data.update()
+    data.materials.append(material(kind, color))
+    item = bpy.data.objects.new(kind, data)
+    bpy.context.collection.objects.link(item)
+    item.parent = mount
     return mount
 
 
@@ -105,8 +80,9 @@ def setup(model):
     mounts = {
         s: prop(s, col, gear)
         for s, col in [
-            ("r", (0.9, 0.34, 0.055)),
-            ("l", (0.08, 0.62, 0.96)),
+            ("r", (0.54, 0.21, 0.89)),
+            ("l", (0.48, 0.85, 1.0)),
+            ("shield", (0.56, 0.46, 0.29)),
             ("potion", (0.68, 0.05, 0.39)),
             ("dynamite", (0.91, 0.07, 0.03)),
         ]
@@ -145,12 +121,10 @@ def frame(scene, kind, destination, scale):
     scene.render.resolution_x = w * scale
     scene.render.resolution_y = h * scale
     if kind == "play":
-        a, p = 0.42, 0.3855
-        factor = 2.42 / 2.12
-        center = V((0, 1.36 * factor, 0))
-        distance = 25.35 * factor
+        distance, a, p, height, fov, _, _, screen_height = views["play"]
+        center = V((0, height, 0))
         cam.data.type = "PERSP"
-        cam.data.lens = cam.data.sensor_height / (2 * tan(radians(27)) * h / 1117)
+        cam.data.lens = cam.data.sensor_height / (2 * tan(radians(fov/2)) * h / screen_height)
     else:
         a, p = pi / 2, 0.045
         center = V((0, 1.49, 0.18))
@@ -165,7 +139,7 @@ def frame(scene, kind, destination, scale):
 
 
 def render(asset, stage, model, names):
-    folder = here / stage / ("proxy" if model == "warrior_rig.glb" else "body")
+    folder = proof / stage / ("proxy" if model == "warrior_rig.glb" else "body")
     folder.mkdir(exist_ok=True, parents=True)
     scene, rig, mounts = setup(model)
     rest = {name: m.inverted() for name, m in asset.world().items()}
@@ -178,8 +152,9 @@ def render(asset, stage, model, names):
         take = body[name]
         frames = samples(take)
         pages[name] = dict(frames=frames, beat=take.beat)
+        offhand = "shield" if name in ("shield_bash","shield_wall","shield_block") else "l"
         for f in frames:
-            key = "ready" if f in (0, take.end) else f"{name}-{f:03}"
+            key = ("ready-shield" if offhand=="shield" else "ready") if f in (0, take.end) else f"{name}-{f:03}"
             if key in rendered:
                 continue
             rendered.add(key)
@@ -190,13 +165,13 @@ def render(asset, stage, model, names):
                 window=take.meta().get('prop',{}).get('hideWeapon',[0,0])
                 swap=window[0]<=f/30<window[1]
                 show = (
-                    part == "l"
+                    part == offhand
                     or (part == "r" and not swap)
                     or (swap and part==name and (part=='potion' or f<=take.beat+3))
                 )
                 for child in obj.children_recursive:
                     child.hide_render = not show
-                s = spec["sockets"]["hand_" + ("l" if part == "l" else "r")]
+                s = spec["sockets"]["hand_" + ("l" if part in ("l", "shield") else "r")]
                 forward, up = V(s["forward"]), V(s["up"])
                 grip = Matrix((up.cross(forward), up, forward)).transposed().to_4x4()
                 grip.translation = V(s["position"])

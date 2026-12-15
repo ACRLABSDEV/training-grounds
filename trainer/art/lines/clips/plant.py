@@ -10,7 +10,7 @@ def rotate(q,p):
     return p+2*np.cross(xyz,np.cross(xyz,p)+q[...,3:]*p)
 
 
-def pin_feet(tracks,offsets):
+def pin_feet(tracks,offsets,plants):
     t=np.linspace(.1,.9,9)
     weights=np.stack([(1-t)**2*(1+2*t),t*(1-t)**2,t*t*(3-2*t),t*t*(t-1)],axis=1)
 
@@ -26,8 +26,11 @@ def pin_feet(tracks,offsets):
         toe=offsets['toes_'+side]
         end=toe
         for key in leg[::-1]:
-            end=offsets[key]+rotate(tracks[key][1],end)
-        origin=tracks['translation'][1]+rotate(tracks['hips'][1],end)
+            end=offsets[key]+rotate(tracks[key][1:-2:3],end)
+        origin=(tracks['translation'][1:-2:3]+rotate(tracks['hips'][1:-2:3],end))[:,None]
+        fixed=np.zeros(len(row),dtype=bool)
+        for first,last in plants[side]:
+            fixed[first:last]=True
 
         def error(x):
             q=row.copy()
@@ -53,6 +56,7 @@ def pin_feet(tracks,offsets):
             y/=np.maximum(1,np.abs(y[:,:6]).max(axis=1,keepdims=True)/1.4)
             x=np.where((np.linalg.norm(error(y),axis=1)<np.linalg.norm(e,axis=1))[:,None],y,x)
         x[[0,-1]]=0
+        x[~fixed]=0
         extra=.052*x[:,6:].reshape(len(row),3,2,4)
         for i,key in enumerate(leg):
             tracks[key][2:-2:3]+=30*(x[:,i*2,None]*row[:,i,0]+extra[:,i,0])

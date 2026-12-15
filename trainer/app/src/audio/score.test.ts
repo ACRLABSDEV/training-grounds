@@ -29,13 +29,17 @@ it("plays once on each number's first frame even when the two Whirlwind markers 
   const log: Note[] = [];
   const score = soundtrack((n) => log.push(n), clips);
   const events = [cast("whirlwind", 11), hit("whirlwind_mh", 11), hit("whirlwind_oh", 11, "off")];
+  const firstDraw = new Map<string, number>();
   for (let i = 0; i < 24; i++) {
     const time = 11 + i / 60;
     const frame = { dt: 1 / 60, time, events: i ? [] : events, snapshot: null, hudVisible: true, frozen: true };
     player.update(frame);
     score.update(frame, player.contacts);
-    const seen = words(time, player.contacts).words.map((word) => [word.hit.source, word.start]);
-    const heard = log.filter((n) => n.event.kind === "damage").map((n) => [n.kind, n.startTime]);
+    const seen = words(time, player.contacts).words.map((word) => {
+      if (!firstDraw.has(word.hit.source)) firstDraw.set(word.hit.source, time);
+      return [word.hit.source, firstDraw.get(word.hit.source), word.start];
+    });
+    const heard = log.filter((n) => n.event.kind === "damage").map((n) => [n.kind, n.startTime, n.contactTime]);
     expect(heard).toEqual(seen);
   }
   expect(log.map((n) => n.kind)).toEqual(["spin", "whirlwind_mh", "whirlwind_oh"]);
@@ -100,12 +104,49 @@ it("announces queue, cap, threshold and collapse on edges, without canceling a r
   score.update({ time: 8.1, snapshot }, []);
   snapshot.heroicStrikeQueued = false;
   score.update({ time: 8.2, snapshot }, []);
-  snapshot.finished = true;
-  for (const time of [8.3, 8.399, 8.4, 8.41, 8.93, 8.94, 10])
+  for (const time of [8.3, 8.399, 8.4, 8.41, 8.93, 8.94, 10]) {
+    snapshot.finished = time >= 8.4;
     score.update({ time, snapshot, endingStart: 8.4 }, []);
+  }
   expect(log.map((n) => n.kind)).toEqual(["queue", "cap", "execute_phase", "heroic_strike", "queue", "cancel", "kill", "fall"]);
   expect(log.slice(-2).map((n) => n.startTime)).toEqual([8.4, 8.94]);
 });
+
+it.each(["glance", "empty", "miss", "late"] as const)(
+  "waits for the first non-fighting draw and preserves the final contact with a %s ending", (ending) => {
+    const log: Note[] = [];
+    const score = soundtrack((n) => log.push(n));
+    const pull = 118, previous = pull + 1786, end = pull + 1800;
+    const previousTime = previous / 60;
+    const late = ending === "late";
+    const marker = late ? (end + 6) / 60 : previousTime;
+    const last: SceneEvent = { ...hit("mh_white", marker),
+      t: late ? 29.99 : 1786 / 60, outcome: ending === "miss" ? "miss" : late ? "hit" : "glance",
+      amount: ending === "miss" ? 0 : 120 };
+    const stale: SceneEvent = { t: 1786 / 60, kind: "phase", phase: "end", contactTime: previousTime };
+    for (let draw = previous; draw <= end + 60; draw++) {
+      const snapshot = {
+        t: Math.min(30, (draw - pull) / 60), elapsed: Math.min(draw, end) / 60, started: true,
+        finished: draw >= end, duration: 30, rage: 40, heroicStrikeQueued: false, inExecute: false,
+        swing: { main: { remaining: 1, total: 1 }, off: null },
+      };
+      const frame = { time: draw / 60, snapshot, endingStart: marker };
+      const events: SceneEvent[] = [];
+      if (ending !== "empty" && draw === (late ? end : previous)) events.push(last);
+      if (draw === previous || draw === end) events.push(stale);
+      score.update(frame, events);
+      score.update(frame, []);
+      expect(log.filter((n) => n.kind === "kill")).toHaveLength(draw < end ? 0 : 1);
+    }
+    const strokes = log.filter((n) => n.event.kind === "damage");
+    expect(strokes.map((n) => n.kind)).toEqual(ending === "empty" ? [] : [late ? "mh_hit" : "mh_" + ending]);
+    if (strokes.length) expect(strokes[0].startTime).toBe(marker);
+    const endingNotes = log.filter((n) => n.kind === "kill" || n.kind === "fall");
+    expect(endingNotes.map((n) => n.kind)).toEqual(["kill", "fall"]);
+    expect(endingNotes[0]).toMatchObject({ contactTime: end / 60, startTime: end / 60 });
+    expect(endingNotes[1].contactTime).toBeCloseTo((end + 32) / 60);
+    expect(endingNotes[1].startTime - endingNotes[1].contactTime).toBeLessThan(0.017);
+  });
 
 it("preserves avoided, proc and crit identities when the engine omits the hand", () => {
   const event = { ...hit("whirlwind_oh", 0), hand: undefined };

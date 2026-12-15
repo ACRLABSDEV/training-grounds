@@ -1,5 +1,8 @@
 #[cfg(target_arch = "wasm32")]
-pub use forever::setup::{Buffs, Consumables, Debuffs, Gear, Piece, Race, RagePotion, Settings, empty_gear};
+pub use forever::setup::{
+    Buffs, CONSUMABLES, ConsumableDef, Consumables, Debuffs, Gear, Piece, Race, RagePotion,
+    Settings, empty_gear,
+};
 use std::cell::Cell;
 
 thread_local! {

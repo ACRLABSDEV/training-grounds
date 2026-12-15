@@ -3,6 +3,7 @@ import { catalog, isBed, type Bank, type Stereo } from "./catalog";
 import { mountControls, type Preview } from "./controls";
 import { bed, example, sequence } from "./examples";
 import { graph, toBuffers, type Buffers, type Mixer } from "./graph";
+import { outputMeter } from "./meter";
 import { offline, type RenderInput } from "./offline";
 import { soundtrack, variations, type Note, type Started } from "./score";
 import { readSettings, saveSettings, type Settings } from "./settings";
@@ -32,6 +33,8 @@ function playback() {
   let settings = readSettings();
   let saved = true;
   let ctx: AudioContext | undefined;
+  let activated = false;
+  let output: ReturnType<typeof outputMeter> | undefined;
   let buffers: Buffers | undefined;
   let mixer: Mixer | undefined;
   let preview: Mixer | undefined;
@@ -39,27 +42,27 @@ function playback() {
   let requested: Preview | undefined;
   let previewTimer = 0, resumeTimer = 0;
   let stalled = false, stalls = 0, clockSample = -1, clockChanged = 0;
+  let silentSince = -1;
   let error = "";
   let display = () => {};
-  let now = 0, dropped = 0, fighting = false, visible = true, lastWheel = -1;
+  let now = 0, dropped = 0, fighting = false, visible = true;
   let log: Started[] = [];
   const take = variations(0x45d8a3c1);
   const volume = () => settings.muted ? 0 : settings.volume;
-  const running = () => ctx?.state === "running" && !stalled;
+  const running = () => activated && ctx?.state === "running" && !stalled;
   const waiting: Note[] = [];
 
   function play(note: Note) {
     if (mixer && running()) log.push(mixer.start(note));
-    else if (ctx && !error) waiting.push(note);
+    else if (activated && ctx && !error) waiting.push(note);
     else dropped++;
   }
 
   function connect() {
-    if (ctx && buffers && running() && !mixer) {
-      mixer = graph(ctx, buffers, volume());
-      for (const note of sequence(bed, "state")) play({ ...note, startTime: now, contactTime: now });
-    }
+    if (ctx && buffers && !mixer) mixer = graph(ctx, buffers, volume(), output?.input);
     if (running() && mixer) {
+      if (!mixer.voices)
+        for (const note of sequence(bed, "state")) play({ ...note, startTime: now, contactTime: now });
       for (const note of waiting) {
         if (now - note.startTime <= 0.017) play({ ...note, startTime: now });
         else dropped++;
@@ -73,6 +76,13 @@ function playback() {
   function load() {
     return prepare().then((bank) => {
       buffers = bank;
+      if (!ctx && !activated) {
+        try {
+          void openDevice().suspend().catch(() => {});
+        } catch {
+          reconnect();
+        }
+      }
       connect();
       return bank;
     }).catch(() => {
@@ -103,14 +113,17 @@ function playback() {
   }
 
   function checkClock() {
+    if (!activated) return;
+    output?.sample();
     if (!ctx || ctx.state !== "running" || !buffers || (!volume() && !stalled)) {
       clockSample = -1;
+      silentSince = -1;
       return;
     }
     const sample = ctx.currentTime;
     const wall = performance.now();
     if (sample === clockSample) {
-      if (!stalled && wall - clockChanged >= 120) {
+      if (!stalled && wall - clockChanged >= 150) {
         stalled = true;
         stalls++;
         interrupt("Audio paused. Check your sound output or retry.");
@@ -119,6 +132,16 @@ function playback() {
     }
     clockChanged = wall;
     clockSample = sample;
+    if (mixer && !preview && volume() && output && sample - output.read().lastSignalTime >= 0.12) {
+      if (silentSince < 0) silentSince = sample;
+      if (!stalled && sample - silentSince >= 0.3) {
+        stalled = true;
+        stalls++;
+        interrupt("No signal at the sound output. Retry to reconnect.");
+      }
+      return;
+    }
+    silentSince = -1;
     if (stalled) {
       stalled = false;
       error = "";
@@ -126,23 +149,46 @@ function playback() {
     }
   }
 
-  function resume() {
-    if (ctx?.state === "running") return;
+  function reconnect() {
+    if (!ctx) return;
+    ctx.onstatechange = null;
+    mixer?.discard();
+    void ctx.close().catch(() => {});
+    ctx = output = mixer = undefined;
+    stalled = false;
+    silentSince = -1;
+    error = "";
+  }
+
+  function openDevice() {
+    mixer = undefined;
+    preview = playing = undefined;
+    clockSample = -1;
+    ctx = new AudioContext({ latencyHint: "interactive" });
+    output = outputMeter(ctx);
+    ctx.onstatechange = () => {
+      if (!activated) return;
+      if (running()) {
+        error = "";
+        clearTimeout(resumeTimer);
+        connect();
+      } else blocked();
+    };
+    return ctx;
+  }
+
+  function resume(event?: Event) {
+    if (event && !event.isTrusted) return;
+    if (stalled && event?.isTrusted) {
+      const usingPanel = event.target instanceof Element && event.target.closest(".trainer-sound")
+        && (!(event instanceof KeyboardEvent) || ["Enter", " ", "Escape"].includes(event.key));
+      if (!usingPanel) reconnect();
+    }
+    if (activated && ctx?.state === "running") return;
+    activated = true;
     try {
-      if (!ctx || ctx.state === "closed") {
-        mixer = undefined;
-        preview = playing = undefined;
-        clockSample = -1;
-        ctx = new AudioContext({ latencyHint: "interactive" });
-        ctx.onstatechange = () => {
-          if (running()) {
-            error = "";
-            clearTimeout(resumeTimer);
-            connect();
-          } else blocked();
-        };
-      }
-      ctx.resume().catch(blocked);
+      const device = !ctx || ctx.state === "closed" ? openDevice() : ctx;
+      device.resume().catch(blocked);
       if (running()) {
         error = "";
         connect();
@@ -155,25 +201,10 @@ function playback() {
     }
   }
 
-  function press(event: KeyboardEvent | PointerEvent | WheelEvent) {
-    if (!fighting || !visible) return;
-    const target = event.target instanceof Element ? event.target : undefined;
-    if ("code" in event) {
-      if (event.repeat || !/^(Key[A-Z]|Digit\d|Minus|Equal|Backquote)$/.test(event.code)) return;
-    } else if ("deltaY" in event) {
-      if (!event.deltaY || event.shiftKey || target?.closest(".trainer-sound") || now - lastWheel < 0.075) return;
-      lastWheel = now;
-    } else if (event.button !== 0 || !target?.closest(".hud .action")) return;
-    play({ event: { kind: "control", id: "press", t: now }, kind: "press", startTime: now,
-      contactTime: now, gain: 1, variant: take("press") });
-  }
   window.addEventListener("pointerdown", resume, true);
   window.addEventListener("keydown", resume, true);
   window.addEventListener("click", resume, true);
-  window.addEventListener("pointerdown", press, true);
-  window.addEventListener("keydown", press);
-  window.addEventListener("wheel", press, { capture: true, passive: true });
-  window.setInterval(checkClock, 150);
+  window.setInterval(checkClock, 40);
 
   function change(next: Settings) {
     settings = next;
@@ -202,7 +233,7 @@ function playback() {
     }
     stop();
     mixer?.adjust(0);
-    preview = graph(ctx, buffers, volume());
+    preview = graph(ctx, buffers, volume(), output?.input);
     const base = ctx.currentTime + 0.045;
     playing = kind;
     for (const note of example(kind)) {
@@ -226,13 +257,7 @@ function playback() {
     display = () => render({
       saved, settings, ready: !!buffers, running: running(), stalled, error, fighting, playing,
       change, stop, play: audition, retry() {
-        if (stalled && ctx) {
-          ctx.onstatechange = null;
-          mixer?.discard();
-          void ctx.close().catch(() => {});
-          ctx = undefined;
-          stalled = false;
-        }
+        if (stalled) reconnect();
         if (!buffers) ready = load();
         error = "";
         resume();
@@ -245,12 +270,15 @@ function playback() {
 
   function reset() {
     stop();
-    mixer?.stop();
-    mixer = undefined;
+    if (mixer?.voices) {
+      mixer.stop();
+      mixer = undefined;
+    }
     waiting.length = 0;
     log = [];
     dropped = now = stalls = 0;
-    lastWheel = -1;
+    output?.reset();
+    silentSince = -1;
     fighting = false;
     connect();
   }
@@ -270,7 +298,7 @@ function playback() {
     audio() {
       return {
         state: ctx?.state ?? "idle", running: running(), ready: !!buffers, blocked: !!error && !stalled,
-        stalled, stalls, error,
+        stalled, stalls, error, meter: output?.read(),
         sceneTime: now, contextTime: ctx?.currentTime, sampleRate: ctx?.sampleRate, baseLatency: ctx?.baseLatency,
         outputLatency: ctx?.outputLatency, settings: { ...settings }, saved, playing, dropped,
         voices: (mixer?.voices ?? 0) + (preview?.voices ?? 0), log: log.slice(),
@@ -294,6 +322,7 @@ export async function soundscape(player: AnimationModule, assets: SceneAssets) {
   await device?.mount();
   return {
     hooks: device?.hooks,
+    pressed: score.pressed,
     reset() {
       score.reset();
       device?.reset();
@@ -301,7 +330,7 @@ export async function soundscape(player: AnimationModule, assets: SceneAssets) {
     update(frame: SceneFrame) {
       if (!device) return;
       device.advance(frame);
-      score.update(frame, player.contacts);
+      score.update(frame, player.contacts, player.footfalls);
     },
   };
 }

@@ -1,11 +1,41 @@
 import * as T from "three";
-import type { RenderModule, RenderSetup, WarriorModule } from "../../../contracts/scene";
-import { daylight, groundVisibility } from "./daylight";
+import type { AssetKey, RenderModule, RenderSetup, WarriorModule } from "../../../contracts/scene";
+import { daylight, fitMovingShadow, groundVisibility, yardScale } from "./daylight";
+import { claySurface } from "./renderClay";
+import { includeTextures } from "./stats";
+
+type YardLight = { shadow: T.DirectionalLightShadow; braziers?: T.Vector3[] };
+const yardLights = new WeakMap<T.WebGLRenderer, YardLight>();
+
+const brazierVertex = `
+  uniform vec3 braziers[2];
+  varying float firelight;
+  float hearth(vec3 point, vec3 facing) {
+    vec3 flame = point.x < 0.0 ? braziers[0] : braziers[1];
+    vec3 ray = flame - point / ${yardScale.toFixed(10)};
+    float lit = max(0.0, dot(normalize(ray), facing));
+    return (.21 + .79 * lit) * exp2(-.091 * dot(ray,ray));
+  }
+`;
+
+const brazierLight = `firelight * (vec3(.097,.016,.001) + diffuseColor.rgb * vec3(3.76,1.04,.105))`;
 
 export const contextAttributes: WebGLContextAttributes = {
+  alpha: false,
   antialias: true,
   powerPreference: "high-performance",
 };
+
+function sampleCoveredPixels(shader: T.WebGLProgramParametersWithUniforms) {
+  for (const attribute of ["normal", "uv", "color"] as const) {
+    const vertex = `${attribute}_pars_vertex` as const;
+    const fragment = `${attribute}_pars_fragment` as const;
+    shader.vertexShader = shader.vertexShader.replace(`#include <${vertex}>`,
+      T.ShaderChunk[vertex].replaceAll("varying ", "centroid varying "));
+    shader.fragmentShader = shader.fragmentShader.replace(`#include <${fragment}>`,
+      T.ShaderChunk[fragment].replaceAll("varying ", "centroid varying "));
+  }
+}
 
 function filterSun(source: string) {
   return source.replace("#include <roughnessmap_fragment>", `
@@ -18,6 +48,9 @@ function filterSun(source: string) {
     #include <roughnessmap_fragment>
   `).replace("#include <shadowmap_pars_fragment>", `
     #include <shadowmap_pars_fragment>
+    #ifdef GROUND
+      float castShade = 0.0;
+    #endif
     float filteredSun(highp sampler2DShadow depth, vec2 size, float strength, float bias,
                       float radius, vec4 coord) {
       vec3 p = coord.xyz / coord.w;
@@ -25,6 +58,30 @@ function filterSun(source: string) {
       float z = p.z + bias;
       vec2 f = fract(p.xy * size - 0.5);
       vec2 center = p.xy - f / size;
+      #ifdef GROUND
+        vec2 actor = yardPosition.xz - player.xz;
+        vec2 dummy = yardPosition.xz - plinth.xz;
+        vec2 a = actor - vec2(1.1 + 0.7 * player.y);
+        vec2 b = dummy - vec2(1.12);
+        if (min(dot(a, a), dot(b, b)) > 12.25) return 1.0;
+        float reach = min(dot(actor, actor), dot(dummy, dummy));
+        float spread = smoothstep(0.04, 4.6, reach);
+        float outer = mix(0.14, 2.1, spread);
+        vec2 left = (3.0 + outer) - 3.0 * f;
+        vec2 right = outer + 3.0 * f;
+        vec2 lo = center + ((3.0 - (3.0 - outer) * f) / left - 2.0) / size;
+        vec2 mid = center + (3.0 + f) / (7.0 * size);
+        vec2 hi = center + (2.0 + outer * f / right) / size;
+        float coverage = left.y * (left.x * texture(depth, vec3(lo, z))
+          + 7.0 * texture(depth, vec3(mid.x, lo.y, z)) + right.x * texture(depth, vec3(hi.x, lo.y, z)))
+          + 7.0 * (left.x * texture(depth, vec3(lo.x, mid.y, z))
+          + 7.0 * texture(depth, vec3(mid, z)) + right.x * texture(depth, vec3(hi.x, mid.y, z)))
+          + right.y * (left.x * texture(depth, vec3(lo.x, hi.y, z))
+          + 7.0 * texture(depth, vec3(mid.x, hi.y, z)) + right.x * texture(depth, vec3(hi, z)));
+        float weight = 10.0 + 2.0 * outer;
+        castShade = (1.0 - coverage / (weight * weight)) * strength;
+        return 1.0 - castShade * (1.0 - 0.23 * spread);
+      #else
       vec2 a = 3.0 - 2.0 * f;
       vec2 b = 1.0 + 2.0 * f;
       vec2 lo = center + (f - 1.0) / (a * size);
@@ -35,6 +92,7 @@ function filterSun(source: string) {
         + a.x * b.y * texture(depth, vec3(lo.x, hi.y, z))
         + b.x * b.y * texture(depth, vec3(hi, z));
       return mix(1.0, coverage * 0.0625, strength);
+      #endif
     }
   `).replace("#include <lights_fragment_begin>", `
     #define getShadow filteredSun
@@ -43,149 +101,176 @@ function filterSun(source: string) {
   `);
 }
 
-function foot(warrior: WarriorModule, side: string) {
+export function soleContact(warrior: Pick<WarriorModule, "bones" | "root">, side: "l" | "r") {
   const ankle = warrior.bones.get("foot_" + side) ?? warrior.bones.get("boot_" + side);
   const toes = warrior.bones.get("toes_" + side);
   const heel = new T.Vector3();
   const toe = new T.Vector3();
   const segment = new T.Vector4();
+  const contact = new T.Vector2();
   return {
-    segment,
+    segment, contact,
     update() {
-      if (!ankle || !warrior.root.visible) return 0;
+      if (!ankle || !warrior.root.visible) return contact.set(0, 0);
       ankle.getWorldPosition(heel);
       if (toes) {
         toes.getWorldPosition(toe);
-        toe.lerp(heel, -0.46);
+        toe.x += (toe.x - heel.x) * 0.46;
+        toe.z += (toe.z - heel.z) * 0.46;
       } else {
         warrior.root.getWorldDirection(toe).multiplyScalar(0.22).add(heel);
       }
       segment.set(heel.x, heel.z, toe.x, toe.z);
-      const lift = Math.min(heel.y - (toes ? 0.148 : 0.12), toe.y - (toes ? 0.04 : 0.12));
-      return 1 - T.MathUtils.smoothstep(lift, 0, 0.28);
+      return contact.set(
+        1 - T.MathUtils.smoothstep(heel.y - (toes ? 0.148 : 0.12), 0, 0.25),
+        1 - T.MathUtils.smoothstep(toe.y - (toes ? 0.069 : 0.12), 0, 0.25),
+      );
     },
   };
 }
 
-function lightYard({ environment, warrior, target, renderer }: RenderSetup, shadow: T.DirectionalLightShadow) {
-  const left = foot(warrior, "l");
-  const right = foot(warrior, "r");
-  const contacts = new T.Vector3();
+function lightYard({ environment, warrior, target, renderer, scene }: RenderSetup, shadow: T.DirectionalLightShadow) {
+  const braziers = environment.yard.userData.braziers;
+  const left = soleContact(warrior, "l");
+  const right = soleContact(warrior, "r");
+  const plinthContact = { value: 0 };
+  const bodyContact = { value: 0 };
+  const wheel = target.root.getObjectByName("Roller");
+  const roller = new T.Vector3();
+  const rollerContact = new T.Vector3();
   const materials = new Set<T.MeshStandardMaterial>();
   let mask: ReturnType<typeof groundVisibility> | undefined;
   environment.yard.traverse((mesh) => {
     if (!(mesh instanceof T.Mesh)) return;
     mesh.castShadow = false;
+    if (mesh.material instanceof T.MeshStandardMaterial) {
+      if (mesh.name === "Perimeter") {
+        const timber = mesh.material.clone();
+        timber.defines = { ...mesh.material.defines, RAILS: 1 };
+        timber.normalScale.multiplyScalar(0.47);
+        mesh.material = timber;
+      } else if (mesh.material.alphaTest > 0 && (mesh.name.startsWith("Boughs") || mesh.name.startsWith("Tumbled"))) {
+        const foliage = mesh.material.clone();
+        foliage.defines = { ...mesh.material.defines, NEEDLES: 1 };
+        mesh.material = foliage;
+      }
+    }
     for (const mat of [mesh.material].flat()) {
       if (!(mat instanceof T.MeshStandardMaterial)) continue;
       materials.add(mat);
       if (renderer && mat.name === "Footwork" && mat.normalMap && mat.aoMap && mat.map) {
-        mask = groundVisibility(renderer, mesh, shadow, mat);
+        mask = groundVisibility(renderer, mesh, shadow);
         mat.defines = { ...mat.defines, GROUND: 1 };
       }
     }
   });
+  includeTextures(scene, shadow.map?.texture, shadow.map?.depthTexture, mask?.map, mask?.detail);
   for (const mat of materials) {
+    if (braziers) mat.defines = { ...mat.defines, BRAZIERS: 1 };
+    if (mat.name === "Joinery" && !mat.defines?.NEEDLES) {
+      mat.alphaTest = 0;
+      mat.alphaToCoverage = false;
+    }
     mat.needsUpdate = true;
     mat.onBeforeCompile = (shader) => {
+      if (mat.name !== "Footwork") sampleCoveredPixels(shader);
       Object.assign(shader.uniforms, {
         yardDepth: { value: shadow.map!.depthTexture },
         yardShade: { value: mask?.map },
         clayDetail: { value: mask?.detail },
         yardWidth: { value: mask?.width },
-        grainRegion: { value: new T.Vector4(1.24, 2.97, 0.31, 0.049) },
-        grainFilter: { value: new T.Vector4(0.52, 2.23, 1.18, 4.42) },
         yardMatrix: { value: shadow.matrix },
+        braziers: { value: braziers },
         soleLeft: { value: left.segment },
         soleRight: { value: right.segment },
-        contacts: { value: contacts },
+        leftContact: { value: left.contact },
+        rightContact: { value: right.contact },
+        rollerContact: { value: rollerContact },
+        plinthContact,
+        bodyContact,
         plinth: { value: target.root.position },
+        player: { value: warrior.root.position },
       });
       shader.vertexShader = `
         varying vec3 yardPosition;
         varying vec3 yardShadow;
         uniform mat4 yardMatrix;
+        #ifdef BRAZIERS
+          ${brazierVertex}
+        #endif
       ` + shader.vertexShader.replace("#include <shadowmap_vertex>", `
         #include <shadowmap_vertex>
         yardPosition = worldPosition.xyz;
+        #ifdef BRAZIERS
+          firelight = hearth(yardPosition, shadowWorldNormal);
+        #endif
         yardShadow = (yardMatrix * vec4(yardPosition + shadowWorldNormal * ${shadow.normalBias}, 1.0)).xyz;
       `);
       shader.fragmentShader = `
         varying vec3 yardPosition;
         varying vec3 yardShadow;
+        #ifdef BRAZIERS
+          varying float firelight;
+        #endif
         uniform highp sampler2DShadow yardDepth;
         uniform sampler2D yardShade, clayDetail;
         uniform float yardWidth;
-        uniform vec4 grainRegion, grainFilter;
         uniform vec4 soleLeft, soleRight;
-        uniform vec3 contacts, plinth;
-        float sole(vec2 p, vec4 line) {
+        uniform vec3 plinth, player, rollerContact;
+        uniform vec2 leftContact, rightContact;
+        uniform float plinthContact, bodyContact;
+        float sole(vec2 p, vec4 line, vec2 contact) {
           vec2 relative = p - line.xy;
           vec2 axis = line.zw - line.xy;
           float t = clamp(dot(relative, axis) / max(dot(axis, axis), 0.0001), 0.0, 1.0);
           vec2 delta = relative - t * axis;
-          return exp2(-33.0 * dot(delta, delta));
+          return mix(contact.x, contact.y, t) * exp2(-24.0 * dot(delta, delta));
         }
         float occlusion(vec2 p) {
           vec2 base = abs(p - plinth.xz);
           vec2 arm = abs(vec2(base.x + base.y, base.x - base.y)) * 0.707107;
-          float crossbar = length(max(arm - vec2(1.01, 0.11), 0.0));
-          float footings = min(crossbar, length(base) - 0.45);
-          float block = contacts.z * (1.0 - smoothstep(0.0, 0.34, footings));
-          block += contacts.x * sole(p, soleLeft) + contacts.y * sole(p, soleRight);
-          return 1.0 - 0.78 * min(1.0, block);
+          float crossbar = length(max(arm - vec2(1.034, 0.1375), 0.0));
+          float footings = min(crossbar, length(base) - 0.51);
+          float block = plinthContact * (1.0 - smoothstep(0.0, 0.43, footings));
+          block += rollerContact.z * (1.0 - smoothstep(0.06, 0.264, length(p - rollerContact.xy)));
+          block += sole(p, soleLeft, leftContact) + sole(p, soleRight, rightContact);
+          vec2 under = p - player.xz;
+          float ambient = bodyContact * exp2(-1.87 * dot(under, under));
+          return 1.0 - min(0.89, 0.75 * block + 0.36 * ambient);
         }
-      ` + filterSun(shader.fragmentShader).replace("#include <color_fragment>", `
-        float radius = length(yardPosition.xz - plinth.xz);
+      ` + filterSun(shader.fragmentShader).replace("#include <alphatest_fragment>", `
+        #ifdef NEEDLES
+          diffuseColor.a = smoothstep(0.14, 0.76, diffuseColor.a);
+          if (diffuseColor.a < 0.07) discard;
+        #else
+          #include <alphatest_fragment>
+        #endif
+      `).replace("#include <color_fragment>", `
+        float rangeToPlayer = length(yardPosition.xz - player.xz);
+        float yardDistance = rangeToPlayer / ${yardScale.toFixed(10)};
         #ifdef GROUND
-          float apron = smoothstep(2.8, 6.7, radius);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * sampledDiffuseColor.rgb, 0.95 * apron);
-          vec2 q = mat2(0.842, 0.54, -0.54, 0.842) * yardPosition.xz * (grainRegion.w / 0.0625) + vec2(0.318, -0.314);
-          q += 0.061 * sin(yardPosition.zx * vec2(1.61, 1.25));
-          vec2 dx = dFdx(q);
-          vec2 dy = dFdy(q);
-          vec4 fine = 0.5 * (textureGrad(clayDetail, q - 0.33 * dy, dx * grainFilter.z, dy * grainFilter.z)
-                           + textureGrad(clayDetail, q + 0.33 * dy, dx * grainFilter.z, dy * grainFilter.z));
-          vec4 coarse = textureGrad(clayDetail, q, dx * grainFilter.y, dy * grainFilter.y);
-          vec3 luma = vec3(0.2126, 0.7152, 0.0722);
-          vec4 shape = (fine - coarse) / 0.21;
-          float relief = shape.b;
-          float span = length(dFdx(yardPosition.xz));
-          vec2 silt = yardPosition.xz * 0.116 + vec2(0.64, 0.873);
-          silt += 0.022 * sin(yardPosition.zx * 1.3);
-          float low = textureLod(clayDetail, silt, 2.15).r - 0.5;
-          float broad = clamp(7.15 * low, -0.54, 0.48) * smoothstep(5.2, 9.0, radius);
-          float base = dot(sampledDiffuseColor.rgb, luma);
-          broad -= 0.73 * apron * clamp(log2(max(base, 0.01) / 0.15), -0.9, 0.9);
-          vec2 loamUV = yardPosition.xz * grainRegion.z;
-          loamUV += 0.028 * sin(1.1 * yardPosition.zx);
-          float crust = texture2D(clayDetail, loamUV).g - 0.5;
-          float slope = textureLod(clayDetail, silt - vec2(0.0056, 0.0048), 2.15).r - 0.5;
-          float smoothClay = smoothstep(-0.025, 0.021, low);
-          float rim = smoothClay - smoothstep(-0.025, 0.021, slope);
-          float grit = 1.38 - grainRegion.x * smoothClay;
-          float coverage = smoothstep(0.0058, 0.0084, span);
-          float bank = apron * (0.71 + 0.29 * coverage) * clamp((0.65 + smoothClay * 0.66) * grainRegion.y * crust, -0.81, 0.70);
-          float amount = mix(0.80, grit, smoothstep(4.15, 9.0, radius));
-          amount *= 0.51 + 0.49 * coverage;
-          amount *= 1.0 - 0.65 * smoothstep(0.01185, 0.019, span);
-          float bounce = bank + apron * grainFilter.x * rim + amount * clamp(grainFilter.w * relief, -0.99, 0.99);
-          diffuseColor.rgb *= exp2(broad + vec3(1.57, 0.63, 0.32) * bounce);
+          float radius = length(yardPosition.xz) / ${yardScale.toFixed(10)};
+          ${claySurface}
         #endif
         #include <color_fragment>
       `).replace("#include <opaque_fragment>", `
         #ifdef GROUND
-          float shade = texture2D(yardShade, yardPosition.xz / yardWidth + 0.5).r;
-          float ring = 1.0 - smoothstep(4.65, 7.7, radius);
-          float center = 1.0 - smoothstep(1.8, 3.8, radius);
-          outgoingLight -= (1.0 - shade) * (0.36 * reflectedLight.directDiffuse
-            + 0.9 * reflectedLight.directSpecular - diffuseColor.rgb * vec3(0.137, 0.165, 0.204));
-          vec3 clay = vec3(1.02, 0.65, 0.42);
-          vec3 clearing = mix(vec3(2.33, 2.02, 1.78), vec3(1.27, 1.2, 1.11), center);
-          outgoingLight *= mix(clay, clearing, ring);
+          vec2 shadeUV = yardPosition.xz / yardWidth;
+          float shade = texture2D(yardShade, shadeUV + 0.5).r;
+          shade = mix(shade, 1.0, smoothstep(0.47, 0.5, max(abs(shadeUV.x), abs(shadeUV.y))));
+          outgoingLight -= (1.0 - shade) * (0.96 * reflectedLight.directDiffuse + reflectedLight.directSpecular);
+          outgoingLight *= mix(vec3(0.73, 0.84, 1.03), vec3(1.0), shade);
+          outgoingLight *= mix(vec3(1.03, 0.98, 0.97), vec3(0.93, 0.86, 0.84), apron);
+          outgoingLight *= mix(vec3(1.0), vec3(0.77, 0.84, 0.98), smoothstep(8.0, 27.0, radius));
+          outgoingLight += castShade * diffuseColor.rgb * vec3(0.004, 0.017, 0.057);
           float floorLuma = dot(outgoingLight, luma);
-          outgoingLight += vec3(0.021, 0.025, 0.03) * (1.0 - smoothstep(0.0, 0.075, floorLuma)) * apron;
-          if (radius < 4.4 && abs(yardPosition.y) < 0.01) {
+          outgoingLight += vec3(0.009, 0.013, 0.019) * (1.0 - smoothstep(0.0, 0.075, floorLuma)) * apron;
+          float bank = smoothstep(26.0, 30.0, radius) * smoothstep(.0, 1.5, yardPosition.y);
+          float incline = dot(nonPerturbedNormal, viewMatrix[1].xyz);
+          float moss = smoothstep(.52,.91,incline + .42*fine.r + .18*stone);
+          vec3 bounce = mix(vec3(.036,.028,.022),vec3(.021,.038,.009),moss);
+          outgoingLight += bank * (.69 + .31*shade) * (bounce * (.86 + .79*fine.r + .32*stone) + .39*diffuseColor.rgb);
+          if (min(length(yardPosition.xz - plinth.xz), rangeToPlayer) < 2.5 && abs(yardPosition.y) < 0.05) {
             outgoingLight *= occlusion(yardPosition.xz);
           }
         #else
@@ -193,19 +278,26 @@ function lightYard({ environment, warrior, target, renderer }: RenderSetup, shad
           float edge = max(abs(yardShadow.x - 0.5), abs(yardShadow.y - 0.5));
           shade = mix(shade, 1.0, smoothstep(0.47, 0.5, edge));
           outgoingLight -= (1.0 - shade) * (0.82 * reflectedLight.directDiffuse + reflectedLight.directSpecular);
-          float depth = 0.0;
-          #if defined(USE_FOG) && !defined(FOG_EXP2)
-            depth = smoothstep(1.5, 12.0, vViewPosition.z - fogNear);
-          #endif
-          outgoingLight *= mix(vec3(0.92, 0.88, 0.93), vec3(0.138, 0.198, 0.32), depth);
+          float depth = smoothstep(7.0, 35.0, yardDistance);
+          outgoingLight *= mix(vec3(1.06, 1.01, 0.99), vec3(0.93, 0.96, 1.05), depth);
           float y = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-          outgoingLight = max(vec3(0.0), mix(vec3(y), outgoingLight, 1.46));
-          outgoingLight += vec3(0.022, 0.033, 0.048) * (1.0 - smoothstep(0.0, 0.082, y));
+          outgoingLight = max(vec3(0.0), mix(vec3(y), outgoingLight, 1.18 - 0.17 * depth));
+          #ifdef RAILS
+            float thin = smoothstep(12.0, 44.0, vViewPosition.z);
+            float silhouette = 1.0 - smoothstep(0.14, 0.68, abs(dot(nonPerturbedNormal, geometryViewDir)));
+            outgoingLight = mix(outgoingLight, diffuseColor.rgb * vec3(0.64, 0.58, 0.57), thin * (0.17 + 0.51 * silhouette));
+          #endif
+          outgoingLight *= mix(1.0, 0.78, smoothstep(34.0, 67.0, yardDistance));
+          outgoingLight += vec3(0.015, 0.020, 0.028) * (1.0 - smoothstep(0.0, 0.082, y)) * (1.0 - 0.19 * depth);
+        #endif
+        #ifdef BRAZIERS
+          outgoingLight += ${brazierLight};
         #endif
         #include <opaque_fragment>
       `).replace("#include <fog_fragment>", `
         #if defined(USE_FOG) && !defined(FOG_EXP2)
-          float fog = smoothstep(fogNear, fogNear + 1.19 * (fogFar - fogNear), vFogDepth);
+          float fog = 0.13 * smoothstep(12.0, 42.0, yardDistance)
+            + 0.37 * smoothstep(35.0, 96.0, yardDistance);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fog);
         #else
           #include <fog_fragment>
@@ -213,7 +305,16 @@ function lightYard({ environment, warrior, target, renderer }: RenderSetup, shad
       `);
     };
   }
-  return () => contacts.set(left.update(), right.update(), target.root.visible ? 1 : 0);
+  return () => {
+    left.update();
+    right.update();
+    bodyContact.value = warrior.root.visible ? 1 - T.MathUtils.smoothstep(warrior.root.position.y, 0, 1.6) : 0;
+    plinthContact.value = target.root.visible ? 1 - T.MathUtils.smoothstep(target.root.position.y, 0, 0.26) : 0;
+    if (wheel && plinthContact.value > 0 && wheel.parent?.parent?.visible) {
+      wheel.getWorldPosition(roller);
+      rollerContact.set(roller.x, roller.z, 1 - T.MathUtils.smoothstep(roller.y - 0.174, 0, 0.17));
+    } else rollerContact.z = 0;
+  };
 }
 
 function bloomEmitters(root: T.Group) {
@@ -334,22 +435,34 @@ export function render(setup: RenderSetup): RenderModule {
   warrior.root.visible = fighterVisible;
   target.root.visible = targetVisible;
   const spread = bloomEmitters(target.root);
-  const updateContacts = shadow && lightYard(setup, shadow);
+  const updateContacts = shadow && lightYard(setup, shadow.yard);
+  if (renderer && shadow) yardLights.set(renderer, { shadow: shadow.yard, braziers: environment.yard.userData.braziers });
   environment.horizon?.traverse((mesh) => {
     if (mesh instanceof T.Mesh && mesh.material instanceof T.MeshBasicMaterial) {
-      mesh.material.color.multiplyScalar(0.32);
+      mesh.material.color.multiplyScalar(0.53);
+      if (mesh.material.map && mesh.material.alphaTest > 0) {
+        mesh.material.alphaToCoverage = false;
+        mesh.material.blending = T.CustomBlending;
+        mesh.material.blendSrcAlpha = T.OneFactor;
+        mesh.material.blendDstAlpha = T.OneMinusSrcAlphaFactor;
+      }
       mesh.material.needsUpdate = true;
       mesh.material.onBeforeCompile = (shader) => {
         shader.vertexShader = "varying vec3 horizonPosition;\n" +
           shader.vertexShader.replace("#include <project_vertex>", `
             #include <project_vertex>
-            horizonPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;
+            horizonPosition = (modelMatrix * vec4(transformed, 1.0)).xyz / ${yardScale.toFixed(10)};
           `);
         shader.fragmentShader = "varying vec3 horizonPosition;\n" +
-          shader.fragmentShader.replace("#include <map_fragment>", `
+          shader.fragmentShader.replace("#include <alphatest_fragment>", `
+            #ifdef USE_ALPHATEST
+              if (diffuseColor.a < 0.002) discard;
+            #endif
+          `).replace("#include <opaque_fragment>", "gl_FragColor = vec4(outgoingLight, diffuseColor.a);")
+          .replace("#include <map_fragment>", `
             #include <map_fragment>
             float light = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-            diffuseColor.rgb = max(vec3(0.0), mix(vec3(light), diffuseColor.rgb, 1.55)) * vec3(0.93, 1.0, 1.17);
+            diffuseColor.rgb = max(vec3(0.0), mix(vec3(light), diffuseColor.rgb, 1.29)) * vec3(0.94, 1.0, 1.08);
             float valley = 1.0 - smoothstep(18.0, 40.0, length(horizonPosition.xz));
             diffuseColor.rgb *= 1.0 - 0.82 * valley * (1.0 - smoothstep(-8.0, 0.0, horizonPosition.y));
           `);
@@ -369,6 +482,7 @@ export function render(setup: RenderSetup): RenderModule {
       renderer.domElement.style.height = height + "px";
     },
     update() {
+      if (shadow) fitMovingShadow(shadow.moving, warrior.root.position, target.root.position);
       updateContacts?.();
       spread(camera.aspect);
       if (!renderer) return;
@@ -380,23 +494,10 @@ export function render(setup: RenderSetup): RenderModule {
   };
 }
 
-const foundry = new WeakMap<T.WebGLRenderer, Map<string, T.Texture["source"]>>();
-
-function shareAtlas(renderer: T.WebGLRenderer, map: T.Texture) {
-  if (!/^(steel|brass|leather)_(base|normal|orm)$/.test(map.name)) return;
-  let images = foundry.get(renderer);
-  if (!images) {
-    images = new Map();
-    foundry.set(renderer, images);
-  }
-  const { width, height } = map.image as ImageBitmap;
-  const key = map.name + "/" + width + "/" + height;
-  const existing = images.get(key);
-  if (existing) map.source = existing;
-  else images.set(key, map.source);
-}
-
-export function prepareModel(scene: T.Group, renderer: T.WebGLRenderer | null) {
+export function prepareModel(scene: T.Group, renderer: T.WebGLRenderer | null, key?: AssetKey) {
+  const player = key?.startsWith("warrior") || key === "weapons";
+  const opponent = key === "target" || key === "dummy_boss";
+  const packNormalsFrom = player || opponent ? 2048 : 4096;
   const anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() ?? 1);
   scene.traverse((o) => {
     if (!(o instanceof T.Mesh)) return;
@@ -408,22 +509,65 @@ export function prepareModel(scene: T.Group, renderer: T.WebGLRenderer | null) {
       }
       o.castShadow = o.receiveShadow = true;
       if (mat instanceof T.MeshStandardMaterial) {
+        if (player || opponent) {
+          mat.fog = false;
+          mat.defines = { ...mat.defines, [player ? "PLAYER_SURFACE" : "TARGET_SURFACE"]: 1 };
+        }
         if (mat.roughnessMap && mat.roughnessMap === mat.metalnessMap && mat.roughnessMap === mat.aoMap) {
           mat.defines = { ...mat.defines, SHARED_ORM: 1 };
         }
         mat.alphaToCoverage = mat.alphaTest > 0;
         for (const map of [mat.map, mat.normalMap, mat.metalnessMap, mat.roughnessMap, mat.aoMap]) {
           if (!map) continue;
-          if (renderer && mat.name.startsWith("Foundry_")) shareAtlas(renderer, map);
+          const bitmap = map.image as ImageBitmap | null;
           if (map === mat.normalMap && mat.normalMapType === T.TangentSpaceNormalMap &&
-              (map.image as ImageBitmap)?.width >= 4096 && map.format === T.RGBAFormat && map.type === T.UnsignedByteType && !map.isRenderTargetTexture) {
+              bitmap && bitmap.width >= packNormalsFrom && !("data" in bitmap) &&
+              map.format === T.RGBAFormat && map.type === T.UnsignedByteType && !map.isRenderTargetTexture) {
             map.format = T.RGFormat;
           }
           if (mat.name === "Lagoon" && map.name === "lagoon_orm") map.format = T.RGFormat;
           map.anisotropy = mat.name === "Footwork" ? anisotropy : Math.min(anisotropy, 4);
         }
         mat.onBeforeCompile = (shader) => {
-          shader.fragmentShader = filterSun(shader.fragmentShader).replace("#include <lights_fragment_maps>", `
+          if (player || opponent) sampleCoveredPixels(shader);
+          const yard = renderer && (player || opponent) ? yardLights.get(renderer) : undefined;
+          const shadow = yard?.shadow;
+          const fires = player && yard?.braziers;
+          if (shadow) {
+            if (fires) shader.uniforms.braziers = { value: fires };
+            shader.uniforms.shelterMap = { value: shadow.map!.depthTexture };
+            shader.uniforms.shelterMatrix = { value: shadow.matrix };
+            shader.vertexShader = `
+              uniform mat4 shelterMatrix;
+              varying vec3 shelterPosition;
+              ${fires ? brazierVertex : ""}
+            ` + shader.vertexShader.replace("#include <shadowmap_vertex>", `
+              #include <shadowmap_vertex>
+              shelterPosition = (shelterMatrix * worldPosition).xyz;
+              ${fires ? "firelight = hearth(worldPosition.xyz, shadowWorldNormal);" : ""}
+            `);
+            shader.fragmentShader = `
+              uniform highp sampler2DShadow shelterMap;
+              varying vec3 shelterPosition;
+              ${fires ? "varying float firelight;" : ""}
+            ` + shader.fragmentShader.replace("#include <opaque_fragment>", `
+              float sunlit = filteredSun(shelterMap, vec2(${shadow.mapSize.x}.0), 1.0, ${shadow.bias}, 1.0, vec4(shelterPosition, 1.0));
+              #ifdef PLAYER_SURFACE
+                outgoingLight -= (1.0 - sunlit) * (0.96 * reflectedLight.directDiffuse + reflectedLight.directSpecular);
+              #else
+                outgoingLight -= (1.0 - sunlit) * (0.46 * reflectedLight.directDiffuse + 0.80 * reflectedLight.directSpecular);
+              #endif
+              #include <opaque_fragment>
+            `);
+          }
+          shader.fragmentShader = filterSun(shader.fragmentShader).replace("#include <lights_physical_fragment>", `
+            #include <lights_physical_fragment>
+            #ifdef PLAYER_SURFACE
+              float playDistance = smoothstep(4.0, 14.0, vViewPosition.z);
+              material.roughness = max(material.roughness, 0.52 * playDistance);
+              material.specularF90 *= 1.0 - 0.84 * playDistance;
+            #endif
+          `).replace("#include <lights_fragment_maps>", `
             #include <lights_fragment_maps>
             radiance *= mix(1.0, 2.65, metalnessFactor);
             irradiance *= 1.42;
@@ -433,6 +577,36 @@ export function prepareModel(scene: T.Group, renderer: T.WebGLRenderer | null) {
             float sky = max(0.0, dot(normal, mat3(viewMatrix) * normalize(vec3(0.54, 0.52, 1.0))));
             outgoingLight += fill * (vec3(0.005, 0.007, 0.01) * (1.0 + 0.74 * sky)
               + (0.14 + 0.49 * sky) * diffuseColor.rgb * (1.0 - metalnessFactor));
+            #if defined(PLAYER_SURFACE) || defined(TARGET_SURFACE)
+              float elevation = dot(nonPerturbedNormal, viewMatrix[1].xyz);
+              #ifdef PLAYER_SURFACE
+                ${shadow ? "" : "float sunlit = 1.0;"}
+                float crest = smoothstep(-0.31, 0.76, elevation);
+                float reflector = dot(reflect(-geometryViewDir, nonPerturbedNormal), viewMatrix[1].xyz);
+                vec3 metalSky = mix(vec3(0.27, 0.18, 0.13), vec3(0.38, 0.57, 0.79),
+                  smoothstep(-0.15, 0.52, reflector));
+                vec3 tint = sqrt(diffuseColor.rgb);
+                vec3 skyKey = (0.46 + 0.54 * sky) * mix(diffuseColor.rgb, tint, 0.21) * vec3(0.65, 0.77, 0.85);
+                vec3 reflected = tint * metalSky;
+                outgoingLight += mix(skyKey, reflected, metalnessFactor) * (0.42 + 0.58 * crest) * fill;
+                float value = dot(outgoingLight, vec3(.2126,.7152,.0722));
+                vec3 shade = mix(outgoingLight, vec3(value), .19) * vec3(.46,.54,.66);
+                outgoingLight = mix(shade, outgoingLight, sunlit);
+                vec3 bounce = mix(vec3(.056,.074,.121), vec3(.54,.32,.16), sunlit);
+                outgoingLight += diffuseColor.rgb * bounce * (.66 + .34*sky);
+                #if NUM_DIR_LIGHTS > 0
+                  float facing = max(0., dot(nonPerturbedNormal, directionalLights[0].direction));
+                  outgoingLight += sunlit * facing * vec3(.41,.24,.106) * mix(diffuseColor.rgb,tint,.32);
+                #endif
+                ${fires ? `outgoingLight += ${brazierLight};` : ""}
+              #else
+                float grazing = 1.0 - smoothstep(0.08, 0.63, dot(nonPerturbedNormal, geometryViewDir));
+                float bounce = 0.65 + 0.35 * elevation;
+                float sheen = grazing * bounce * (1.0 - smoothstep(0.09, 0.46, lightness));
+                outgoingLight += vec3(0.18, 0.094, 0.038) * sheen;
+                outgoingLight += diffuseColor.rgb * vec3(0.44, 0.33, 0.25) * sky * bounce;
+              #endif
+            #endif
             #include <opaque_fragment>
           `);
         };

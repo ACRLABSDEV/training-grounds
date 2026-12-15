@@ -6,6 +6,10 @@ art/lines/**
 !art/lines/**/*.md
 !art/lines/**/.gitignore
 !art/lines/*/*.json
+!art/lines/locomotion/coverage.c
+!art/lines/skeleton/r4/checks/oblique-test.json
+!art/lines/skeleton/r4/source/skeleton.json
+!art/lines/skeleton/r5/rest.json
 
 .target/
 .pnpm-store/
@@ -14,6 +18,8 @@ node_modules/
 dist/
 pkg/
 target/
+!art/lines/target/
+art/lines/target/proof/
 __pycache__/
 .ruff_cache/
 *.blend

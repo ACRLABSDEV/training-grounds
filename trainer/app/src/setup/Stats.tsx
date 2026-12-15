@@ -25,6 +25,8 @@ type Props = {
   loading: boolean;
   pendingPrevious?: boolean;
   pendingBaseline?: boolean;
+  pendingHypothetical?: boolean;
+  practicePotion?: string;
   comparisonError?: string;
   editing?: boolean;
   error?: string;
@@ -32,15 +34,15 @@ type Props = {
 };
 
 export function ExpectationStrip({ loading, accepted, previous, baseline, error, retry,
-  pendingPrevious, pendingBaseline, editing, comparisonError }: Props) {
+  pendingPrevious, pendingBaseline, pendingHypothetical, practicePotion, editing, comparisonError }: Props) {
   const dps = accepted?.dps;
   const cards = [
-    { title: (editing || error) && dps ? "Last valid DPS" : "Expected DPS", reference: undefined },
+    { title: ((editing || error) && dps ? "Last valid DPS" : "Expected DPS") + (practicePotion ? " · " + practicePotion : ""), reference: undefined },
     { title: "Since previous edit", reference: previous, pending: pendingPrevious },
-    { title: "From my character", reference: baseline, pending: pendingBaseline },
+    { title: "From practice defaults", reference: baseline, pending: pendingBaseline },
   ];
   return (
-    <footer className="flex flex-col gap-2" aria-live="polite" aria-busy={loading || (!error && !comparisonError && (pendingPrevious || pendingBaseline))}>
+    <footer className="flex flex-col gap-2" aria-live="polite" aria-busy={loading || (!error && !comparisonError && (pendingPrevious || pendingBaseline || pendingHypothetical))}>
       {error && <Retry title="Couldn’t simulate setup" error={error} retry={retry} />}
       {!error && comparisonError && <Retry title="Couldn’t compare setups" error={comparisonError} retry={retry} />}
       <div className="grid grid-cols-[repeat(3,minmax(15rem,1fr))] gap-3 overflow-x-auto">
@@ -63,13 +65,13 @@ export function ExpectationStrip({ loading, accepted, previous, baseline, error,
                       </span>
                     )}
                     {!busy && diff && (
-                      <Badge variant={diff.trend === "within noise" ? "secondary" : diff.trend === "gain" ? "success-light" : "destructive-light"}>
+                      <Badge variant={diff.trend === "within noise" ? "outline" : diff.trend === "gain" ? "success-light" : "destructive-light"}>
                         {diff.trend === "gain" && <ArrowUpIcon aria-hidden />}
                         {diff.trend === "loss" && <ArrowDownIcon aria-hidden />}
                         {diff.trend}
                       </Badge>
                     )}
-                    {!busy && index === 0 && accepted && <Badge variant="secondary">±{number(margin(accepted), 1)} DPS</Badge>}
+                    {!busy && index === 0 && accepted && <Badge variant="outline">95% ±{number(margin(accepted), 1)} DPS</Badge>}
                   </div>
                   <Separator />
                   <div className="text-muted-foreground text-xs tabular-nums">

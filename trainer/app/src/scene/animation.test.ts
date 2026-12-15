@@ -253,17 +253,62 @@ it("follows the use effect when item slots move and restores the mace before a s
   expect(mace.visible).toBe(true);
 });
 
-async function record() {
-  const pkg = process.cwd() + "/../engine-wasm/pkg/forever_trainer_engine";
+async function liveEngine() {
+  const pkg = (process.env.TRAINER_TEST_ENGINE ?? process.cwd() + "/../engine-wasm/pkg") + "/forever_trainer_engine";
   const wasm = await import(pkg + ".js");
   wasm.initSync({ module: readFileSync(pkg + "_bg.wasm") });
-  const engine = wrap(wasm);
+  return wrap(wasm);
+}
+
+it.for([false, true])("observes both returning swings on their first legal frame, continuous steering %s", async (turn, context) => {
+  const engine = await liveEngine();
   const config = engine.defaultConfig("troll");
+  config.rotation.startingRage = 100;
+  config.rotation.prepull = false;
+  config.session.autoPrepull = false;
+  config.session.startingDistance = turn ? 4.5 : 15;
+  const session = engine.createSession(config, 42, "manual");
+  try {
+    if (!session.motion) return context.skip();
+    const { draw, main, off } = fixture();
+    if (turn) session.press("start_attack");
+    else {
+      session.press("battle_stance");
+      session.press("charge");
+    }
+    let now = 0;
+    function advance(seconds: number) {
+      now += seconds;
+      return draw(now, session.advance(seconds), session.snapshot());
+    }
+    advance(turn ? 0.15 : 0.5);
+    session.motion({ facing: Math.PI, forward: 0, strafe: 0, turn: 0 });
+    advance(4);
+    if (turn) session.motion({ forward: 0, strafe: 0, turn: 1 });
+    else session.motion({ facing: 0, forward: 0, strafe: 0, turn: 0 });
+    const returned = advance(turn ? 0.5 : 0).filter(e => e.kind === "damage" &&
+      (e.source === "mh_white" || e.source === "oh_white"));
+    expect(returned).toHaveLength(2);
+    for (const hit of returned) {
+      expect(hit.t).toBeCloseTo(turn ? 4.65 : 4.5);
+      expect(hit.contactTime).toBeCloseTo(hit.t);
+    }
+    expect(main.x).toBeCloseTo(1);
+    expect(off.x).toBeCloseTo(1);
+  } finally {
+    session.dispose();
+  }
+});
+
+async function record(seed: number, startingRage: number) {
+  const engine = await liveEngine();
+  const config = engine.defaultConfig("troll");
+  config.rotation.startingRage = startingRage;
   config.encounter.duration = 24;
   config.encounter.variation = 0;
   config.gear.find((g) => g.slot === "mainHand")!.id = 14555;
   config.gear.find((g) => g.slot === "offHand")!.id = 13368;
-  const session = engine.createSession(config, 5, "autopilot");
+  const session = engine.createSession(config, seed, "autopilot");
   const ready = session.snapshot();
   session.start();
   const frames = Array.from({ length: 1439 }, () => ({
@@ -274,8 +319,8 @@ async function record() {
   return { ready, frames };
 }
 
-it("replays a high-haste WASM recording with the contact pose on the damage frame and bounded weights", async () => {
-  const { frames } = await record();
+it.each([[5, 50], [8, 0]])("replays high-haste WASM seed %i at %i rage with the contact pose on the damage frame and bounded weights", async (seed, startingRage) => {
+  const { frames } = await record(seed, startingRage);
   const { draw, main, off, body } = fixture();
   const scheduled: { when: number; source: string; hand?: string }[] = [];
   const observed = new Set<string>();
@@ -322,74 +367,76 @@ it("replays a high-haste WASM recording with the contact pose on the damage fram
   expect([main.y, off.y, body.y]).toEqual([0, 0, 0]);
 });
 
-const fragment = "../art/out/manifest.d/clips.json";
-it.skipIf(!existsSync(fragment))(
-  "keeps the published rig continuous and every track fully blended through overlapping spins",
-  async () => {
-    const manifest = JSON.parse(readFileSync(fragment, "utf8")).assets;
-    const bytes = readFileSync("../art/out/" + manifest.warriorClips.path);
-    const { scene: root, animations } = await new GLTFLoader().parseAsync(
-      Uint8Array.from(bytes).buffer,
-      "",
-    );
-    const bones = new Map<string, T.Bone>();
-    root.traverse((node) => {
-      if (node instanceof T.Bone) bones.set(node.name, node);
-    });
-    expect(bones.size).toBeGreaterThan(60);
-    const { ready, frames } = await record();
-    const actions = vi.spyOn(T.AnimationMixer.prototype, "clipAction");
-    try {
-      const hand_r = bones.get("hand_r")!,
-        hand_l = bones.get("hand_l")!;
-      hand_r.add(Object.assign(new T.Group(), { name: "mace" }));
-      hand_l.add(Object.assign(new T.Group(), { name: "axe" }));
-      const player = animation({
-        assets: { manifest: { ...manifest, target: { path: "target.glb" } } },
-        warrior: { root, bones, clips: animations, sockets: { hand_r, hand_l }, rig: {} },
-      } as unknown as AnimationSetup);
-      const previous = new Map<T.Bone, T.Quaternion>();
-      let maxError = 0,
-        maxStep = 0,
-        overlaps = 0,
-        spins = 0;
-      for (let i = -179; i < frames.length; i++) {
-        const { events, snapshot } = frames[i] ?? { events: [], snapshot: ready };
-        const time = 3 + i / 60;
-        player.update({
-          time,
-          dt: 1 / 60,
-          snapshot,
-          frozen: false,
-          hudVisible: true,
-          events: events.map((e) => ({ ...e, contactTime: time })),
-        });
-        const weights = new Map<string, number>();
-        for (const result of actions.mock.results) {
-          const action = result.value as T.AnimationAction;
-          if (!action.isScheduled()) continue;
-          const weight = action.getEffectiveWeight();
-          const clip = action.getClip();
-          if (weight > 0 && clip.name === "whirlwind") spins++;
-          for (const track of clip.tracks) {
-            const prior = weights.get(track.name) ?? 0;
-            if (prior > 0 && weight > 0) overlaps++;
-            weights.set(track.name, prior + weight);
+for (const [rig, directory] of [["published", "../art/out"], ["staged", process.env.TRAINER_TEST_ART ?? "../art/next"]]) {
+  const fragment = directory + "/manifest.d/clips.json";
+  it.skipIf(!existsSync(fragment))(
+    `keeps the ${rig} rig continuous and every track fully blended through overlapping spins`,
+    async () => {
+      const manifest = JSON.parse(readFileSync(fragment, "utf8")).assets;
+      const bytes = readFileSync(directory + "/" + manifest.warriorClips.path);
+      const { scene: root, animations } = await new GLTFLoader().parseAsync(
+        Uint8Array.from(bytes).buffer,
+        "",
+      );
+      const bones = new Map<string, T.Bone>();
+      root.traverse((node) => {
+        if (node instanceof T.Bone) bones.set(node.name, node);
+      });
+      expect(bones.size).toBeGreaterThan(60);
+      const { ready, frames } = await record(5, 50);
+      const actions = vi.spyOn(T.AnimationMixer.prototype, "clipAction");
+      try {
+        const hand_r = bones.get("hand_r")!,
+          hand_l = bones.get("hand_l")!;
+        hand_r.add(Object.assign(new T.Group(), { name: "mace" }));
+        hand_l.add(Object.assign(new T.Group(), { name: "axe" }));
+        const player = animation({
+          assets: { manifest: { ...manifest, target: { path: "target.glb" } } },
+          warrior: { root, bones, clips: animations, sockets: { hand_r, hand_l }, rig: {} },
+        } as unknown as AnimationSetup);
+        const previous = new Map<T.Bone, T.Quaternion>();
+        let maxError = 0,
+          maxStep = 0,
+          overlaps = 0,
+          spins = 0;
+        for (let i = -179; i < frames.length; i++) {
+          const { events, snapshot } = frames[i] ?? { events: [], snapshot: ready };
+          const time = 3 + i / 60;
+          player.update({
+            time,
+            dt: 1 / 60,
+            snapshot,
+            frozen: false,
+            hudVisible: true,
+            events: events.map((e) => ({ ...e, contactTime: time })),
+          });
+          const weights = new Map<string, number>();
+          for (const result of actions.mock.results) {
+            const action = result.value as T.AnimationAction;
+            if (!action.isScheduled()) continue;
+            const weight = action.getEffectiveWeight();
+            const clip = action.getClip();
+            if (weight > 0 && clip.name === "whirlwind") spins++;
+            for (const track of clip.tracks) {
+              const prior = weights.get(track.name) ?? 0;
+              if (prior > 0 && weight > 0) overlaps++;
+              weights.set(track.name, prior + weight);
+            }
+          }
+          for (const total of weights.values()) maxError = Math.max(maxError, Math.abs(total - 1));
+          for (const bone of bones.values()) {
+            const last = previous.get(bone);
+            if (last) maxStep = Math.max(maxStep, last.angleTo(bone.quaternion));
+            previous.set(bone, bone.quaternion.clone());
           }
         }
-        for (const total of weights.values()) maxError = Math.max(maxError, Math.abs(total - 1));
-        for (const bone of bones.values()) {
-          const last = previous.get(bone);
-          if (last) maxStep = Math.max(maxStep, last.angleTo(bone.quaternion));
-          previous.set(bone, bone.quaternion.clone());
-        }
+        expect(overlaps).toBeGreaterThan(100);
+        expect(spins).toBeGreaterThan(60);
+        expect(maxError).toBeLessThan(1e-6);
+        expect(T.MathUtils.radToDeg(maxStep)).toBeLessThan(60);
+      } finally {
+        actions.mockRestore();
       }
-      expect(overlaps).toBeGreaterThan(100);
-      expect(spins).toBeGreaterThan(60);
-      expect(maxError).toBeLessThan(1e-6);
-      expect(T.MathUtils.radToDeg(maxStep)).toBeLessThan(60);
-    } finally {
-      actions.mockRestore();
-    }
-  },
-);
+    },
+  );
+}

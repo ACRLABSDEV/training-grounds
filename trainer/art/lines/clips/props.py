@@ -18,7 +18,7 @@ def inspect(asset):
             w=asset.world({k:{p:v[f] for p,v in a.items()} for k,a in tr.items()})
             D={k:w[k]@rest[k] for k in w}
             m=D["weapon_r"]@socket('r')
-            lip=D['head']@V((0,2.124,.431))
+            lip=D['head']@V((0,2.460,.40319))
             lip_error=1000*(m@V((0,0,-.185))-lip).length
             forward=m.to_3x3()@V((0,0,1))
             tilt=np.rad2deg(np.arcsin(forward.y))
@@ -33,14 +33,14 @@ def inspect(asset):
             report.append(dict(f=f,mouthErrorMM=lip_error,baseTiltDeg=tilt,hand=list(hand),velocity=list(vel),bend=bend,maxStep=step,bone=key))
             if 'detail' in sys.argv or step>45 or (6<=f<=15):
                 print(f"{f:2}  {lip_error:5.1f}mm {tilt:4.0f}°  hand",*(f"{p:5.2f}" for p in hand),"v",*(f"{p:5.2f}" for p in vel),f" wrist {bend:3.0f}  joint {step:3.0f} {key}")
-        (here/f'r4/{name}-motion.json').write_text(json.dumps(report,indent=2,default=float))
+        (proof/f'{name}-motion.json').write_text(json.dumps(report,indent=2,default=float))
 if __name__=='__main__':
     if 'published' in sys.argv:
         asset=Glb(out/'warrior_clips.glb')
     else:
         rig=Glb(out/'warrior_rig.glb')
         actor=actor_for(rig)
-        dest=here/'r4/props.glb'
+        dest=proof/'props.glb'
         write(rig,actor,{k:body[k] for k in ['potion','dynamite']},dest)
         peak=max((v,k) for k,v in actor.reach.items())
         if peak[0]>-.003: print('Leg limit', peak)

@@ -32,7 +32,7 @@ def refine(ob,goal):
     print("Optimized",ob.name,len(ob.data.loop_triangles),flush=True)
 
 def apply(parts,props):
-    targets=dict(head=6750,neck=810,shoulder=13640,back=16180,chest=7820,wrist=5420,hands=8020,waist=4810,legs=9520,feet=13400)
+    targets=dict(head=4710,neck=810,back=11200,chest=10720,wrist=5250,hands=8020,waist=4810,legs=9350,feet=12450)
     for name,ob in parts.items():
         if name in targets:refine(ob,targets[name])
     for name,ob in props.items():refine(ob,int(len(ob.data.loop_triangles)*.61))

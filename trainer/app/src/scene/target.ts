@@ -1,6 +1,9 @@
 import * as T from "three";
 import type { Anchor, Point, SceneEvent, SceneFrame, TargetModule, TargetSetup } from "../../../contracts/scene";
 import { clipPlayer } from "./mixer";
+import { rocker } from "./targetRig";
+import { wearAndDust } from "./targetWear";
+import { METRES_PER_YARD } from "./travel";
 
 function reaction(event: SceneEvent) {
   if (event.kind === "aura" && event.on === "target" && event.id === "sunder_armor" && event.change !== "fade")
@@ -18,117 +21,6 @@ function reaction(event: SceneEvent) {
   return "hit_heavy";
 }
 
-function wearAndDust(root: T.Group) {
-  const wear = { value: 0 };
-  const embers = new Map<T.MeshStandardMaterial, number>();
-  root.traverse(mesh => {
-    if (!(mesh instanceof T.SkinnedMesh)) return;
-    for (const material of [mesh.material].flat()) {
-      if (!(material instanceof T.MeshStandardMaterial)) continue;
-      if (material.name === "Kiln") embers.set(material, material.emissiveIntensity);
-      const prepare = material.onBeforeCompile.bind(material);
-      material.onBeforeCompile = (shader, renderer) => {
-        prepare(shader, renderer);
-        shader.uniforms.wear = wear;
-        shader.vertexShader = "varying vec3 original;\n" +
-          shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\noriginal = position;");
-        shader.fragmentShader = `
-          uniform float wear;
-          varying vec3 original;
-          float fissure(vec2 p, vec2 a, vec2 b) {
-            vec2 line = b-a;
-            return length(p-a-line*clamp(dot(p-a,line)/dot(line,line),0.,1.));
-          }
-        ` + shader.fragmentShader.replace("#include <color_fragment>", `
-          #include <color_fragment>
-          if (wear > 0.0) {
-            vec2 p = original.xy;
-            if (original.z > .20 && abs(p.x) < .52 && p.y > 2.43) {
-              p.x += .004*sin(160.*p.y);
-              float r = min(fissure(p,vec2(.36,3.04),vec2(.12,2.90)),
-                            fissure(p,vec2(.12,2.90),vec2(.19,2.83)));
-              r = min(r, fissure(p,vec2(.19,2.83),vec2(-.04,2.72)));
-              r = min(r, fissure(p,vec2(.01,2.74),vec2(-.24,2.82)));
-              r = min(r, fissure(p,vec2(.12,2.79),vec2(.25,2.57)));
-              r = min(r, fissure(p,vec2(.25,2.57),vec2(.20,2.45)));
-              float split = wear*(.01+.035*clamp((p.y-2.45)*1.8,0.,1.));
-              diffuseColor.rgb *= mix(vec3(1.),vec3(.58,.29,.21),wear*.76);
-              if (r < split) diffuseColor.rgb = r < .66*split ? vec3(.009,.003,.001) : vec3(.88,.42,.13);
-            }
-            vec2 q = p-vec2(0.,1.85);
-            if (original.z > .54 && length(q) < .445) {
-              float cut = abs(q.y-.85*q.x+.094 + .012*sin(56.*q.x)+.009*cos(142.*q.x));
-              float gap = .058*wear*smoothstep(-.29,.08,q.x)*smoothstep(-.34,-.12,-q.x);
-              if (cut < gap*1.6) diffuseColor.rgb = cut < gap ? vec3(.022,.006,.002) : vec3(.64,.33,.11);
-            }
-            float u = abs(p.x);
-            if (u > .67 && u < 1.18 && p.y < 1.77 && original.z > .10) {
-              float edge = abs(u-.83-.058*(1.36-p.y)) + .013*sin(83.*p.y) + .006*sin(157.*p.y);
-              float width = (1.05+wear*(p.x>0.?.62:.32)-p.y)*.22;
-              if (edge < width && p.y < .92+wear*.86) discard;
-              diffuseColor.rgb *= 1.-wear*(edge < width+.018 ? .82:.32);
-            }
-          }
-        `);
-      };
-    }
-  });
-  const positions = [];
-  const seeds = [];
-  for (const [x, z] of [[-1.68, -1.87], [2.51, .08], [.97, -1.87]]) {
-    for (let i = 0; i < 30; i++) {
-      positions.push(x, .06, z);
-      seeds.push(Math.sin(i * 2.4 + x), Math.cos(i * 2.4 + x), (i * 17 % 31) / 31, i / 30);
-    }
-  }
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("seed", new T.Float32BufferAttribute(seeds, 4));
-  const age = { value: 0 };
-  const material = new T.ShaderMaterial({
-    uniforms: { age },
-    transparent: true,
-    depthWrite: false,
-    vertexShader: `
-      uniform float age;
-      attribute vec4 seed;
-      varying float opacity;
-      varying float shade;
-      void main() {
-        float t = clamp((age-seed.w*.085)/(.56+.34*seed.z),0.,1.);
-        vec3 p = position;
-        p.xz += seed.xy*(.1+seed.z*1.17)*(1.-pow(1.-t,4.));
-        p.y += (.15+.51*seed.w)*sin(t*2.48);
-        gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.);
-        gl_PointSize = clamp((290.+t*630.)*(.48+seed.w)/gl_Position.w,1.,270.);
-        opacity = smoothstep(0.,.085,t)*(1.-smoothstep(.12,.96,t));
-        shade = seed.z;
-      }
-    `,
-    fragmentShader: `
-      varying float opacity;
-      varying float shade;
-      void main() {
-        float r = length(gl_PointCoord-.5);
-        gl_FragColor = vec4(mix(vec3(.26,.132,.067),vec3(.95,.67,.34),shade),
-                            .52*opacity*(1.-smoothstep(.04,.5,r)));
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-  });
-  const dust = new T.Points(geometry, material);
-  dust.visible = false;
-  root.add(dust);
-  return (damage: number, fallTime: number) => {
-    wear.value = damage;
-    const heat = 1 - T.MathUtils.smoothstep(fallTime, .36, .57);
-    for (const [material, glow] of embers) material.emissiveIntensity = glow * heat * (1 - .67 * damage);
-    age.value = fallTime - 16 / 30;
-    dust.visible = age.value >= 0 && age.value < 1;
-  };
-}
-
 interface Layer {
   action: T.AnimationAction;
   start: number;
@@ -136,18 +28,51 @@ interface Layer {
   release: number;
 }
 
-function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSetup["animation"]) {
+interface Impact {
+  contactTime: number;
+  name: string;
+  force: number;
+  remote: boolean;
+}
+
+function impulseClip(clip: T.AnimationClip, idle: T.AnimationClip) {
+  const result = T.AnimationUtils.makeClipAdditive(clip.clone(), 0, idle, 30);
+  if (clip.name === "reset" || clip.name === "dodge") return result;
+  for (const track of result.tracks) {
+    if (!/^(rock|yoke|mask)\.quaternion$/.test(track.name) || track.times.length < 3) continue;
+    const rest = new T.Quaternion();
+    const driven = new T.Quaternion().fromArray(track.values, 4);
+    const times = new Float32Array(track.times.length + 1);
+    const values = new Float32Array(track.values.length + 4);
+    times.set(track.times, 1);
+    times[1] = track.times[1] * .5;
+    values.set(track.values, 4);
+    rest.toArray(values);
+    rest.clone().slerp(driven, .045).toArray(values, 4);
+    rest.slerp(driven, .56).toArray(values, 8);
+    track.times = times;
+    track.values = values;
+  }
+  return result;
+}
+
+function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSetup["animation"], controlled: boolean) {
   const mixer = new T.AnimationMixer(root);
   const byName = new Map(clips.map(clip => [clip.name, clip]));
   const idle = byName.get("idle")!;
   const rest = mixer.clipAction(idle).play();
   const slots = new Map<string, T.AnimationAction[]>();
   const active: Layer[] = [];
-  let scheduled: SceneEvent[] = [];
+  const scheduled: Impact[] = [];
   let held = false;
-  const surface = wearAndDust(root);
+  const mount = rocker(root, controlled);
+  const surface = wearAndDust(root, mount.offset);
   let fallen: number | undefined;
   let beaten: number | undefined;
+  const broken = [Infinity, Infinity];
+  const fractures = [.38, .66];
+  let threshold = .2;
+  let wear = -1;
   let damage = 0;
 
   function sustained(name: string) {
@@ -162,14 +87,20 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
   const slump = sustained("beaten");
   const collapse = sustained("defeated");
   let last = 0;
+  let idleStart = 0;
 
   function clear() {
     mixer.stopAllAction();
     active.length = scheduled.length = 0;
     held = false;
     fallen = beaten = undefined;
+    threshold = .2;
+    broken.fill(Infinity);
+    wear = -1;
     damage = 0;
-    surface(0,0);
+    idleStart = last;
+    mount.clear();
+    surface(wear, 0);
     rest.reset().setEffectiveWeight(1).setLoop(T.LoopRepeat, Infinity).play();
   }
 
@@ -179,7 +110,7 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
     const pool = slots.get(name) ?? [];
     let action = pool.find(entry => !entry.isScheduled());
     if (!action) {
-      action = mixer.clipAction(T.AnimationUtils.makeClipAdditive(clip.clone(), 0, idle, 30));
+      action = mixer.clipAction(impulseClip(clip, idle));
       pool.push(action);
       slots.set(name, pool);
     }
@@ -188,7 +119,12 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
     active.push({ action, start, strength, release: Infinity });
   }
 
-  function sample(time: number, dt: number) {
+  function sway(t: number) {
+    t -= idleStart;
+    return t - .28 * Math.cos(.618 * t) - .155 * Math.cos(1.117 * t);
+  }
+
+  function sample(time: number, dt: number, world?: SceneFrame["world"]) {
     const ageFall = fallen === undefined ? 0 : Math.max(0, time - fallen);
     const carryPose = 1 - T.MathUtils.smoothstep(ageFall, 0, .22);
     rest.setEffectiveWeight(carryPose);
@@ -202,7 +138,6 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
       collapse.paused = true;
       collapse.time = Math.min(ageFall, collapse.getClip().duration);
     }
-    surface(Math.max(damage, 1-carryPose), ageFall);
     for (let i = active.length - 1; i >= 0; i--) {
       const { action, start, release, strength } = active[i];
       const age = time - start;
@@ -220,26 +155,79 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
       action.setEffectiveWeight(Math.min(remaining, action.weight));
       remaining -= action.weight;
     }
-    mixer.update(fallen !== undefined ? 0 : dt * (1 - .52 * damage));
+    mixer.update(fallen !== undefined ? 0 : (sway(time) - sway(time - dt)) * (1 - .52 * damage));
+    const yaw = mount.sample(world, dt, fallen === undefined ? -1 : ageFall, broken.map(t => time - t));
+    surface(ageFall > 0 ? Math.max(wear, 1 - carryPose) : wear, ageFall, yaw, time);
   }
 
   function strike(time: number) {
-    const due = scheduled.filter(event => event.contactTime <= time);
-    if (!due.length) return;
-    scheduled = scheduled.filter(event => event.contactTime > time);
-    const weights = new Map<string, number>();
-    for (const event of due) {
+    for (const event of animation.contacts) {
       const name = reaction(event);
       if (!name) continue;
-      const outcome = event.kind === "damage" && event.outcome;
-      const force = outcome === "crit" && name !== "hit_crit" ? 1.18 : 1;
+      const remote = event.kind === "aura" && !animation.contacts.some(cast =>
+        cast.kind === "cast" && cast.t === event.t && cast.command === event.id);
+      if (remote && event.t === 0) continue;
+      const crit = event.kind === "damage" && event.outcome === "crit";
+      scheduled.push({ contactTime: event.contactTime, name, force: crit && name !== "hit_crit" ? 1.18 : 1, remote });
+    }
+    if (!scheduled.length) return;
+    scheduled.sort((a, b) => a.contactTime - b.contactTime);
+    while (scheduled.length && scheduled[0].contactTime <= time + 1e-8) {
+      const contact = scheduled[0].contactTime;
+      let end = 1;
+      while (end < scheduled.length && scheduled[end].contactTime <= contact + 1e-8) end++;
+      const group = scheduled.splice(0, end);
+      if (time - contact < .6) impulse(contact, group);
+    }
+  }
+
+  function impulse(time: number, due: Impact[]) {
+    const weights = new Map<string, number>();
+    for (const { name, force, remote } of due) {
+      if (remote) continue;
       const other = weights.get(name) ?? 0;
       weights.set(name, Math.max(force, other) + 0.14 * Math.min(force, other));
     }
-    if (!weights.size) return;
+    if (!weights.size) return add("glance", time, .4);
     for (const layer of active) layer.release = Math.min(layer.release, time);
     const sum = [...weights.values()].reduce((a, b) => a + b);
     for (const [name, weight] of weights) add(name, time, weight * Math.min(1, 1.36 / sum));
+  }
+
+  function recover({ time, snapshot }: SceneFrame) {
+    if (!active.length) return;
+    let next = scheduled.find(hit => !hit.remote)?.contactTime ?? Infinity;
+    if (snapshot?.started && snapshot.swing && snapshot.autoAttacking !== false &&
+        snapshot.inMelee !== false && snapshot.facingTarget !== false && !snapshot.travel) {
+      for (const hand of [snapshot.swing.main, snapshot.swing.off]) {
+        if (hand && hand.remaining > 0 && hand.remaining <= .25) next = Math.min(next, time + hand.remaining);
+      }
+    }
+    if (!Number.isFinite(next)) return;
+    for (const layer of active) layer.release = Math.min(layer.release, next - .09);
+  }
+
+  function injury(frame: SceneFrame) {
+    const { events, snapshot, time } = frame;
+    const crossed = events.find(event => event.kind === "phase" && event.phase === "execute");
+    const actor = snapshot?.actors?.find(actor => actor.id === "target");
+    const health = actor && actor.maxHealth > 0 ? actor.health / actor.maxHealth : snapshot?.targetHealthPct;
+    const duration = snapshot?.duration ?? 0;
+    if (beaten === undefined) {
+      if (!crossed && !(snapshot?.inExecute ?? (health !== undefined && health <= .2))) return;
+      beaten = crossed?.contactTime ?? time;
+      if (crossed && duration > 0) threshold = Math.max(.00001, 1 - crossed.t / duration);
+      else if (health !== undefined) threshold = Math.max(threshold, health);
+    }
+    const progress = health === undefined
+      ? T.MathUtils.smoothstep(time - beaten, 0, .5)
+      : 1 - T.MathUtils.clamp(health / threshold, 0, 1);
+    wear = Math.max(wear, progress);
+    for (let i = 0; i < fractures.length; i++) {
+      if (wear >= fractures[i] && broken[i] === Infinity)
+        broken[i] = time - (wear - fractures[i]) * duration * threshold;
+    }
+    damage = Math.max(damage, T.MathUtils.smoothstep(time - beaten, 0, .33) * (.42 + .58 * wear));
   }
 
   function select(name: string, seconds?: number) {
@@ -251,7 +239,7 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
       rest.stop();
       const action = mixer.clipAction(clip).reset().setLoop(T.LoopOnce, 1).play();
       action.paused = action.clampWhenFinished = true;
-      surface(name === "beaten" ? T.MathUtils.smoothstep(seconds, 0, clip.duration) : name === "defeated" ? 1 : 0,
+      surface(name === "beaten" ? T.MathUtils.smoothstep(seconds, 0, clip.duration) : name === "defeated" ? 1 : -1,
         name === "defeated" ? seconds : 0);
       action.time = T.MathUtils.clamp(seconds, 0, clip.duration);
       mixer.update(0);
@@ -264,6 +252,11 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
   }
 
   return {
+    reset() {
+      last = 0;
+      clear();
+      mixer.update(0);
+    },
     pose(name: string, seconds: number) {
       if (!Number.isFinite(seconds)) throw new Error("Expected finite clip time");
       select(name, seconds);
@@ -271,13 +264,16 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
     play(name: string) {
       select(name);
     },
-    update({ time, dt, events, snapshot, endingStart }: SceneFrame) {
-      if (time < last) clear();
+    update(frame: SceneFrame) {
+      const { time, dt, events, snapshot, endingStart } = frame;
+      const rewind = time < last;
       last = time;
-      const phase = (id: string) => events.some(event => event.kind === "phase" && event.phase === id);
-      if (phase("start")) {
+      if (rewind) clear();
+      const phase = (id: string) => events.find(event => event.kind === "phase" && event.phase === id);
+      const start = phase("start");
+      if (start) {
         clear();
-        add("reset", time, 1);
+        if (!snapshot) add("reset", start.contactTime, 1);
       }
       const end = endingStart ?? (phase("end") || snapshot?.finished ? time : undefined);
       if (held) {
@@ -285,31 +281,27 @@ function reactions(root: T.Group, clips: T.AnimationClip[], animation: TargetSet
         clear();
       }
       if (fallen === undefined) {
-        if (phase("execute") || snapshot?.inExecute || (snapshot?.targetHealthPct ?? 1) <= .2) beaten ??= time;
-        if (beaten !== undefined) {
-          const depth = 1 - T.MathUtils.clamp((snapshot?.targetHealthPct ?? .2) * 5, 0, 1);
-          damage = Math.max(damage, T.MathUtils.smoothstep(time - beaten, 0, .42) * (.6 + .4 * depth));
-        }
+        injury(frame);
         if (end !== undefined && time >= end) {
           fallen = end;
           scheduled.length = 0;
-          for (const layer of active) layer.release = Math.min(time, layer.release);
+          for (const layer of active) layer.release = Math.min(end, layer.release);
         } else {
-          for (const event of animation.contacts) if (reaction(event)) scheduled.push(event);
-          if (scheduled.length) strike(time);
+          strike(time);
+          recover(frame);
         }
       }
-      sample(time, dt);
+      sample(time, dt, controlled || snapshot ? frame.world : undefined);
     },
   };
 }
 
-export async function target({ scene, assets, animation, warrior }: TargetSetup): Promise<TargetModule> {
+export async function target({ scene, assets, animation, warrior, controlled = false }: TargetSetup): Promise<TargetModule> {
   const current = await assets.model("target");
   const model = current ?? await assets.model("dummy_boss");
   const root = model?.scene ?? assets.standins().dummy;
   root.position.set(0, 0, current ? 0 : -1.16);
-  warrior.root.position.z = root.position.z + 2.32;
+  if (!warrior.root.position.lengthSq()) warrior.root.position.z = root.position.z + (controlled ? 4.5 * METRES_PER_YARD : 2.32);
   scene.add(root);
 
   function anchor(name: Anchor, position: Point) {
@@ -333,11 +325,14 @@ export async function target({ scene, assets, animation, warrior }: TargetSetup)
   const clips = model?.animations ?? [];
   const actor = { root, anchors, clips, standIn: !model };
   if (current && clips.some(clip => clip.name === "idle"))
-    return { ...actor, ...reactions(root, clips, animation) };
+    return { ...actor, ...reactions(root, clips, animation, controlled) };
 
   const player = clipPlayer(root, clips, "idle");
   return {
     ...actor, pose: player.pose, play: player.play,
+    reset() {
+      if (clips.some(clip => clip.name === "idle")) player.play("idle");
+    },
     update({ dt }) {
       for (const event of animation.contacts) {
         if (event.kind === "damage" && event.amount > 0)

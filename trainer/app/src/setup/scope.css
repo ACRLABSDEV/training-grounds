@@ -1,4 +1,9 @@
-.start .actions button[data-slot="button"],
+.start.practice-setup .hero {
+  height: auto;
+  min-height: clamp(410px, 61vh, 760px);
+  padding-block: 1.5rem;
+}
+
 .practice-setup :is(header, header span, button, button span, h1, h2, h3, p, table, th, td),
 body:has(.practice-setup) :is([data-base-ui-portal], [data-slot="dialog-content"]) :is(header, header span, button, button span, h2, h3, p, table, th, td) {
   all: revert-layer;

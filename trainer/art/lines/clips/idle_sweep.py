@@ -1,11 +1,10 @@
 from pathlib import Path
 import sys
-sys.path[:0]=[str(Path(__file__).resolve().parent),str(Path(__file__).resolve().parent/'r4')]
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode=True
-from asset import Glb, V, out, here
-from contact import Targets, get_mesh
+from asset import Glb, V, out, proof, visual
+from contact import Target, Targets, get_mesh
 from mathutils.bvhtree import BVHTree
-from haste_geometry import Target
 from probe import views, socket
 from subframe import samples
 from math import sin,cos
@@ -43,14 +42,14 @@ def idle_poses(dummy,geometry,stride):
         yield i,pts*[-1,1,-1]+[0,0,2.32]
 
 def evaluate(args):
-    path=here/'r4/probe.glb' if 'probe' in args else out/'warrior_clips.glb'
-    dummy=Glb(out/'target.glb')
+    path=proof/'probe.glb' if 'probe' in args else (proof/'candidate' if 'candidate' in args else out)/'warrior_clips.glb'
+    dummy=Glb(visual('target.glb'))
     motions=Glb(path)
     gear=Glb(out/'weapons.glb')
     geometry=Target()
     mounted=Targets()
     cameras={}
-    for view in ('critic','stage'):
+    for view in ('critic','stage','play'):
         dist,yaw,pitch,h,_,z,_,_=views[view]
         cameras[view]=V((-dist*sin(yaw)*cos(pitch),h+dist*sin(pitch),2.32-z-dist*cos(yaw)*cos(pitch)))
     data={}
@@ -59,25 +58,26 @@ def evaluate(args):
     stride=6 if 'quick' in args else 1
     for clip,ts,tr in motions.clips():
         k=clip['name']
-        if k in ['whirlwind','rend','overpower'] or not clip['extras']['trailHands']:continue
-        s=clip['extras']['trailHands'][0]
-        bone='weapon_'+s
-        wind,c,finish=[round(clip['extras']['markers'][name]*30) for name in ('trail_start','contact','trail_end')]
-        v,f=get_mesh(gear,'mace' if s=='r' else 'axe')
-        mask=v[:,2]>(.496 if s=='r' else .298)
-        cap=f[mask[f].all(axis=1)]
-        pose=samples(motions,clip,tr)
-        tips={}
-        hits={}
-        for j in range((wind-c)*hz,(finish-c)*hz+1):
-            dt=j/hz
-            delta=pose(c+dt)[bone]@rest[bone]
-            tips[dt]=delta@mounted.tips[s]
-            if dt in (-1,0,1):
-                m=np.asarray(delta@socket(s))
-                pts=v@m[:3,:3].T+m[:3,3]
-                hits[dt]=(head_bvh(pts,f),head_bvh(pts,cap))
-        data[k]=(tips,hits)
+        if not clip['extras']['trailHands']:continue
+        for s in clip['extras']['trailHands']:
+            bone='weapon_'+s
+            wind,c,finish=[round(clip['extras']['markers'][name]*30) for name in ('trail_start','contact','trail_end')]
+            item="shield" if k=="shield_bash" else s
+            v,f=get_mesh(gear,"shield" if item=="shield" else 'mace' if s=='r' else 'axe')
+            mask=v[:,0]>.1 if item=='shield' else v[:,2]>(.496 if s=='r' else .298)
+            cap=f[mask[f].all(axis=1)]
+            pose=samples(motions,clip,tr)
+            tips={}
+            hits={}
+            for j in range((wind-c)*hz,(finish-c)*hz+1):
+                dt=j/hz
+                delta=pose(c+dt)[bone]@rest[bone]
+                tips[dt]=delta@mounted.tips[item]
+                if dt in (-1,0,1):
+                    m=np.asarray(delta@socket(s))
+                    pts=v@m[:3,:3].T+m[:3,3]
+                    hits[dt]=(head_bvh(pts,f),head_bvh(pts,cap))
+            data[k+'_'+s if k=='whirlwind' else k]=(tips,hits)
     output={k:[] for k in data}
     for i,vertices in idle_poses(dummy,geometry,stride):
         tree=head_bvh(vertices,geometry.faces)
@@ -98,8 +98,8 @@ def evaluate(args):
         for view in cameras:
             counts={t:sum(str(t) in r[view] for r in rows) for t in data[k][0]}
             print(view,{f:n for f,n in counts.items() if n},flush=True)
-    checks={p.stem:hashlib.sha256(p.read_bytes()).hexdigest() for p in [path,out/'weapons.glb',out/'target.glb']}
-    (here/'r4'/('probe-idle.json' if 'probe' in args else 'phases.json')).write_text(json.dumps(dict(hashes=checks,step=stride,clipHz=hz*30,records=output),indent=2))
+    checks={p.stem:hashlib.sha256(p.read_bytes()).hexdigest() for p in [path,out/'weapons.glb',visual('target.glb')]}
+    (proof/('probe-idle.json' if 'probe' in args else 'phases.json')).write_text(json.dumps(dict(hashes=checks,step=stride,clipHz=hz*30,records=output),indent=2))
 
 if __name__=='__main__':
     evaluate(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])

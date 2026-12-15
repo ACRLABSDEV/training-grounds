@@ -1,12 +1,29 @@
 import json
 import struct
+import sys
+from math import radians
 from pathlib import Path
 import numpy as np
 from mathutils import Matrix, Vector as V, Quaternion as Q
 
 
 here = Path(__file__).resolve().parent
-out = here.parents[1] / "out"
+out = here.parents[1] / "next"
+proof = here.parents[2] / "gauntlet/rounds/r5/clips"
+proof.mkdir(parents=True, exist_ok=True)
+def visual(name):
+    if "stage" in sys.argv:
+        folder = proof.parent / "stage-motion" / str(int(sys.argv[sys.argv.index("stage")+1])) / "assets"
+        staged = (proof.parent / "stage-look/2/assets" if name == "target.glb" else folder) / name
+        if staged.is_file():
+            return staged
+    if name == "target.glb":
+        staged = proof.parent / "target/assets" / name
+        if staged.is_file():
+            return staged
+    path = out / name
+    return path if path.is_file() else out.parent / "out" / name
+
 spec = json.loads((out / "skeleton.json").read_text())
 sizes = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4, MAT4=16)
 types = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
@@ -157,22 +174,29 @@ def write(source, actor, takes, path):
                 sequence.append(q)
             if bone.startswith(("upper_arm", "forearm", "hand")):
                 active = bone[-1] in take.hands
-                for strength in [0.29] if active else [0.45, 0.35]:
+                for strength in [0.355] if active else [0.45, 0.35]:
                     sequence = (
                         [sequence[0]]
                         + [
                             q if (take.name=='potion' and bone.endswith('_r') and 7<=i<=14) else q.slerp(
                                 sequence[i - 1].slerp(sequence[i + 1], 0.5),
-                                strength if not active or i != take.beat else 0.05,
+                                strength if not active or i != take.beat else 0.10,
                             )
                             for i, q in enumerate(sequence[1:-1], 1)
                         ]
                         + [sequence[-1]]
                     )
+                if active:
+                    for step in (-1, 1):
+                        for i in range(take.beat + step, take.end if step > 0 else 0, step):
+                            previous = sequence[i-step]
+                            arc = previous.rotation_difference(sequence[i]).angle
+                            if arc > radians(51):
+                                sequence[i] = previous.slerp(sequence[i], radians(51)/arc)
             sequence = [q.normalized() for q in sequence]
             animate(bone, "rotation", [(q.x, q.y, q.z, q.w) for q in sequence], "VEC4")
         if take.arc or name in ('potion','dynamite'):
-            pin_feet(curves,offsets)
+            pin_feet(curves,offsets,take.plants)
         for bone,channel,data,kind,mode in pending:
             clip['channels'].append(dict(sampler=len(clip['samplers']),target=dict(node=source.ids[bone],path=channel)))
             clip['samplers'].append(dict(input=times,output=array(data,kind),interpolation=mode))

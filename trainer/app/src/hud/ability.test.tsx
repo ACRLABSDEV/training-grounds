@@ -86,3 +86,47 @@ it("reveals the right half first and leaves no mask at the end", () => {
   ]);
   expect(samples[4]).toBe("");
 });
+
+it("respects the live reach of each attack and shows a rage shortage during range and facing locks", () => {
+  const cooldown = { remaining: 0, total: 0 };
+  const distance = { distance: 7, inMelee: false, facingTarget: false };
+  const commands = { cast: { usable: true, cooldown } };
+  expect(view("Whirlwind", { ...distance, commands })).toMatchObject({ state: "ready", distant: false });
+  expect(view("Bloodthirst", {
+    ...distance,
+    rage: 12,
+    commands: { cast: { usable: false, reason: "out_of_range", cooldown } },
+  })).toMatchObject({ state: "out_of_range", distant: true, short: true });
+  expect(view("Bloodthirst", {
+    distance: 4,
+    inMelee: true,
+    rage: 12,
+    commands: { cast: { usable: false, reason: "wrong_facing", cooldown } },
+  })).toMatchObject({ state: "wrong_facing", distant: false, short: true });
+});
+
+it("keeps a long global sweep when a personal timer is shorter and reads hidden rejection reasons", () => {
+  const cast = { usable: false, reason: "gcd" as const, cooldown: { remaining: 0.1, total: 6 } };
+  const result = view("Bloodthirst", { commands: { cast }, rage: 12 });
+  expect(result).toMatchObject({ seconds: 1, short: true, sweep: 180 });
+  for (const underlyingReason of ["needs_kill", "shield_required", "needs_defense", "health", "talent"] as const) {
+    const gate = { ...cast, underlyingReason, cooldown: { remaining: 0, total: 0 } };
+    expect(view("Test", { commands: { cast: gate } })).toMatchObject({
+      state: underlyingReason,
+      sweep: 180,
+    });
+  }
+});
+
+it("only opens the queue when confirmed by the engine, and closes it once held", () => {
+  const cast = { usable: false, reason: "gcd" as const, cooldown: { remaining: 0, total: 6 } };
+  const gcd = { remaining: 0.3, total: 1.5 };
+  const locked = { gcd, commands: { cast } };
+  expect(view("Bloodthirst", locked).queueable).toBe(false);
+  const open = { gcd, commands: { cast: { ...cast, queueable: true } } };
+  expect(view("Bloodthirst", open)).toMatchObject({ queueable: true, sweep: 72 });
+  expect(view("Bloodthirst", open, { held: "cast" })).toMatchObject({
+    queueable: false,
+    state: "queued",
+  });
+});

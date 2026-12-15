@@ -1,7 +1,8 @@
 import numpy as np
 import struct
 from publish import read_glb
-from pose import guard, neutral
+from pose import neutral
+from staged import pose
 from mathutils import Matrix
 from math import pi
 import bpy
@@ -129,7 +130,7 @@ def inspect(path, spec, model, rig, mapping, out):
     order = {tuple(v): i for i, v in enumerate(source)}
     assert len(order) == count
     indices = [order[tuple(p)] for p in pos]
-    guard(rig, 3)
+    pose(rig)
     convert = Matrix.Rotation(-pi / 2, 4, "X")
     matrices = np.stack([np.array(convert @ rig.pose.bones[k].matrix) for k in names]) @ bind.reshape(
         -1, 4, 4

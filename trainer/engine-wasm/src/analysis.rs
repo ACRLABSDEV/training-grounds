@@ -1,10 +1,18 @@
+mod choices;
+mod denials;
 mod moments;
+mod obligations;
+mod recorded;
+mod recording;
 mod repairs;
+mod repeats;
+mod trials;
+#[cfg(test)]
+mod validation;
 use crate::live::{
     CommandInfo, LiveSession, Mode, NamedCount, PressOutcome, SessionReport, TallySummary,
     TrainerConfig, commands,
 };
-use crate::run::simulate_distribution;
 use forever::player::Player;
 
 use forever::stats::Add;
@@ -25,6 +33,8 @@ struct Distribution {
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Expectation {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    config: Option<TrainerConfig>,
     #[serde(default)]
     stats: Value,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -34,7 +44,7 @@ pub struct Expectation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     press_clock: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    replay: Option<bool>,
+    pub(crate) replay: Option<bool>,
     iterations: u32,
     seed: u32,
     dps: Distribution,
@@ -47,6 +57,66 @@ fn quantile(sorted: &[f64], fraction: f64) -> f64 {
     lo + (sorted[index.ceil() as usize] - lo) * index.fract()
 }
 
+fn distribution(samples: &mut [f64], mean: f64, sd: f64) -> Distribution {
+    samples.sort_unstable_by(f64::total_cmp);
+    Distribution {
+        mean,
+        sd,
+        p10: quantile(samples, 0.1),
+        p50: quantile(samples, 0.5),
+        p90: quantile(samples, 0.9),
+    }
+}
+
+fn scripted_distribution(
+    config: &TrainerConfig,
+    player: &Player,
+    iterations: u32,
+    seed: u32,
+) -> Result<(Distribution, TallySummary), String> {
+    let mut tally = crate::sim::Tally::new(player);
+    let mut samples = Vec::new();
+    let mut wishes = 0.;
+    let mut intercept = [0.; 3];
+    let mut damage = 0.;
+    for i in 0..iterations {
+        let script = LiveSession::new(
+            config.clone(),
+            u64::from(seed) + u64::from(i),
+            Mode::Autopilot,
+        )?
+        .run_script()?;
+        samples.push(script.damage / script.tally.seconds);
+        damage += script.damage;
+        wishes += f64::from(script.death_wishes);
+        for (sum, value) in intercept.iter_mut().zip(script.intercept) {
+            *sum += value;
+        }
+        tally.merge(&script.tally);
+    }
+    let n = f64::from(iterations);
+    let mean = samples.iter().sum::<f64>() / n;
+    let sd = (samples.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / n).sqrt();
+    let mut per_fight = TallySummary::from_tally(player, &tally, iterations);
+    per_fight.damage = damage / n;
+    per_fight.dps = mean;
+    per_fight.utility.push(NamedCount {
+        name: "Death Wish".into(),
+        count: wishes / n,
+        damage: None,
+    });
+    if intercept[1] > 0.0 {
+        per_fight.sources.push(crate::live::SourceLine {
+            source: "intercept".into(),
+            label: "Intercept".into(),
+            damage: intercept[0] / n,
+            count: intercept[1] / n,
+            crits: intercept[2] / n,
+        });
+    }
+    Ok((distribution(&mut samples, mean, sd), per_fight))
+}
+
 pub fn expectation(
     config: &TrainerConfig,
     iterations: u32,
@@ -56,37 +126,42 @@ pub fn expectation(
         return Err("iterations must be positive".into());
     }
     let (player, enc) = config.build()?;
-    let (out, mut samples) = simulate_distribution(&player, &enc, iterations.into(), seed.into());
-    samples.sort_unstable_by(f64::total_cmp);
-    let dps = Distribution {
-        mean: out.dps,
-        sd: out.stderr * f64::from(iterations).sqrt(),
-        p10: quantile(&samples, 0.1),
-        p50: quantile(&samples, 0.5),
-        p90: quantile(&samples, 0.9),
-    };
-    let mut per_fight = TallySummary::from_tally(&player, &out.tally, iterations);
-    let mut wishes = 0.0;
-    let measured = iterations.min(32);
-    if player.talents.death_wish > 0 {
+    let passive = config.encounter.events.iter().all(|event| match event {
+        crate::live::encounter::EncounterEvent::Marker { .. } => true,
+    });
+    let (dps, per_fight) = if config.session.starting_distance.is_none() && passive {
+        let (out, mut samples) =
+            crate::run::simulate_distribution(&player, &enc, iterations.into(), seed.into());
+        let mut summary = TallySummary::from_tally(&player, &out.tally, iterations);
+        let measured = iterations.min(32);
+        let mut wishes = 0.;
         for i in 0..measured {
-            let mut session = LiveSession::new(
+            let session = LiveSession::new(
                 config.clone(),
                 u64::from(seed) + u64::from(i),
                 Mode::Autopilot,
             )?;
-            session.start();
-            session.advance(enc.duration + enc.variation);
-            wishes += utility(&session.finish().tally, "Death Wish");
+            wishes += f64::from(session.run_script()?.death_wishes);
         }
-    }
-    per_fight.utility.push(NamedCount {
-        name: "Death Wish".into(),
-        count: wishes / f64::from(measured),
-        damage: None,
-    });
+        summary.utility.push(NamedCount {
+            name: "Death Wish".into(),
+            count: wishes / f64::from(measured),
+            damage: None,
+        });
+        (
+            distribution(
+                &mut samples,
+                out.dps,
+                out.stderr * f64::from(iterations).sqrt(),
+            ),
+            summary,
+        )
+    } else {
+        scripted_distribution(config, &player, iterations, seed)?
+    };
     let s = &player.stats;
     Ok(Expectation {
+        config: Some(config.clone()),
         coaching_samples: None,
         coaching_offset: None,
         press_clock: None,
@@ -121,8 +196,6 @@ pub struct Finding {
     evidence: Value,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     spans: Vec<Moment>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    rolls: Vec<f64>,
 }
 
 fn info(id: &str, title: &str, detail: String, evidence: Value) -> Finding {
@@ -133,7 +206,6 @@ fn info(id: &str, title: &str, detail: String, evidence: Value) -> Finding {
         detail,
         dps_gap: None,
         spans: vec![],
-        rolls: vec![],
         evidence,
     }
 }
@@ -144,13 +216,6 @@ fn utility(t: &TallySummary, name: &str) -> f64 {
         .chain(&t.uses)
         .find(|u| u.name == name)
         .map_or(0.0, |u| u.count)
-}
-
-fn damage(t: &TallySummary, id: &str) -> f64 {
-    t.sources
-        .iter()
-        .find(|s| s.source == id)
-        .map_or(0.0, |s| s.damage)
 }
 
 fn count(t: &TallySummary, id: &str) -> f64 {
@@ -169,6 +234,9 @@ fn casts(t: &TallySummary, c: &CommandInfo) -> f64 {
 }
 
 fn timing(c: &CommandInfo, r: &SessionReport, p: &Player) -> Option<String> {
+    if c.name == "Diamond Flask" {
+        return None;
+    }
     let o = &p.opts;
     let cd = c.cooldown;
     let rule = match c.id.as_str() {
@@ -236,6 +304,13 @@ fn diagnostics(rows: &mut Vec<Finding>, r: &SessionReport, p: &Player, commands:
                 format!("{} went off at {:.1} s. {rule}", c.name, last),
                 json!({"ability":c.name,"lastUse":last,"targetTime": r.tally.seconds-duration}),
             ));
+        } else if c.id == "death_wish" {
+            rows.push(info(
+                "timing.death_wish",
+                "Death Wish timing",
+                format!("Death Wish cast at {last:.2} s with {left:.2} s of the fight left."),
+                json!({"ability":c.name,"lastUse":last,"coveredSeconds":left.min(duration)}),
+            ));
         }
     }
     if !rows.iter().any(|f| f.id == "idle") {
@@ -249,16 +324,7 @@ fn diagnostics(rows: &mut Vec<Finding>, r: &SessionReport, p: &Player, commands:
             json!({"seconds":r.gcd_idle_seconds,"castable":r.castable_idle_seconds}),
         ));
     }
-    for (reason, count) in &r.denied_by_reason {
-        let code = json!(reason);
-        let name = code.as_str().unwrap_or("unknown");
-        rows.push(info(
-            &format!("denied.{name}"),
-            "Denied presses",
-            format!("{count} denied for {}.", name.replace('_', " ")),
-            json!({"reason":name,"count":count}),
-        ));
-    }
+    rows.extend(denials::grouped(r, commands));
     let name = |id: &str| {
         commands
             .iter()
@@ -296,7 +362,7 @@ fn diagnostics(rows: &mut Vec<Finding>, r: &SessionReport, p: &Player, commands:
     for (rank, ((pressed, advised), count)) in mismatches.into_iter().take(3).enumerate() {
         rows.push(info(
             &format!("mismatch.{}", rank + 1),
-            "Advisor mismatch",
+            "Different choices",
             format!("Cast {pressed} × {count}. Advisor suggested {advised}."),
             json!({"pressed":pressed,"advised":advised,"count":count}),
         ));
@@ -307,13 +373,25 @@ pub fn findings(r: &SessionReport, expected: &Expectation) -> Result<Vec<Finding
     if r.tally.seconds <= 0.0 || expected.per_fight.seconds <= 0.0 {
         return Err("report and expectation must both contain positive fight seconds".into());
     }
+    if expected
+        .config
+        .as_ref()
+        .is_some_and(|c| json!(c) != json!(r.config))
+    {
+        return Err("The session and script use different configurations. Recompute the expectation for this session.".into());
+    }
+    if expected.replay == Some(true) {
+        return Ok(vec![info("replay", "Replay on trainer dice",
+            "Only logged actions and times were supplied. Trainer damage, rage, dodges, denials and Execute timing are simulated. The log cannot establish death, movement or missed opportunities. No player costs are assigned.".into(),
+            json!({"replay":1, "source":"Trainer dice"}))]);
+    }
     let (player, _) = r.config.build_for(r.mode)?;
     let mut commands = commands(&player);
     commands.retain(|c| crate::character::learned(&player.talents, &c.id));
     let mut rows = if r.mode == Mode::Manual
         && let Some(trace) = r.timeline.as_ref().filter(|v| !v.samples.is_empty())
     {
-        repairs::analyze(&Review::new(r, trace), expected, &player, &commands)?
+        repairs::analyze(&mut Review::new(r, trace), expected, &player, &commands)?
     } else {
         Vec::new()
     };
@@ -325,14 +403,6 @@ pub fn findings(r: &SessionReport, expected: &Expectation) -> Result<Vec<Finding
         json!({"rageSource":"Trainer session","wasted":wasted}),
     ));
     diagnostics(&mut rows, r, &player, &commands);
-    if expected.replay == Some(true) {
-        for f in &mut rows {
-            f.evidence["replay"] = json!(1);
-            f.evidence["source"] = json!("Trainer dice");
-            f.detail = format!("Replay on trainer dice. {}", f.detail);
-        }
-        rows.push(info("replay","Replay on trainer dice","Only the input sequence comes from the log. All combat figures, rage, timing windows, denials, damage and prices are simulated. Death and downtime are unknown.".into(),json!({"replay":1,"source":"Trainer dice"})));
-    }
     Ok(rows)
 }
 
@@ -345,12 +415,26 @@ mod tests {
 
     #[test]
     fn distribution_uses_batch_seeds_and_interpolated_quantiles() {
-        let config = defaults("Orc").unwrap();
+        let mut config = defaults("Orc").unwrap();
+        config.session.starting_distance = None;
         let (player, enc) = config.build().unwrap();
         let expected = simulate(&player, &enc, 501, 7);
+        let (batch, _) = forever::run::simulate_distribution(&player, &enc, 501, 7);
+        assert_eq!(batch.dps, expected.dps);
+        assert_eq!(batch.tally.seconds, expected.tally.seconds);
+        let mut sum = 0.;
+        let mut seconds = 0.;
+        for seed in 7..508 {
+            let mut fight = crate::sim::Sim::new(&player, seed);
+            sum += fight.run(&enc);
+            seconds += fight.tally.seconds;
+        }
         let result = expectation(&config, 501, 7).unwrap();
         assert_eq!(result.dps.mean, expected.dps);
-        assert_eq!(result.per_fight.seconds, expected.tally.seconds / 501.0);
+        assert_eq!(result.per_fight.seconds, expected.tally.seconds / 501.);
+        let (live, tally) = scripted_distribution(&config, &player, 501, 7).unwrap();
+        assert_eq!(live.mean, sum / 501.);
+        assert_eq!(tally.seconds, seconds / 501.);
         assert_eq!(quantile(&[5.0, 15.0, 25.0, 35.0], 0.1), 8.0);
         assert_eq!(quantile(&[5.0, 15.0, 25.0, 35.0], 0.5), 20.0);
         assert_eq!(quantile(&[5.0, 15.0, 25.0, 35.0], 0.9), 32.0);

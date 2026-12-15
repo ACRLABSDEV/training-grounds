@@ -7,7 +7,7 @@
     },
     {
       "slot": "neck",
-      "id": 15411,
+      "id": 22150,
       "enchant": 0
     },
     {
@@ -22,8 +22,8 @@
     },
     {
       "slot": "chest",
-      "id": 252484,
-      "enchant": 928
+      "id": 272479,
+      "enchant": 0
     },
     {
       "slot": "wrist",
@@ -62,12 +62,12 @@
     },
     {
       "slot": "trinket1",
-      "id": 22321,
+      "id": 274444,
       "enchant": 0
     },
     {
       "slot": "trinket2",
-      "id": 19289,
+      "id": 20130,
       "enchant": 0
     },
     {

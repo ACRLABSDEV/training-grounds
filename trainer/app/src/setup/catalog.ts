@@ -1,4 +1,4 @@
-import type { Catalog, CatalogItem, TrainerEngine } from "../../../contracts/engine";
+import type { Catalog, CatalogItem, GearEntry, TrainerEngine } from "../../../contracts/engine";
 import type { ProfileGearItem } from "../../../contracts/profile";
 
 export type GearCatalog = Catalog & { hands: Record<string, Set<number>> };
@@ -61,5 +61,16 @@ const origins = {
 
 export function originFor(profile: ProfileGearItem[], slot: string, id: number) {
   const original = profile.find((g) => g.slot === slot && g.id === id);
-  return original ? origins[original.origin] : "Catalog";
+  if (!original) return "Catalog";
+  const source = original.source;
+  if (source === "equipment") return "Worn at capture";
+  return origins[original.origin] + (source === "inventory" ? " in bags" : source === "bank" ? " in bank" : "");
+}
+
+export function changedSlots(worn: GearEntry[], gear: GearEntry[], slots: string[]) {
+  return slots.filter((slot) => {
+    const before = worn.find((piece) => piece.slot === slot);
+    const after = gear.find((piece) => piece.slot === slot);
+    return before?.id !== after?.id || before?.enchant !== after?.enchant;
+  });
 }
