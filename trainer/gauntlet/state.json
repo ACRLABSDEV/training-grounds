@@ -410,9 +410,9 @@
    "id": "clips",
    "title": "Animation clips",
    "bar": "How your character moves in the recordings of your live fights, frame by frame.",
-   "status": "built",
+   "status": "waiting",
    "round": 6,
-   "now": "Short seventh pass finished 04:34 from the fifth blind verdict (the fastest strikes had almost no wind-up). Bloodthirst now turns the shoulders and hips away and loads the back leg from the first frame, with the hit on the same frame; the axe swing while backing up folds over six frames instead of snapping; the stop has a braking step. Looked at by the lead; no blind critic yet. In combined build r6lead17, which passed the four stepped checks at 04:37.",
+   "now": "Sixth blind movement verdict at 05:17 on final build r6lead19: 'The real game's, narrowly. The build loses.' It moves as well or better and is livelier between hits, but the main-hand chop slides across at one speed with the blade up, the torso commits less, and Heroic Strike looks the same as an ordinary swing. Not passed. Brief written (motion8.md) for after the Codex reset.",
    "evidence": [
     {
      "label": "Game swing beside ours",
@@ -948,7 +948,7 @@
    "history": [],
    "title": "Footwork and Charge",
    "bar": "Live movement under the player\u2019s camera. Weight, planted feet, quick changes of direction and a legible pull.",
-   "now": "Fifth blind verdict at 04:19: the build's character wins 'clearly so while moving and changing direction'. Every change flows and no foot skates. Small notes: the stop has no braking weight; the start pitches forward abruptly.",
+   "now": "Sixth blind verdict at 05:17: start, stop, strafe, flip, turn, back-pedal, jump and landing all flow, and the feet grip. Open: no dip before a jump; a foot pokes through the cape at the top of a running jump.",
    "status": "built",
    "round": 6
   },
@@ -1020,7 +1020,7 @@
    "history": [],
    "title": "Animation continuity",
    "bar": "No skips, frozen poses or abrupt spatial jumps when transitioning between footwork and contact. Preserve the first action and the precise hit.",
-   "now": "Fifth blind verdict at 04:19 on r6lead16: 'The fighter stays alive between hits. Weapons, torso and feet keep shifting', and hits join up, including on the move, where the real clip has hard cuts. The guard fault from the fourth verdict is gone.",
+   "now": "Sixth blind verdict at 05:17: between hits 'better than the real game here'; hits chain well. Open: the legs fold and the body glides during a running Whirlwind.",
    "status": "built",
    "round": 6
   },
@@ -1743,6 +1743,10 @@
   {
    "time": "05:09",
    "text": "05:09: eighth blind naming test: 12 of 12, no copies; Overpower is the weak button. Brief written for Monday."
+  },
+  {
+   "time": "05:17",
+   "text": "05:17: sixth blind movement verdict goes narrowly to the real game, on the strength of the hits. Motion brief written for Monday: main-hand chop and Heroic Strike."
   }
  ],
  "gate": "A build reaches the owner only if a full manual fight runs from pull to results and it looks no worse than the build before it. The measure of this round is what the owner sees and feels in the window.",
